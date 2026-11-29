@@ -1584,8 +1584,9 @@
       background: var(--bg-card-hover);
     }
 
+    /* border-left বাড়ালে কার্ডের কনটেন্ট ডানে সরে যেত; inset shadow লেআউট বদলায় না */
     .study-item-card.is-revealed {
-      border-left: 4px solid var(--primary);
+      box-shadow: inset 4px 0 0 var(--primary);
     }
 
     .card-top-row {
@@ -1730,6 +1731,20 @@
       user-select: text;
       -webkit-user-select: text;
       pointer-events: auto;
+    }
+
+    /* থিম পরিবর্তনের সময় সব ট্রানজিশন/অ্যানিমেশন বন্ধ (হাজার হাজার কার্ড একসাথে অ্যানিমেট হয়ে হ্যাং হওয়া ঠেকায়) */
+    html.theme-switching *,
+    html.theme-switching *::before,
+    html.theme-switching *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    /* স্ক্রিনের বাইরের কার্ডের স্টাইল/লেআউট/পেইন্ট ব্রাউজার স্কিপ করবে */
+    .study-item-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 150px;
     }
 
     .answer-label {
@@ -4279,11 +4294,16 @@
     .btn-audio.playing { color: var(--primary); background: var(--primary-soft); border-color: var(--primary); animation: audPulse 1.4s ease-in-out infinite; }
     @keyframes audPulse { 0%,100% { box-shadow: 0 0 0 0 var(--primary-soft); } 50% { box-shadow: 0 0 0 6px var(--primary-soft); } }
     .topic-audio-wrap { margin-left: auto; flex-shrink: 0; display: flex; gap: 8px; align-items: center; }
-    .topic-audio-btn.playing { background: var(--danger); border-color: var(--danger); color: #fff; }
+    
     #audBar .seqonly { display: none; }
     #audBar.seq .seqonly { display: inline-block; }
     .topic-audio-btn { margin-left: 0; flex-shrink: 0; background: var(--bg-base); border: 1px solid var(--border); color: var(--text-main); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
-    .topic-audio-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .topic-audio-btn:not(.playing):hover { border-color: var(--primary); color: var(--primary); }
+    /* চলমান অবস্থায় (হোভার/ফোকাস/ট্যাপ যাই হোক) লাল ব্যাকগ্রাউন্ড ও সাদা লেখা ঠিক থাকবে */
+    .topic-audio-btn.playing,
+    .topic-audio-btn.playing:hover,
+    .topic-audio-btn.playing:focus,
+    .topic-audio-btn.playing:active { background: var(--danger); border-color: var(--danger); color: #fff; }
     #audBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 8000; width: min(92vw, 520px); display: none; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--primary); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
     #audBar.show { display: flex; }
     #audBar .aud-txt { flex: 1; min-width: 0; font-size: .95rem; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -5632,7 +5652,6 @@
             <div class="study-item-card ${isRev ? 'is-revealed' : ''}" id="card-${itemKey}">
               <div class="card-top-row">
                 <div class="question-wrap">
-                  <span class="q-number-badge">${toBengaliNumber(iIdx + 1)}</span>
                   <div class="card-question-text">${formatText(item.q)}</div>
                 </div>
                 <div class="card-actions">
@@ -6800,7 +6819,13 @@
 
     function applyTheme(themeName) {
       if (THEMES.indexOf(themeName) === -1) themeName = 'emerald';
-      document.documentElement.setAttribute('data-theme', themeName);
+      const _root = document.documentElement;
+      _root.classList.add('theme-switching');
+      _root.setAttribute('data-theme', themeName);
+      let _released = false;
+      const _release = () => { if (_released) return; _released = true; _root.classList.remove('theme-switching'); };
+      requestAnimationFrame(() => requestAnimationFrame(_release));
+      setTimeout(_release, 600);
       document.body.removeAttribute('data-theme');
       try { localStorage.setItem('dainik_theme_modern', themeName); } catch (e) { }
       const TC = { 'midnight': '#0b1120', 'clean-light': '#f8fafc', 'warm-sepia': '#f7f4ed', 'emerald': '#061e1b' };
