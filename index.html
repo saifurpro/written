@@ -4293,6 +4293,8 @@
     .btn-audio:hover { color: var(--primary); border-color: var(--primary); }
     .btn-audio.playing { color: var(--primary); background: var(--primary-soft); border-color: var(--primary); animation: audPulse 1.4s ease-in-out infinite; }
     @keyframes audPulse { 0%,100% { box-shadow: 0 0 0 0 var(--primary-soft); } 50% { box-shadow: 0 0 0 6px var(--primary-soft); } }
+    /* কারক ও বিভক্তি: {’আমার’} → বোল্ড + আন্ডারলাইন */
+    .kb-u { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
     .topic-audio-wrap { margin-left: auto; flex-shrink: 0; display: flex; gap: 8px; align-items: center; }
     
     #audBar .seqonly { display: none; }
@@ -5652,7 +5654,7 @@
             <div class="study-item-card ${isRev ? 'is-revealed' : ''}" id="card-${itemKey}">
               <div class="card-top-row">
                 <div class="question-wrap">
-                  <div class="card-question-text">${formatText(item.q)}</div>
+                  <div class="card-question-text">${formatText(item.q, topic.title)}</div>
                 </div>
                 <div class="card-actions">
                   ${audBtnHtml('C', topic.title, item.q, item.a, item.ex)}
@@ -5665,8 +5667,8 @@
               <div class="card-answer-box">
                 <button class="card-answer-toggle-btn ${isRev ? 'on' : ''}" onclick="toggleAnswer('${itemKey}')" title="${isRev ? 'উত্তর লুকান' : 'উত্তর দেখুন'}" aria-label="উত্তর দেখুন/লুকান">${isRev ? EYE_OFF_SVG : EYE_SVG}</button>
                 <div class="card-answer-content ${isRev ? 'revealed' : ''}" id="ans-${itemKey}">
-                  <div><span class="answer-label">💡 উত্তর:</span> ${formatText(item.a)}</div>
-                  ${item.ex ? `<div class="card-example-content"><strong>উদাহরণ:</strong> ${formatText(item.ex)}</div>` : ''}
+                  <div><span class="answer-label">💡 উত্তর:</span> ${formatText(item.a, topic.title)}</div>
+                  ${item.ex ? `<div class="card-example-content"><strong>উদাহরণ:</strong> ${formatText(item.ex, topic.title)}</div>` : ''}
                 </div>
               </div>
             </div>
@@ -5696,7 +5698,7 @@
               ${cardsHtml}
             </div>
 
-            ${topic.note ? `<div class="topic-note-box"><strong>📌 দ্রষ্টব্য:</strong> ${formatText(topic.note)}</div>` : ''}
+            ${topic.note ? `<div class="topic-note-box"><strong>📌 দ্রষ্টব্য:</strong> ${formatText(topic.note, topic.title)}</div>` : ''}
           </section>
         `;
       });
@@ -5766,6 +5768,7 @@
         .replace(/<[^>]+>/g, ' ')
         .replace(/\{\{\s*([^/}]+)\/([^}]+)\}\}/g, '$1 ভাগ $2')
         .replace(/[\^_]\{([^}]*)\}/g, ' $1')
+        .replace(/\{\s*['\u2018\u2019"\u201C\u201D`]*([^{}]*?)['\u2018\u2019"\u201C\u201D`]*\s*\}/g, ' $1 ')
         .replace(/[*_`#~>|]/g, ' ')
         .replace(/\s*\n+\s*/g, '। ')
         .replace(/\s{2,}/g, ' ')
@@ -6344,7 +6347,7 @@
             </div>
             <div class="card-top-row">
               <div class="question-wrap">
-                <div class="card-question-text">${formatText(m.item.q)}</div>
+                <div class="card-question-text">${formatText(m.item.q, m.topicTitle)}</div>
               </div>
               <div class="card-actions">
                 ${audBtnHtml('S', m.topicTitle, m.item.q, m.item.a, m.item.ex)}
@@ -6355,7 +6358,7 @@
             </div>
             <div class="card-answer-box">
               <div class="card-answer-content revealed" style="display:block;margin-top:4px;">
-                <div><span class="answer-label">💡 উত্তর:</span> ${formatText(m.item.a)}</div>
+                <div><span class="answer-label">💡 উত্তর:</span> ${formatText(m.item.a, m.topicTitle)}</div>
               </div>
             </div>
           </div>
@@ -6452,7 +6455,7 @@
           <span class="exam-topic-tag" title="এই প্রশ্নটি যে দিন ও টপিক থেকে এসেছে"><span class="tag-dot"></span>Day ${toBengaliNumber(q.dayNum)} · ${escapeHtml(q.topicTitle || '')}</span>
         </div>
         <div class="exam-card-question">
-          ${formatText(q.q)}
+          ${formatText(q.q, q.topicTitle)}
         </div>
         <div id="examTypeWrap" style="margin:14px 0;display:none;">
           <label style="display:block;font-size:1rem;color:var(--text-muted);margin-bottom:6px;">আপনার উত্তর লিখুন (খাতায় লিখতে চাইলে খালি রেখে সরাসরি উত্তর দেখতে পারেন):</label>
@@ -6476,7 +6479,7 @@
     function normalizeBnText(str) {
       if (!str) return '';
       return String(str)
-        .replace(/[।,;:?!'"()\[\]{}\-–—\\/]/g, ' ')
+        .replace(/[।,;:?!'"()\[\]{}\-–—\\/\u2018\u2019\u201C\u201D]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim()
         .toLowerCase();
@@ -6515,7 +6518,7 @@
         statusHtml = `
           <div class="exam-feedback-banner correct">
             <div>✅ মাশাআল্লাহ! আপনার উত্তর সঠিক হয়েছে।</div>
-            <div style="font-size:1rem;color:var(--text-main);margin-top:4px;"><strong>উত্তর:</strong> ${formatText(q.a)}</div>
+            <div style="font-size:1rem;color:var(--text-main);margin-top:4px;"><strong>উত্তর:</strong> ${formatText(q.a, q.topicTitle)}</div>
           </div>
         `;
       } else if (wordRatio >= 0.35) {
@@ -6527,7 +6530,7 @@
                 <strong>আপনার লেখা:</strong><br>${formatText(userText)}
               </div>
               <div style="background:var(--bg-card);padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);">
-                <strong>সঠিক উত্তর:</strong><br>${formatText(q.a)}
+                <strong>সঠিক উত্তর:</strong><br>${formatText(q.a, q.topicTitle)}
               </div>
             </div>
           </div>
@@ -6536,7 +6539,7 @@
         statusHtml = `
           <div class="exam-feedback-banner wrong">
             <div>❌ উত্তর সঠিক হয়নি বা বানানে অনেক পার্থক্য রয়েছে।</div>
-            <div style="font-size:1rem;color:var(--text-main);margin-top:4px;"><strong>সঠিক উত্তর:</strong> ${formatText(q.a)}</div>
+            <div style="font-size:1rem;color:var(--text-main);margin-top:4px;"><strong>সঠিক উত্তর:</strong> ${formatText(q.a, q.topicTitle)}</div>
           </div>
         `;
       }
@@ -6559,8 +6562,8 @@
       const q = examQuestions[examCurrentIdx];
       feedbackBox.innerHTML = `
         <div class="exam-feedback-banner" style="background:var(--primary-soft);border:1px solid var(--primary);color:var(--text-main);">
-          <div>💡 <strong>উত্তর:</strong> ${formatText(q.a)}</div>
-          ${q.ex ? `<div style="font-size:1rem;color:var(--text-muted);margin-top:6px;"><strong>উদাহরণ:</strong> ${formatText(q.ex)}</div>` : ''}
+          <div>💡 <strong>উত্তর:</strong> ${formatText(q.a, q.topicTitle)}</div>
+          ${q.ex ? `<div style="font-size:1rem;color:var(--text-muted);margin-top:6px;"><strong>উদাহরণ:</strong> ${formatText(q.ex, q.topicTitle)}</div>` : ''}
         </div>
       `;
 
@@ -6968,14 +6971,35 @@
     function bn(n) { return toBengaliNumber(n); }
 
     const _ftCache = new Map();
-    function formatText(str) {
+    /* ── কারক ও বিভক্তি: {’আমার’} লিখলে লেখাটা বোল্ড + আন্ডারলাইন হবে ──
+       শুধু টপিকের নামে 'কারক' বা 'বিভক্তি' থাকলে চালু। {{ভগ্নাংশ}}, ^{পাওয়ার}, _{সাবস্ক্রিপ্ট} আগের মতোই থাকে। */
+    const KB_RE = /\{\{(?:[^{}]|\^\{[^{}]*\}|_\{[^{}]*\})+?\}\}|[\^_]\{[^{}]*\}|\{([^{}]+)\}/g;
+    const KB_Q = /^[\s'\u2018\u2019"\u201C\u201D`\u00B4\u2032]+|[\s'\u2018\u2019"\u201C\u201D`\u00B4\u2032]+$/g;
+    function kbTopicOn(t) { const n = String(t == null ? '' : t).normalize('NFC'); return n.includes('কারক') || n.includes('বিভক্তি'); }
+    function kbOnIt(it, title) { return (it && it.tid === 'karok') || kbTopicOn(title); }
+    function kbMark(str, on, split) {
+      str = String(str == null ? '' : str);
+      if (!on || str.indexOf('{') < 0) return str;
+      return str.replace(KB_RE, (m, inner) => {
+        if (inner == null) return m;
+        const t = inner.replace(KB_Q, '');
+        if (!t) return m;
+        return '\uE000' + (split ? t.replace(/\s+/g, '\uE001 \uE000') : t) + '\uE001';
+      });
+    }
+    function kbHtml(h) { return String(h).replace(/\uE000/g, '<span class="kb-u">').replace(/\uE001/g, '</span>'); }
+
+    function formatText(str, topic) {
       if (!str) return '';
-      let r = _ftCache.get(str);
+      const on = kbTopicOn(topic);
+      const ck = on ? '\u0001' + str : str;
+      let r = _ftCache.get(ck);
       if (r !== undefined) return r;
       // Route through qmFx so {{3/5}} fractions, x^{2} superscripts, H_{2}O subscripts all render
-      r = qmFx(esc(str)).replace(/\n/g, '<br>');
+      r = qmFx(esc(kbMark(str, on))).replace(/\n/g, '<br>');
+      if (on) r = kbHtml(r);
       if (_ftCache.size > 4000) _ftCache.clear();
-      _ftCache.set(str, r);
+      _ftCache.set(ck, r);
       return r;
     }
 
@@ -7050,7 +7074,7 @@
     function qmRichParts(s) {
       const out = []; let last = 0; const re = qmFxRe(); let m;
       s = String(s);
-      const pushText = t => { qmScParts(t).forEach(p => out.push(p)); };
+      const pushText = t => { qmKbSplit(t).forEach(k => { if (k.b) out.push({ b: true, t: k.t }); else qmScParts(k.t).forEach(p => out.push(p)); }); };
       while ((m = re.exec(s))) {
         const f = qmParseFx(m[1]);
         if (!f) continue;
@@ -7058,6 +7082,15 @@
         out.push({ f }); last = m.index + m[0].length;
       }
       if (last < s.length) pushText(s.slice(last));
+      return out;
+    }
+    function qmKbSplit(s) { // বোল্ড+আন্ডারলাইন টুকরো আলাদা করা
+      const out = []; let last = 0, m; const re = /\uE000([^\uE000\uE001]*)\uE001/g; s = String(s);
+      while ((m = re.exec(s))) {
+        if (m.index > last) out.push({ t: s.slice(last, m.index) });
+        out.push({ b: true, t: m[1] }); last = m.index + m[0].length;
+      }
+      if (last < s.length) out.push({ t: s.slice(last) });
       return out;
     }
     function qmHasFx(s) { return qmRichParts(s).some(p => p.f); }
@@ -7178,13 +7211,16 @@
       });
       return best;
     }
+    const _qmMatchCache = new Map();
     function qmMatchTopic(title, low) {
+      if (_qmMatchCache.has(title)) return _qmMatchCache.get(title);
       let hit = null, bs = 0, bl = -1;
       QM_SUBJECTS.forEach(s => s.topics.forEach(tp => {
         let r = qmTopicScore(title, tp);
         if (r.score < 0.9) { r = { score: 0, len: 0 }; if (tp.match(low)) r = { score: 0.9, len: 0 }; } /* পুরনো কীওয়ার্ড ম্যাচ ব্যাকআপ */
         if (r.score >= 0.9 && (r.score > bs || (r.score === bs && r.len > bl))) { hit = tp; bs = r.score; bl = r.len; }
       }));
+      _qmMatchCache.set(title, hit);
       return hit;
     }
     function qmBuildPools() {
@@ -7228,6 +7264,7 @@
       ['gkbd', 'gkint'].forEach(id => { if (!qmPools[id].length && qmPlain.length) qmPools[id] = qmPlain.slice(); });
     }
     /* উত্তর = a; শুধু সমাস টপিকে ex-ও। হেডার থাকলে তার নামে লেবেল */
+    function qmFmt(s, on) { return br(on ? kbHtml(qmFx(esc(kbMark(s, true)))) : qmFx(esc(s))); }
     function qmAnsParts(it) {
       const h = it.h || []; const out = [];
       const hasEx = (it.tid === 'somas' || it.tid === 'math') && !!(it.ex && String(it.ex).trim()); // ex শুধু সমাস ও গণিত টপিকে
@@ -7259,9 +7296,27 @@
       return Math.min(n, a);
     }
 
+    /* পুল একবার বানিয়ে ক্যাশ রাখা — ডেটা (allDays) না বদলালে প্রতিবার নতুন করে বানানো হয় না */
+    let _qmPoolSrc = null, _qmPoolSig = '';
+    function qmPoolSigNow() {
+      let n = 0, k = 0;
+      for (const d in allDays) { k++; const day = allDays[d]; if (day && day.topics) day.topics.forEach(t => { n += (t && t.items ? t.items.length : 0) + 1; }); }
+      return k + ':' + n;
+    }
+    function qmPoolsReady() { return _qmPoolSrc === allDays && _qmPoolSig === qmPoolSigNow() && Object.keys(qmPools).length > 0; }
     function openQM() {
-      qmBuildPools(); qmView = 'home'; qmPaper = []; qmShowAns = false; qmFromHist = false; qmHistPrune();
-      closeAppOverlay('qmPaperOv'); showAppOverlay('qmOv'); qmRender();
+      qmView = 'home'; qmPaper = []; qmShowAns = false; qmFromHist = false;
+      closeAppOverlay('qmPaperOv'); showAppOverlay('qmOv');
+      const ready = qmPoolsReady();
+      const go = () => {
+        if (!ready) { qmBuildPools(); _qmPoolSrc = allDays; _qmPoolSig = qmPoolSigNow(); }
+        qmHistPrune(); qmRender();
+      };
+      if (ready) { go(); return; }
+      /* প্রথমবার: আগে স্ক্রিন খুলে দিয়ে তারপর পুল বানানো, যাতে ক্লিকে আটকে না থাকে */
+      const b = document.getElementById('qmBody');
+      if (b) b.innerHTML = '<div class="qm-empty">লোড হচ্ছে…</div>';
+      setTimeout(go, 30);
     }
     function closeQM() { closeAppOverlay('qmPaperOv'); closeAppOverlay('qmOv'); }
     function qmBackToPicker() {
@@ -7280,7 +7335,7 @@
         if (!qmPaper.length) { pb.innerHTML = '<div class="qm-empty">কোনো প্রশ্ন তৈরি করা যায়নি।</div>'; return; }
         pb.innerHTML = `<div class="qm-head"><div class="qm-inst">${esc(QM_INSTITUTE)}</div><div class="qm-time">${esc(qmTimeText())}</div></div><div class="qm-cols">` + qmPaper.map((sec, i) => {
           const [tl, tr] = qmSplitTitle(sec.title);
-          return `<div class="qm-t qm-th"><span>${bn(i + 1)}) ${esc(tl)}</span>${tr ? `<span class="qm-mk">${esc(tr)}</span>` : ''}</div>` + sec.items.map((it, j) => `<div class="qm-item"><div class="qm-q">${QM_LETTERS[j] || bn(j + 1)}) ${br(qmFx(esc(it.q)))}</div>` + (qmShowAns ? qmAnsParts(it).map(p => `<div class="qm-a">${br(qmFx(esc(p)))}</div>`).join('') : '') + `</div>`).join('');
+          return `<div class="qm-t qm-th"><span>${bn(i + 1)}) ${esc(tl)}</span>${tr ? `<span class="qm-mk">${esc(tr)}</span>` : ''}</div>` + sec.items.map((it, j) => `<div class="qm-item"><div class="qm-q">${QM_LETTERS[j] || bn(j + 1)}) ${qmFmt(it.q, kbOnIt(it, sec.title))}</div>` + (qmShowAns ? qmAnsParts(it).map(p => `<div class="qm-a">${qmFmt(p, kbOnIt(it, sec.title))}</div>`).join('') : '') + `</div>`).join('');
         }).join('') + `</div>` + `<div class="qm-ansbar"><button type="button" class="qm-btn main" onclick="qmToggleAns()">${qmShowAns ? 'উত্তর লুকান' : 'উত্তরসহ দেখুন'}</button></div>`;
         return;
       }
@@ -7343,6 +7398,7 @@
       const nextCol = () => { if (col === 0) { col = 1; y = top; pages[pages.length - 1].two = true; } else newPage(); };
       const colX = () => M + col * (CW + GAP);
       const need = h => { if (y + h > H - M && y > top) nextCol(); };
+      const boldOf = f => 'bold ' + String(f).replace(/^bold\s+/, '');
       const szOf = font => parseInt((String(font).match(/(\d+)px/) || [0, 34])[1], 10);
       const scSize = size => Math.round(size * 0.72);
       const inlineW = (str, font, size) => { // পাওয়ার/সাবস্ক্রিপ্টসহ লেখার প্রস্থ
@@ -7378,6 +7434,7 @@
         const size = szOf(font); let w = 0;
         qmRichParts(s).forEach(p => {
           if (p.f) w += fxW(p.f, font, size);
+          else if (p.b) { ctx.font = boldOf(font); w += ctx.measureText(p.t).width; }
           else { ctx.font = p.sc ? font.replace(/\d+px/, scSize(size) + 'px') : font; w += ctx.measureText(p.t).width; }
         });
         return w;
@@ -7393,7 +7450,7 @@
             const test = line ? line + ' ' + w : w;
             if (meas(test, font) <= maxW) { line = test; return; }
             if (line) out.push(line);
-            if (meas(w, font) <= maxW || w.indexOf('{{') >= 0 || /[\^_]\{/.test(w)) { line = w; return; }
+            if (meas(w, font) <= maxW || w.indexOf('\uE000') >= 0 || w.indexOf('{{') >= 0 || /[\^_]\{/.test(w)) { line = w; return; }
             let part = ''; // অতি লম্বা শব্দ অক্ষর ধরে ভাঙা
             for (const ch of w) { if (ctx.measureText(part + ch).width > maxW) { out.push(part); part = ch; } else part += ch; }
             line = part;
@@ -7418,6 +7475,11 @@
       const drawRich = (l, font, color, x, by, size) => {
         qmRichParts(l).forEach(p => {
           if (p.f) { x = drawFrac(p.f, x, by, font, color, size); }
+          else if (p.b) {
+            ctx.font = boldOf(font); ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.fillText(p.t, x, by);
+            const bw = ctx.measureText(p.t).width, th = Math.max(2, Math.round(size * 0.07));
+            ctx.fillRect(x, by + Math.round(size * 0.14), bw, th); x += bw;
+          }
           else if (p.sc) { x = drawInline((p.sc === 'sup' ? '^{' : '_{') + p.t + '}', x, by, font, color, size); }
           else { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.fillText(p.t, x, by); x += ctx.measureText(p.t).width; }
         });
@@ -7442,7 +7504,7 @@
         const [tl, tr] = qmSplitTitle(sec.title);
         ctx.font = tF; const rW = tr ? Math.ceil(ctx.measureText(tr).width) + 24 : 0;
         const tLines = wrap(`${bn(i + 1)}) ${tl}`, tF, CW - rW);
-        const firstQ = wrap(`${QM_LETTERS[0]}) ${sec.items[0].q}`, qF, CW - 30);
+        const firstQ = wrap(`${QM_LETTERS[0]}) ${kbMark(sec.items[0].q, kbOnIt(sec.items[0], sec.title), true)}`, qF, CW - 30);
         const gap = (y > top) ? 26 : 0;
         // শিরোনাম + প্রথম প্রশ্ন একসাথে না ধরলে পরের কলামে
         need(gap + sumH(tLines, 38) + sumH(firstQ, 34));
@@ -7450,8 +7512,8 @@
         const ty = y; draw(tLines, tF, '#111', 0, 38); y += 8;
         if (tr) { ctx.font = tF; ctx.fillStyle = '#111'; ctx.textAlign = 'right'; ctx.fillText(tr, colX() + CW, ty + 38); ctx.textAlign = 'left'; }
         sec.items.forEach((it, j) => {
-          const qL = wrap(`${QM_LETTERS[j] || bn(j + 1)}) ${it.q}`, qF, CW - 30);
-          const aParts = qmShowAns ? qmAnsParts(it).map(p => wrap(p, aF, CW - 60)) : [];
+          const qL = wrap(`${QM_LETTERS[j] || bn(j + 1)}) ${kbMark(it.q, kbOnIt(it, sec.title), true)}`, qF, CW - 30);
+          const aParts = qmShowAns ? qmAnsParts(it).map(p => wrap(kbMark(p, kbOnIt(it, sec.title), true), aF, CW - 60)) : [];
           const h = sumH(qL, 34) + aParts.reduce((s, a) => s + sumH(a, 32), 0) + 8;
           need(h); // একটা প্রশ্ন (উত্তরসহ) দুই কলামে ভাঙবে না
           draw(qL, qF, '#111', 30, 34);

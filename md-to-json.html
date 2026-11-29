@@ -77,6 +77,7 @@ ol.steps{margin:8px 0;padding-left:20px;color:var(--mut);font-size:.9rem}ol.step
 #hlp button.cp{padding:1px 7px;font-size:.85rem;line-height:1.5}
 #hlp .hv{flex:none;font-size:1.1rem;min-width:70px;text-align:right}
 #hlp ul{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:.84rem}#hlp li{margin:3px 0}
+#hlp .kb-u{font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 #hlp .qm-fx{display:inline-flex;align-items:center;vertical-align:middle;margin:0 .15em;white-space:nowrap}
 #hlp .qm-fw{margin-right:.2em}
 #hlp .qm-fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;font-size:.9em}
@@ -128,12 +129,17 @@ ol.steps{margin:8px 0;padding-left:20px;color:var(--mut);font-size:.9rem}ol.step
 <div class="hr"><div class="hc"><span class="hn">রাসায়নিক সংকেত</span><div class="hk"><code>H_{২}O</code><button type="button" class="cp" aria-label="কপি করুন" title="কপি">📋</button></div></div><div class="hv">H<span class="qm-sub">২</span>O</div></div><div class="hr"><div class="hc"><span class="hn">লগারিদম / ভিত্তি</span><div class="hk"><code>log_{২}৮</code><button type="button" class="cp" aria-label="কপি করুন" title="কপি">📋</button></div></div><div class="hv">log<span class="qm-sub">২</span>৮</div></div>
 <h4>মিলিয়ে ব্যবহার</h4>
 <div class="hr"><div class="hc"><span class="hn">ভগ্নাংশের ভেতরে পাওয়ার</span><div class="hk"><code>{{x^{২}/y^{২}}}</code><button type="button" class="cp" aria-label="কপি করুন" title="কপি">📋</button></div></div><div class="hv"><span class="qm-fx"><span class="qm-fr"><span>x<span class="qm-sup">২</span></span><span>y<span class="qm-sup">২</span></span></span></span></div></div><div class="hr"><div class="hc"><span class="hn">ভগ্নাংশের ওপর পাওয়ার</span><div class="hk"><code>{{১/২}}^{২}</code><button type="button" class="cp" aria-label="কপি করুন" title="কপি">📋</button></div></div><div class="hv"><span class="qm-fx"><span class="qm-fr"><span>১</span><span>২</span></span></span><span class="qm-sup">২</span></div></div>
+<h4>কারক ও বিভক্তি (বোল্ড + আন্ডারলাইন)</h4>
+<div class="hr"><div class="hc"><span class="hn">ব্র্যাকেটের ভেতরের লেখা বোল্ড হবে, নিচে দাগ পড়বে</span><div class="hk"><code>{’আমার’}</code><button type="button" class="cp" aria-label="কপি করুন" title="কপি">📋</button></div></div><div class="hv"><span class="kb-u">আমার</span></div></div><div class="hr"><div class="hc"><span class="hn">একাধিক শব্দও চলবে</span><div class="hk"><code>{’বই পড়া’}</code><button type="button" class="cp" aria-label="কপি করুন" title="কপি">📋</button></div></div><div class="hv"><span class="kb-u">বই পড়া</span></div></div>
 <ul>
 <li>সবকিছু প্রশ্ন, উত্তর ও সমাধান — তিন ঘরেই লেখা যায়।</li>
 <li>পাওয়ারের শর্ট ফর্ম (<code>^২</code>) শুধু সংখ্যায়; অক্ষর বা যোগ-বিয়োগ থাকলে <code>^{ }</code> দিন।</li>
 <li>সাবস্ক্রিপ্ট সবসময় <code>_{ }</code> দিয়ে লিখতে হবে।</li>
 <li>পাওয়ারের ভেতরে আরেকটা পাওয়ার বা সাবস্ক্রিপ্ট চলে না।</li>
-<li>এগুলো শুধু Question Maker-এ (স্ক্রিন, প্রিন্ট, PDF, ছবি) ঠিকভাবে দেখায়।</li>
+<li>ভগ্নাংশ, পাওয়ার ও সাবস্ক্রিপ্ট শুধু Question Maker-এ (স্ক্রিন, প্রিন্ট, PDF, ছবি) ঠিকভাবে দেখায়।</li>
+<li><code>{’ ’}</code> শুধু কারক ও বিভক্তি টপিকে কাজ করে (টপিকের নামে “কারক” বা “বিভক্তি” থাকতে হবে); প্রশ্ন, উত্তর ও উদাহরণ তিন ঘরেই লেখা যায়। অন্য টপিকে <code>{ }</code> সাধারণ লেখাই থাকবে।</li>
+<li>ভেতরে যেকোনো লেখা থাকতে পারে; <code>’ ’</code>, <code>' '</code> বা কোটেশন ছাড়া <code>{আমার}</code> লিখলেও চলবে।</li>
+<li>স্টাডি স্পেস, পরীক্ষা, সার্চ ও Question Maker (স্ক্রিন, PDF, ছবি) — সবখানে বোল্ড ও আন্ডারলাইন দেখাবে।</li>
 <li>📋 চাপলে লেখাটা কপি হয়, তারপর ঘরে পেস্ট করুন।</li>
 </ul>
 </div></div>
@@ -732,11 +738,23 @@ window.addEventListener('beforeunload',e=>{if(files.some(r=>!safe(r))){e.prevent
   });
 })();
 /* ── Drive ড্যাশবোর্ড: ডিফল্ট বন্ধ; ক্লিক করলে খোলে, বাইরে ক্লিক করলে নিজে থেকে বন্ধ হয় ── */
+/* বন্ধ করার সময় স্ক্রল-পজিশন ধরে রাখা: ড্যাশবোর্ড ছোট হলে প্রিভিউ উপরে সরে যায় (বা পেজ ছোট হয়ে স্ক্রল একদম নিচে ঠেকে যায়),
+   তাই বন্ধের আগে-পরে প্রিভিউয়ের স্ক্রিন-অবস্থান মিলিয়ে ঠিক ততটুকু স্ক্রল ফিরিয়ে দিই — যেখানে ছিলেন সেখানেই থাকবে */
+function closeDv(){
+  const d=$('#dv'); if(!d||!d.open) return;
+  const ref=$('#pv'), y0=ref.getBoundingClientRect().top;
+  d.open=false;
+  const dy=ref.getBoundingClientRect().top-y0; // এখানে লেআউট নতুন করে হিসাব হয়
+  if(dy) window.scrollBy(0,dy);
+}
 document.addEventListener('click',e=>{
   const d=$('#dv'); if(!d||!d.open) return;
   if(e.composedPath().includes(d)) return;
-  d.open=false;
-},true); // capture: বাইরের বাটনের নিজস্ব কাজ (যেমন আপলোডে ড্যাশবোর্ড খোলা) এর আগে চলে, তাই সেটা আর উল্টে বন্ধ হয় না
+  closeDv();
+},true);
+$('#dv>summary').addEventListener('click',e=>{ // সামারিতে ক্লিক করে বন্ধ করলেও একই নিয়ম
+  if($('#dv').open){ e.preventDefault(); closeDv(); }
+}); // capture: বাইরের বাটনের নিজস্ব কাজ (যেমন আপলোডে ড্যাশবোর্ড খোলা) এর আগে চলে, তাই সেটা আর উল্টে বন্ধ হয় না
 </script>
 </body>
 </html>
