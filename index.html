@@ -3752,12 +3752,23 @@
       line-height: 1.1
     }
 
+    .qm-fab-ans {
+      margin-top: 8px
+    }
+
+    .qm-fab-ans.on {
+      background: #16a34a
+    }
+
+    .qm-fab-ans small {
+      font-size: .92rem
+    }
+
     .qm-fab-menu {
       display: none;
       position: absolute;
       left: calc(100% + 8px);
-      top: 50%;
-      transform: translateY(-50%);
+      top: 0;
       flex-direction: column;
       gap: 6px;
       min-width: 170px;
@@ -5078,6 +5089,8 @@
     <div class="qm-fab" id="qmFab">
       <button type="button" class="qm-fab-btn" id="qmFabBtn" onclick="qmShareMenu()" aria-expanded="false"
         aria-label="শেয়ার"><span>📤</span><small>শেয়ার</small></button>
+      <button type="button" class="qm-fab-btn qm-fab-ans" id="qmAnsBtn" onclick="qmToggleAns()"
+        aria-label="উত্তর দেখুন"><span>👁️</span><small>উত্তর<br>দেখুন</small></button>
       <div class="qm-fab-menu" id="qmFabMenu">
         <button type="button" id="qmShareImg" onclick="qmShareRun('img')">🖼️ ছবি শেয়ার</button>
         <button type="button" id="qmShare" onclick="qmShareRun('pdf')">📤 PDF শেয়ার</button>
@@ -7360,12 +7373,13 @@
       { const _n = qmHistPrune().length, _t = _n ? '(' + bn(_n) + ')' : ''; document.getElementById('qmHistCnt').textContent = _t; const _p = document.getElementById('qmHistCntP'); if (_p) _p.textContent = _t; }
       if (qmView === 'paper') {
         showAppOverlay('qmPaperOv'); qmShareMenu(false); qmToggleMenu(false);
+        qmSyncAnsBtn();
         const pb = document.getElementById('qmPaperBody'); pb.scrollTop = 0;
         if (!qmPaper.length) { pb.innerHTML = '<div class="qm-empty">কোনো প্রশ্ন তৈরি করা যায়নি।</div>'; return; }
         pb.innerHTML = `<div class="qm-head"><div class="qm-inst">${esc(QM_INSTITUTE)}</div><div class="qm-time">${esc(qmTimeText())}</div></div><div class="qm-cols">` + qmPaper.map((sec, i) => {
           const [tl, tr] = qmSplitTitle(sec.title);
           return `<div class="qm-t qm-th"><span>${bn(i + 1)}) ${esc(tl)}</span>${tr ? `<span class="qm-mk">${esc(tr)}</span>` : ''}</div>` + sec.items.map((it, j) => `<div class="qm-item"><div class="qm-q"><span class="qm-ql">${QM_LETTERS[j] || bn(j + 1)})</span><span class="qm-qt">${qmFmt(it.q, kbOnIt(it, sec.title))}</span></div>` + (qmShowAns ? qmAnsParts(it).map(p => `<div class="qm-a">${qmFmt(p, kbOnIt(it, sec.title))}</div>`).join('') : '') + (qmShowAns && it.tid === 'math' ? `<div class="qm-gs" data-noshare="1"><button type="button" class="qm-gs-btn" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" onclick="qmGoogle(this)">🔍 গুগলে সমাধান দেখুন</button></div>` : '') + `</div>`).join('');
-        }).join('') + `</div>` + `<div class="qm-ansbar"><button type="button" class="qm-btn main" onclick="qmToggleAns()">${qmShowAns ? 'উত্তর লুকান' : 'উত্তরসহ দেখুন'}</button></div>`;
+        }).join('') + `</div>`;
         return;
       }
       closeAppOverlay('qmPaperOv');
@@ -7717,6 +7731,13 @@
     function qmGoogle(btn) {
       const q = decodeURIComponent(btn.dataset.q || '');
       window.open('https://www.google.com/search?q=' + encodeURIComponent(q + ' সমাধান'), '_blank', 'noopener');
+    }
+    function qmSyncAnsBtn() {
+      const b = document.getElementById('qmAnsBtn'); if (!b) return;
+      b.classList.toggle('on', !!qmShowAns);
+      b.querySelector('span').textContent = qmShowAns ? '🙈' : '👁️';
+      b.querySelector('small').innerHTML = qmShowAns ? 'উত্তর<br>লুকান' : 'উত্তর<br>দেখুন';
+      b.setAttribute('aria-label', qmShowAns ? 'উত্তর লুকান' : 'উত্তর দেখুন');
     }
     function qmToggleAns() {
       const body = document.getElementById('qmPaperBody'); const st = body.scrollTop;
