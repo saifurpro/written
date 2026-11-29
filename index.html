@@ -3300,6 +3300,24 @@
     .qm-gs-cfg { font-size:.82rem; color:#555; margin-top:4px; cursor:pointer; text-decoration:underline }
     html.qm-printing .qm-gs { display:none !important }
     @media print { .qm-gs { display:none !important } }
+    .qm-gs-btn { margin:0 6px 6px 0 }
+    .qm-gs-gem { background:#1a73e8; color:#fff }
+    .qm-gs-u { font-size:.85rem; color:#555; margin:6px 0 4px; padding-left:4px }
+    .qm-gs-s { white-space:pre-wrap; word-break:break-word }
+    .qm-gs-err { border:1px solid #f3b4b4; background:#fff4f4; color:#a11; border-radius:8px; padding:8px 10px; margin-bottom:8px; font-size:.9rem; line-height:1.6 }
+    .qm-gs-chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 }
+    .qm-gs-chips button { background:#fff !important; color:#222 !important; border:1px solid #bbb; border-radius:999px; padding:6px 11px; font:inherit; font-size:.85rem; cursor:pointer }
+    .qm-gs-chips button:disabled { opacity:.5 }
+    .qm-gs-send { display:flex; gap:6px; margin-top:4px }
+    .qm-gs-send input { background:#fff !important; color:#111 !important; flex:1; min-width:0; border:1px solid #bbb; border-radius:8px; padding:7px 9px; font:inherit; font-size:16px }
+    .qm-gs-send button { background:#1a73e8 !important; color:#fff !important; border:0; border-radius:8px; padding:7px 14px; font:inherit; cursor:pointer }
+    .qm-gs-form label { display:block; font-size:.85rem; margin:8px 0 3px; color:#333 !important }
+    .qm-gs-cfg, .qm-gs-u { color:#444 !important }
+    .qm-gs-form input, .qm-gs-form textarea { background:#fff !important; color:#111 !important; width:100%; box-sizing:border-box; border:1px solid #bbb; border-radius:8px; padding:7px 9px; font:inherit; font-size:16px }
+    .qm-gs-form textarea { min-height:150px; line-height:1.5 }
+    .qm-gs-form .row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px }
+    .qm-gs-form .row button { border:1px solid #1a73e8; background:#fff !important; color:#1a73e8 !important; border-radius:8px; padding:7px 12px; font:inherit; cursor:pointer }
+    .qm-gs-form .row button.pri { background:#1a73e8 !important; color:#fff !important }
 
     .qm-ansbar {
       margin-top: 26px;
@@ -7378,7 +7396,7 @@
         if (!qmPaper.length) { pb.innerHTML = '<div class="qm-empty">কোনো প্রশ্ন তৈরি করা যায়নি।</div>'; return; }
         pb.innerHTML = `<div class="qm-head"><div class="qm-inst">${esc(QM_INSTITUTE)}</div><div class="qm-time">${esc(qmTimeText())}</div></div><div class="qm-cols">` + qmPaper.map((sec, i) => {
           const [tl, tr] = qmSplitTitle(sec.title);
-          return `<div class="qm-t qm-th"><span>${bn(i + 1)}) ${esc(tl)}</span>${tr ? `<span class="qm-mk">${esc(tr)}</span>` : ''}</div>` + sec.items.map((it, j) => `<div class="qm-item"><div class="qm-q"><span class="qm-ql">${QM_LETTERS[j] || bn(j + 1)})</span><span class="qm-qt">${qmFmt(it.q, kbOnIt(it, sec.title))}</span></div>` + (qmShowAns ? qmAnsParts(it).map(p => `<div class="qm-a">${qmFmt(p, kbOnIt(it, sec.title))}</div>`).join('') : '') + (qmShowAns && it.tid === 'math' ? `<div class="qm-gs" data-noshare="1"><button type="button" class="qm-gs-btn" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" onclick="qmGoogle(this)">🔍 গুগলে সমাধান দেখুন</button></div>` : '') + `</div>`).join('');
+          return `<div class="qm-t qm-th"><span>${bn(i + 1)}) ${esc(tl)}</span>${tr ? `<span class="qm-mk">${esc(tr)}</span>` : ''}</div>` + sec.items.map((it, j) => `<div class="qm-item"><div class="qm-q"><span class="qm-ql">${QM_LETTERS[j] || bn(j + 1)})</span><span class="qm-qt">${qmFmt(it.q, kbOnIt(it, sec.title))}</span></div>` + (qmShowAns ? qmAnsParts(it).map(p => `<div class="qm-a">${qmFmt(p, kbOnIt(it, sec.title))}</div>`).join('') : '') + (qmShowAns && it.tid === 'math' ? `<div class="qm-gs" data-noshare="1"><button type="button" class="qm-gs-btn qm-gs-gem" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" data-a="${encodeURIComponent(qmAnsParts(it).join('\n').replace(/\{\{|\}\}/g, ''))}" onclick="qmGemOpen(this)">✨ জেমিনি দিয়ে সমাধান</button><button type="button" class="qm-gs-btn" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" onclick="qmGoogle(this)">🔍 গুগলে সমাধান দেখুন</button></div>` : '') + `</div>`).join('');
         }).join('') + `</div>`;
         return;
       }
@@ -7732,6 +7750,167 @@
       const q = decodeURIComponent(btn.dataset.q || '');
       window.open('https://www.google.com/search?q=' + encodeURIComponent(q + ' সমাধান'), '_blank', 'noopener');
     }
+    /* ===== গণিত: জেমিনি দিয়ে সমাধান (ফ্রি Gemini API key, ব্রাউজার থেকেই সরাসরি; key শুধু এই ডিভাইসের localStorage-এ থাকে) ===== */
+    const QM_GEM_DEF_MODEL = 'gemini-3.8-flash';
+    const QM_GEM_FALLBACK = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+    const QM_GEM_OLD = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+    function qmGemModel() { const m = qmGemGet('qm_gem_model', '').trim(); return (!m || QM_GEM_OLD.includes(m)) ? QM_GEM_DEF_MODEL : m; }
+    const QM_GEM_DEF_INST = [
+      'তুমি বাংলাদেশের সরকারি চাকরির পরীক্ষার (BCS, ব্যাংক, প্রাইমারি, নন-ক্যাডার ইত্যাদি) একজন অভিজ্ঞ গণিত শিক্ষক।',
+      '১) পুরো উত্তর সহজ বাংলায় দেবে।',
+      '২) সব সংখ্যা ও চিহ্ন স্পষ্ট করে লিখবে, কোনো সংখ্যা বাদ দেবে না। LaTeX, $ চিহ্ন বা \\frac ব্যবহার করবে না; ভগ্নাংশ ৩/৪ আকারে, ঘাত ^ বা ² দিয়ে, বর্গমূল √ দিয়ে, গুণ × এবং ভাগ ÷ দিয়ে সাধারণ লেখায় লিখবে।',
+      '৩) ধাপে ধাপে সমাধান করবে, প্রতিটি ধাপ নতুন লাইনে (১ম ধাপ, ২য় ধাপ… ), মাঝে কী করছ তা এক লাইনে বলবে।',
+      '৪) সবশেষে আলাদা লাইনে "উত্তর: ..." লিখবে।',
+      '৫) সম্ভব হলে পরীক্ষায় দ্রুত করার শর্টকাট নিয়মও দেখাবে।',
+      '৬) হেডিং, টেবিল বা বড় ভূমিকা লিখবে না; সরাসরি সমাধানে যাবে।',
+      '৭) অ্যাপে দেওয়া উত্তরের সাথে তোমার হিসাব না মিললে সেটা স্পষ্ট জানাবে।'
+    ].join('\n');
+    const QM_GEM_QUICK = [
+      ['🔢 সংখ্যা দেখা যায় না', 'কিছু সংখ্যা দেখা যাচ্ছে না। সব সংখ্যা ও চিহ্ন স্পষ্ট করে, LaTeX ছাড়া সাধারণ লেখায়, আবার ঠিক করে সমাধান দাও।'],
+      ['🧒 আরো সহজ করো', 'আরো সহজ সমাধান দাও — সহজ ভাষায়, কম ধাপে, যেন দ্রুত বুঝতে পারি।'],
+      ['⚡ শর্টকাট', 'এই ধরনের অঙ্ক দ্রুত করার শর্টকাট নিয়ম/ট্রিক দেখাও, তারপর সেটা দিয়ে এই অঙ্কটি করে দেখাও।'],
+      ['🔁 আবার যাচাই', 'সমাধানটা আবার প্রথম থেকে হিসাব করে যাচাই করো; ভুল থাকলে ঠিক করে দাও।']
+    ];
+    const qmGem = { chats: {} };
+    function qmGemGet(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+    function qmGemSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+    function qmGemClean(t) {
+      return String(t || '')
+        .replace(/\\\[|\\\]|\\\(|\\\)/g, '')
+        .replace(/\$+/g, '')
+        .replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '$1/$2')
+        .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)')
+        .replace(/\\text\{([^{}]*)\}/g, '$1')
+        .replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·')
+        .replace(/\\(?:left|right)/g, '').replace(/\\%/g, '%').replace(/\\[,;! ]/g, ' ')
+        .replace(/\^\{([^{}]*)\}/g, '^$1')
+        .replace(/^#{1,6}\s*/gm, '');
+    }
+    function qmGemHtml(t) { return esc(qmGemClean(t)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
+    function qmGemOut(box) {
+      let o = box.querySelector('.qm-gs-out');
+      if (!o) { o = document.createElement('div'); o.className = 'qm-gs-out'; box.appendChild(o); }
+      return o;
+    }
+    function qmGemFirstPrompt(c) {
+      return 'প্রশ্ন:\n' + c.q + (c.a ? '\n\nঅ্যাপে দেওয়া উত্তর/সমাধান (মিলিয়ে দেখো):\n' + c.a : '') + '\n\nএই অঙ্কটির সমাধান ধাপে ধাপে করে দেখাও।';
+    }
+    function qmGemOpen(btn) {
+      const box = btn.closest('.qm-gs'), k = btn.dataset.q;
+      const chat = qmGem.chats[k] || (qmGem.chats[k] = { q: decodeURIComponent(k), a: decodeURIComponent(btn.dataset.a || ''), hist: [], busy: false, err: '' });
+      box._chat = chat;
+      if (!qmGemGet('qm_gem_key', '').trim()) { qmGemSettings(box); return; }
+      if (!chat.hist.length && !chat.busy) qmGemAsk(box, qmGemFirstPrompt(chat)); else qmGemRender(box);
+    }
+    function qmGemSettings(box) {
+      if (typeof box.closest !== 'function') box = box.closest('.qm-gs');
+      const key = qmGemGet('qm_gem_key', ''), model = qmGemModel(), inst = qmGemGet('qm_gem_inst', QM_GEM_DEF_INST);
+      qmGemOut(box).innerHTML = `<div class="qm-gs-m qm-gs-form"><b class="t">⚙️ জেমিনি সেটিংস (একবারই লাগবে)</b>
+        <div class="s" style="font-size:.85rem">ফ্রি key নিন: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#1a0dab">aistudio.google.com/apikey</a> → Create API key → কপি করে নিচে বসান। key শুধু এই ডিভাইসেই সেভ থাকবে।</div>
+        <label>Gemini API key</label><input class="gk" type="password" autocomplete="off" value="${esc(key)}" placeholder="AIza...">
+        <label>মডেল (লিমিট শেষ হলে নিজে থেকে পরেরটি চেষ্টা করবে)</label><input class="gm" type="text" value="${esc(model)}">
+        <label style="display:flex;gap:8px;align-items:center"><input class="gf" type="checkbox" style="width:auto" ${qmGemGet('qm_gem_fast', '0') === '1' ? 'checked' : ''}> ⚡ দ্রুত মোড (কম চিন্তা করে দ্রুত উত্তর দেয়, কঠিন অঙ্কে ভুলের সম্ভাবনা একটু বাড়ে)</label>
+        <label>কাস্টম ইনস্ট্রাকশন (প্রতিবার জেমিনিকে এটা মানতে বলা হবে)</label><textarea class="gi">${esc(inst)}</textarea>
+        <div class="row"><button type="button" class="pri" onclick="qmGemSave(this)">💾 সেভ করুন</button><button type="button" onclick="qmGemResetInst(this)">↩️ ইনস্ট্রাকশন ডিফল্ট</button><button type="button" onclick="qmGemClose(this)">বন্ধ</button></div></div>`;
+    }
+    function qmGemResetInst(btn) { btn.closest('.qm-gs').querySelector('.gi').value = QM_GEM_DEF_INST; }
+    function qmGemClose(btn) { const o = btn.closest('.qm-gs-out'); if (o) o.remove(); }
+    function qmGemSave(btn) {
+      const box = btn.closest('.qm-gs'), g = s => box.querySelector(s);
+      const key = g('.gk').value.trim();
+      if (!key) { toast('Gemini API key দিন', true); return; }
+      qmGemSet('qm_gem_key', key);
+      qmGemSet('qm_gem_model', g('.gm').value.trim() || QM_GEM_DEF_MODEL);
+      qmGemSet('qm_gem_inst', g('.gi').value.trim() || QM_GEM_DEF_INST);
+      qmGemSet('qm_gem_fast', g('.gf').checked ? '1' : '0');
+      toast('সেভ হয়েছে');
+      const chat = box._chat;
+      if (chat && !chat.hist.length) qmGemAsk(box, qmGemFirstPrompt(chat)); else if (chat) qmGemRender(box); else qmGemClose(btn);
+    }
+    async function qmGemCall(chat) {
+      const key = qmGemGet('qm_gem_key', '').trim();
+      const inst = qmGemGet('qm_gem_inst', QM_GEM_DEF_INST) || QM_GEM_DEF_INST;
+      const models = [qmGemModel()].concat(QM_GEM_FALLBACK).filter((m, i, a) => a.indexOf(m) === i);
+      let fast = qmGemGet('qm_gem_fast', '0') === '1';
+      const build = () => JSON.stringify(Object.assign({
+        systemInstruction: { parts: [{ text: inst }] },
+        contents: chat.hist.map(h => ({ role: h.role, parts: [{ text: h.text }] }))
+      }, fast ? { generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } } : {}));
+      let body = build();
+      let lastErr = '';
+      for (let mi = 0; mi < models.length; mi++) {
+        const m = models[mi];
+        let r; const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 40000);
+        try {
+          r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body, signal: ac.signal
+          });
+        } catch (e) {
+          clearTimeout(tm);
+          if (e && e.name === 'AbortError') { lastErr = m + ' মডেল ৪০ সেকেন্ডে সাড়া দেয়নি।'; chat.note = m + ' সাড়া দেয়নি, পরেরটি চেষ্টা হচ্ছে…'; continue; }
+          throw new Error('ইন্টারনেট সংযোগে সমস্যা, আবার চেষ্টা করুন।');
+        }
+        clearTimeout(tm);
+        if (r.ok) {
+          const j = await r.json();
+          const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+          const t = parts.map(p => p.text || '').join('').trim();
+          if (!t) throw new Error('জেমিনি কোনো উত্তর দেয়নি। আবার চেষ্টা করুন।');
+          return { text: t, model: m };
+        }
+        let msg = ''; try { const j = await r.json(); msg = (j.error && j.error.message) || ''; } catch (e) { }
+        if (r.status === 400 && fast && /think/i.test(msg)) { fast = false; body = build(); mi--; continue; }
+        if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error('API key ঠিক নেই বা অনুমতি নেই। নিচে ⚙️ সেটিংস থেকে key আবার দিন।' + (msg ? ' (' + msg.slice(0, 120) + ')' : ''));
+        lastErr = r.status === 429 ? 'ফ্রি লিমিট আপাতত শেষ। কিছুক্ষণ পরে (বা কাল) আবার চেষ্টা করুন।' : (r.status === 404 ? 'মডেল পাওয়া যায়নি, সেটিংসে মডেলের নাম দেখুন।' : 'জেমিনি এখন ব্যস্ত বা সমস্যা হয়েছে (' + r.status + ')।');
+        if (![404, 429, 500, 503].includes(r.status)) break;
+      }
+      throw new Error(lastErr || 'সমস্যা হয়েছে, আবার চেষ্টা করুন।');
+    }
+    async function qmGemAsk(box, text) {
+      const chat = box._chat; if (!chat || chat.busy) return;
+      chat.hist.push({ role: 'user', text }); chat.busy = true; chat.err = ''; chat.note = ''; chat.t0 = Date.now(); qmGemRender(box); qmGemTick(box);
+      try { const res = await qmGemCall(chat); chat.hist.push({ role: 'model', text: res.text, model: res.model }); }
+      catch (e) { chat.hist.pop(); chat.err = e.message || String(e); }
+      chat.busy = false;
+      if (box.isConnected) qmGemRender(box);
+    }
+    function qmGemRender(box) {
+      const c = box._chat, o = qmGemOut(box); if (!c) return;
+      let h = '';
+      c.hist.forEach((m, i) => {
+        if (m.role === 'model') h += `<div class="qm-gs-m"><b class="t">✨ জেমিনি${m.model ? ' <small style="font-weight:400;color:#777">(' + esc(m.model) + ')</small>' : ''}</b><div class="s qm-gs-s">${qmGemHtml(m.text)}</div></div>`;
+        else if (i > 0) h += `<div class="qm-gs-u">🙋 ${esc(m.text)}</div>`;
+      });
+      if (c.busy) h += `<div class="qm-gs-m">⏳ জেমিনি সমাধান করছে… <span class="qm-gs-tm">${Math.round((Date.now() - (c.t0 || Date.now())) / 1000)}</span> সেকেন্ড${c.note ? '<br><small>' + esc(c.note) + '</small>' : ''}</div>`;
+      if (c.err) h += `<div class="qm-gs-err">⚠️ ${esc(c.err)}</div>`;
+      const dis = c.busy ? ' disabled' : '';
+      if (c.hist.length) {
+        h += `<div class="qm-gs-chips">` + QM_GEM_QUICK.map((q, i) => `<button type="button"${dis} onclick="qmGemQuick(this,${i})">${q[0]}</button>`).join('') + `</div>`;
+        h += `<div class="qm-gs-send"><input type="text" placeholder="নিজের কথায় বলুন (যেমন: ৩য় ধাপটা বুঝিনি)"${dis} onkeydown="if(event.key==='Enter'){qmGemSend(this)}"><button type="button"${dis} onclick="qmGemSend(this)">পাঠান</button></div>`;
+      } else if (c.err) {
+        h += `<div class="qm-gs-chips"><button type="button" onclick="qmGemRetry(this)">🔄 আবার চেষ্টা</button></div>`;
+      }
+      h += `<div class="qm-gs-cfg" onclick="qmGemSettings(this.closest('.qm-gs'))">⚙️ জেমিনি সেটিংস / কাস্টম ইনস্ট্রাকশন</div>`;
+      const keep = o.querySelector('.qm-gs-send input'), v = keep ? keep.value : '';
+      o.innerHTML = h;
+      const ni = o.querySelector('.qm-gs-send input'); if (ni && v) ni.value = v;
+    }
+    function qmGemTick(box) {
+      const c = box._chat; if (!c || !c.busy) return;
+      setTimeout(() => {
+        if (!c.busy) return;
+        const o = box.querySelector('.qm-gs-out'), t = o && o.querySelector('.qm-gs-tm');
+        if (t) t.textContent = Math.round((Date.now() - c.t0) / 1000);
+        if (c.note && o) { const sm = t && t.parentNode.querySelector('small'); if (sm) sm.textContent = c.note; }
+        qmGemTick(box);
+      }, 1000);
+    }
+    function qmGemQuick(btn, i) { const box = btn.closest('.qm-gs'); qmGemAsk(box, QM_GEM_QUICK[i][1]); }
+    function qmGemSend(el) {
+      const box = el.closest('.qm-gs'), inp = box.querySelector('.qm-gs-send input'), t = inp.value.trim();
+      if (!t) return; inp.value = ''; qmGemAsk(box, t);
+    }
+    function qmGemRetry(btn) { const box = btn.closest('.qm-gs'); if (box._chat) qmGemAsk(box, qmGemFirstPrompt(box._chat)); }
     function qmSyncAnsBtn() {
       const b = document.getElementById('qmAnsBtn'); if (!b) return;
       b.classList.toggle('on', !!qmShowAns);
