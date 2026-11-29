@@ -3262,15 +3262,44 @@
       margin: 6px 0 6px 20px;
       line-height: 1.75;
       font-size: 1rem;
-      color: #111
+      color: #111;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px
+    }
+
+    .qm-ql {
+      flex: 0 0 auto;
+      min-width: 22px
+    }
+
+    .qm-qt {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere
     }
 
     .qm-a {
-      margin: 0 0 8px 38px;
+      margin: 0 0 8px 48px;
       line-height: 1.7;
       font-size: 1rem;
       color: #0a6b3d
     }
+
+
+    .qm-gs { margin: 0 0 10px 48px }
+    .qm-gs-btn { background:#fff; border:1px solid #1a73e8; color:#1a73e8; border-radius:8px; padding:7px 12px; font:inherit; font-size:.9rem; cursor:pointer }
+    .qm-gs-btn:disabled { opacity:.6 }
+    .qm-gs-out { margin-top:8px }
+    .qm-gs-r { border:1px solid #dadce0; border-radius:8px; padding:8px 10px; margin-bottom:6px; background:#f8f9fa; font-size:.92rem; line-height:1.6; color:#222 }
+    .qm-gs-r a { color:#1a0dab; font-weight:600; text-decoration:none; display:block }
+    .qm-gs-r small { color:#0a6b3d }
+    .qm-gs-m { border:1px solid #cfe3d8; background:#f3faf6; border-radius:8px; padding:8px 10px; margin-bottom:8px; line-height:1.75; font-size:.93rem; color:#111 }
+    .qm-gs-m b.t { color:#0a6b3d; display:block; margin-bottom:2px }
+    .qm-gs-m div.s { padding-left:6px }
+    .qm-gs-cfg { font-size:.82rem; color:#555; margin-top:4px; cursor:pointer; text-decoration:underline }
+    html.qm-printing .qm-gs { display:none !important }
+    @media print { .qm-gs { display:none !important } }
 
     .qm-ansbar {
       margin-top: 26px;
@@ -7335,7 +7364,7 @@
         if (!qmPaper.length) { pb.innerHTML = '<div class="qm-empty">কোনো প্রশ্ন তৈরি করা যায়নি।</div>'; return; }
         pb.innerHTML = `<div class="qm-head"><div class="qm-inst">${esc(QM_INSTITUTE)}</div><div class="qm-time">${esc(qmTimeText())}</div></div><div class="qm-cols">` + qmPaper.map((sec, i) => {
           const [tl, tr] = qmSplitTitle(sec.title);
-          return `<div class="qm-t qm-th"><span>${bn(i + 1)}) ${esc(tl)}</span>${tr ? `<span class="qm-mk">${esc(tr)}</span>` : ''}</div>` + sec.items.map((it, j) => `<div class="qm-item"><div class="qm-q">${QM_LETTERS[j] || bn(j + 1)}) ${qmFmt(it.q, kbOnIt(it, sec.title))}</div>` + (qmShowAns ? qmAnsParts(it).map(p => `<div class="qm-a">${qmFmt(p, kbOnIt(it, sec.title))}</div>`).join('') : '') + `</div>`).join('');
+          return `<div class="qm-t qm-th"><span>${bn(i + 1)}) ${esc(tl)}</span>${tr ? `<span class="qm-mk">${esc(tr)}</span>` : ''}</div>` + sec.items.map((it, j) => `<div class="qm-item"><div class="qm-q"><span class="qm-ql">${QM_LETTERS[j] || bn(j + 1)})</span><span class="qm-qt">${qmFmt(it.q, kbOnIt(it, sec.title))}</span></div>` + (qmShowAns ? qmAnsParts(it).map(p => `<div class="qm-a">${qmFmt(p, kbOnIt(it, sec.title))}</div>`).join('') : '') + (qmShowAns && it.tid === 'math' ? `<div class="qm-gs" data-noshare="1"><button type="button" class="qm-gs-btn" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" onclick="qmGoogle(this)">🔍 গুগলে সমাধান দেখুন</button></div>` : '') + `</div>`).join('');
         }).join('') + `</div>` + `<div class="qm-ansbar"><button type="button" class="qm-btn main" onclick="qmToggleAns()">${qmShowAns ? 'উত্তর লুকান' : 'উত্তরসহ দেখুন'}</button></div>`;
         return;
       }
@@ -7504,7 +7533,8 @@
         const [tl, tr] = qmSplitTitle(sec.title);
         ctx.font = tF; const rW = tr ? Math.ceil(ctx.measureText(tr).width) + 24 : 0;
         const tLines = wrap(`${bn(i + 1)}) ${tl}`, tF, CW - rW);
-        const firstQ = wrap(`${QM_LETTERS[0]}) ${kbMark(sec.items[0].q, kbOnIt(sec.items[0], sec.title), true)}`, qF, CW - 30);
+        const qLW = Math.ceil(meas('ঝ)', qF)) + 16; /* লেবেলের প্রস্থ: প্রশ্নের সব লাইন একই সোজায় রাখতে */
+        const firstQ = wrap(kbMark(sec.items[0].q, kbOnIt(sec.items[0], sec.title), true), qF, CW - 30 - qLW);
         const gap = (y > top) ? 26 : 0;
         // শিরোনাম + প্রথম প্রশ্ন একসাথে না ধরলে পরের কলামে
         need(gap + sumH(tLines, 38) + sumH(firstQ, 34));
@@ -7512,11 +7542,12 @@
         const ty = y; draw(tLines, tF, '#111', 0, 38); y += 8;
         if (tr) { ctx.font = tF; ctx.fillStyle = '#111'; ctx.textAlign = 'right'; ctx.fillText(tr, colX() + CW, ty + 38); ctx.textAlign = 'left'; }
         sec.items.forEach((it, j) => {
-          const qL = wrap(`${QM_LETTERS[j] || bn(j + 1)}) ${kbMark(it.q, kbOnIt(it, sec.title), true)}`, qF, CW - 30);
+          const qL = wrap(kbMark(it.q, kbOnIt(it, sec.title), true), qF, CW - 30 - qLW);
           const aParts = qmShowAns ? qmAnsParts(it).map(p => wrap(kbMark(p, kbOnIt(it, sec.title), true), aF, CW - 60)) : [];
           const h = sumH(qL, 34) + aParts.reduce((s, a) => s + sumH(a, 32), 0) + 8;
           need(h); // একটা প্রশ্ন (উত্তরসহ) দুই কলামে ভাঙবে না
-          draw(qL, qF, '#111', 30, 34);
+          { const fx0 = qL.length && qmHasFx(qL[0]); drawRich(`${QM_LETTERS[j] || bn(j + 1)})`, qF, '#111', colX() + 30, y + 34 + (fx0 ? Math.round(34 * 0.35) : 0), 34); }
+          draw(qL, qF, '#111', 30 + qLW, 34);
           aParts.forEach(a => draw(a, aF, '#0a6b3d', 60, 32));
           y += 8;
         });
@@ -7675,11 +7706,17 @@
       let sheet = document.getElementById('qmPrintSheet');
       if (!sheet) { sheet = document.createElement('div'); sheet.id = 'qmPrintSheet'; document.body.appendChild(sheet); }
       sheet.innerHTML = document.getElementById('qmPaperBody').innerHTML;
-      sheet.querySelectorAll('.qm-ansbar').forEach(e => e.remove());
+      sheet.querySelectorAll('.qm-ansbar, .qm-gs').forEach(e => e.remove());
       root.classList.add('qm-printing');
       const done = () => { root.classList.remove('qm-printing'); sheet.innerHTML = ''; window.removeEventListener('afterprint', done); };
       window.addEventListener('afterprint', done);
       setTimeout(() => { try { window.print(); } catch (e) { done(); } }, 50);
+    }
+
+    /* ===== গণিত: গুগলে সমাধান দেখুন (শুধু স্ক্রিনে; প্রিন্ট/ইমেজ/পিডিএফে আসে না) ===== */
+    function qmGoogle(btn) {
+      const q = decodeURIComponent(btn.dataset.q || '');
+      window.open('https://www.google.com/search?q=' + encodeURIComponent(q + ' সমাধান'), '_blank', 'noopener');
     }
     function qmToggleAns() {
       const body = document.getElementById('qmPaperBody'); const st = body.scrollTop;
@@ -7848,6 +7885,7 @@
       });
     }
     function qmRunPreset(marks) {
+      marks = Number(marks); /* নতুন প্রশ্ন চাপলে qmMode স্ট্রিং আসে; সংখ্যায় না আনলে ভুল সতর্কবার্তা আসত */
       const P = QM_PRESETS[marks]; if (!P) return;
       qmMode = String(marks); qmOrigin = 'home';
       const used = new Set(); const paper = [];
