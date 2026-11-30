@@ -1919,7 +1919,6 @@
       background: var(--bg-card);
       border-radius: var(--radius-lg);
       border: 1px solid var(--border);
-      min-height: 110px;
       display: flex;
       align-items: center;
     }
@@ -3937,6 +3936,52 @@
       }
     }
 
+
+    /* ════════ সলিড ম্যাথ ════════ */
+    #smOv { z-index: 305; background: #fff !important; color: #111 !important }
+    #smOv .qm-body { max-width: 820px; margin: 0 auto; width: 100% }
+    .sm-note { background: #f3faf6; border: 1px solid #cfe3d8; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; line-height: 1.7; font-size: .95rem; color: #124d33 }
+    .sm-rand { border: 2px solid #0a6b3d; background: #f3faf6; border-radius: 12px; padding: 14px; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between }
+    .sm-rand b { font-size: 1.05rem; display: block }
+    .sm-rand small { color: #355; display: block; margin-top: 2px }
+    .sm-h { font-weight: 700; margin: 18px 0 8px; font-size: 1.02rem }
+    .sm-card { border: 1px solid #d9dde3; border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; background: #fff }
+    .sm-ch { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap }
+    .sm-ch-name { font-weight: 700; font-size: 1.02rem; line-height: 1.5; flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere }
+    .sm-ch-cnt { color: #555; font-size: .88rem; font-weight: 400; display: block }
+    .sm-acts { display: flex; gap: 6px; flex-wrap: wrap }
+    #smOv .qm-btn.sm-go { background: #0a6b3d; color: #fff; border-color: #0a6b3d }
+    .sm-q { border: 1px solid #e1e4e8; border-radius: 10px; padding: 12px; margin: 0 0 12px; background: #fff }
+    .sm-q .qm-q { margin: 0 0 6px 0 }
+    .sm-q .qm-a { margin: 0 0 6px 28px }
+    #smOv .qm-gs { margin: 8px 0 0 28px }
+    .sm-bar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid #ddd; padding: 8px 0; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap }
+    #smBody.sm-ch-view { padding-top: 0 }
+    #smBody.sm-ch-view .sm-bar { margin: 0 -16px 12px; padding: 10px 16px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.08); display: block }
+    .sm-bar-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap }
+    .sm-prog { margin-top: 8px }
+    .sm-track { height: 10px; border-radius: 999px; background: #e3e7ec; overflow: hidden }
+    .sm-fill { height: 100%; width: 0; background: linear-gradient(90deg, #0a6b3d, #2e9e63); border-radius: 999px; transition: width .35s ease }
+    .sm-prog-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: .9rem }
+    .sm-prog-row .sm-acts .qm-btn { padding: 4px 10px; font-size: .88rem }
+    .sm-mini { margin-top: 8px }
+    .sm-mini .sm-track { height: 6px }
+    .sm-q.sm-done { border-color: #0a6b3d; background: #f3faf6 }
+    .sm-solve { margin: 6px 0 0 28px; border: 1px solid #0a6b3d; background: #fff; color: #0a6b3d; border-radius: 8px; padding: 7px 12px; font: inherit; font-size: .9rem; cursor: pointer }
+    .sm-q.sm-done .sm-solve { background: #0a6b3d; color: #fff }
+    .sm-time { font-weight: 700; font-size: 1.15rem; color: #0a6b3d }
+    .sm-time.low { color: #c62828 }
+    .sm-ta { width: 100%; box-sizing: border-box; border: 1px solid #bbb; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 16px; min-height: 76px; background: #fff; color: #111; margin: 6px 0 0 }
+    .sm-yours { margin: 4px 0 6px 28px; color: #333; line-height: 1.7; font-size: .95rem; white-space: pre-wrap; overflow-wrap: anywhere }
+    .sm-mark { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 0 28px }
+    .sm-mark button { border: 1px solid #bbb; background: #fff; color: #111; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .9rem; cursor: pointer }
+    .sm-mark button.ok.on { background: #0a6b3d; color: #fff; border-color: #0a6b3d }
+    .sm-mark button.no.on { background: #c62828; color: #fff; border-color: #c62828 }
+    .sm-score { border: 2px solid #0a6b3d; background: #f3faf6; border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; line-height: 1.7 }
+    .sm-score b { font-size: 1.15rem }
+    .sm-hrow { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed #ddd; padding: 6px 0; font-size: .92rem; flex-wrap: wrap }
+    .sm-empty { text-align: center; color: #555; padding: 30px 12px; line-height: 1.8 }
+
     /* ── প্রশ্নপত্র উইন্ডো: সব থিমে সবসময় সাদা ── */
     .qm-paper-ov {
       z-index: 310;
@@ -4668,6 +4713,16 @@
             <div class="shortcut-footer"><span>টপিক বেছে পড়ুন</span> →</div>
           </div>
 
+          <div class="shortcut-card" onclick="smOpen()">
+            <div class="shortcut-header">
+              <div class="shortcut-card-icon stat-teal">🧮</div>
+              <span style="font-size:1rem;color:var(--text-muted)">গণিত অনুশীলন</span>
+            </div>
+            <div class="shortcut-title">সলিড ম্যাথ</div>
+            <div class="shortcut-desc">চ্যাপ্টারওয়াইজ গণিত প্রশ্ন-উত্তর, জেমিনি সমাধান ও যেকোনো চ্যাপ্টার থেকে র‍্যান্ডম ৫টি প্রশ্নের মডেল টেস্ট।</div>
+            <div class="shortcut-footer"><span>ম্যাথ প্র্যাকটিস করুন</span> →</div>
+          </div>
+
           <div class="shortcut-card" onclick="openStudyMode('fav')">
             <div class="shortcut-header">
               <div class="shortcut-card-icon stat-gold">⭐</div>
@@ -4678,15 +4733,6 @@
             <div class="shortcut-footer"><span>রিভিশন দিন</span> →</div>
           </div>
 
-          <div class="shortcut-card" onclick="openExamView()">
-            <div class="shortcut-header">
-              <div class="shortcut-card-icon stat-green">📝</div>
-              <span style="font-size:1rem;color:var(--text-muted)">সেল্ফ টেস্ট</span>
-            </div>
-            <div class="shortcut-title">মক টেস্ট ও পরীক্ষা</div>
-            <div class="shortcut-desc">উত্তর লিখলে বানানসহ নির্ভুলতা যাচাই হবে অথবা সরাসরি উত্তর দেখা যাবে।</div>
-            <div class="shortcut-footer"><span>টেস্ট শুরু করুন</span> →</div>
-          </div>
         </div>
       </div>
 
@@ -4695,7 +4741,7 @@
         <div class="dash-section-label">
           <span class="dash-section-icon">🗂️</span>
           <span>অন্যান্য সরঞ্জাম</span>
-          <span class="dash-section-hint">— স্টাডি টাইমার, রুটিন ট্র্যাকার ও প্রশ্নপত্র তৈরি</span>
+          <span class="dash-section-hint">— স্টাডি টাইমার, রুটিন ট্র্যাকার, মক টেস্ট ও প্রশ্নপত্র তৈরি</span>
         </div>
         <div class="study-shortcuts-grid">
           <div class="shortcut-card" onclick="openStudyTimer()">
@@ -4718,10 +4764,20 @@
             <div class="shortcut-footer"><span>রুটিন দেখুন</span> →</div>
           </div>
 
+          <div class="shortcut-card" onclick="openExamView()">
+            <div class="shortcut-header">
+              <div class="shortcut-card-icon stat-green">📝</div>
+              <span style="font-size:1rem;color:var(--text-muted)">সেল্ফ টেস্ট</span>
+            </div>
+            <div class="shortcut-title">মক টেস্ট ও পরীক্ষা</div>
+            <div class="shortcut-desc">উত্তর লিখলে বানানসহ নির্ভুলতা যাচাই হবে অথবা সরাসরি উত্তর দেখা যাবে।</div>
+            <div class="shortcut-footer"><span>টেস্ট শুরু করুন</span> →</div>
+          </div>
+
           <div class="shortcut-card" onclick="openQM()">
             <div class="shortcut-header">
               <div class="shortcut-card-icon" style="background:#fff;border:1px solid #ddd;color:#111;">🧾</div>
-              <span style="font-size:1rem;color:var(--text-muted)">প্রিন্ট, PDF ও ইমেজ শেয়ার</span>
+              <span style="font-size:1rem;color:var(--text-muted)">PDF ও ইমেজ শেয়ার</span>
             </div>
             <div class="shortcut-title">প্রশ্ন মেকার</div>
             <div class="shortcut-desc">টপিক অনুযায়ী প্রশ্ন সিলেক্ট করে মূল সাদা-কালো ফরমেটে পরীক্ষার প্রশ্নপত্র বানান।
@@ -5083,6 +5139,18 @@
       </div>
     </div>
     <div class="qm-body" id="qmBody"></div>
+  </div>
+
+  <!-- সলিড ম্যাথ: চ্যাপ্টারওয়াইজ গণিত + জেমিনি সমাধান + মডেল টেস্ট -->
+  <div class="qm-overlay" id="smOv">
+    <div class="qm-top">
+      <b id="smTitle">🧮 সলিড ম্যাথ</b>
+      <div class="qm-top-btns">
+        <button type="button" class="qm-btn" id="smBackBtn" onclick="smBack()">← পিছনে</button>
+        <button type="button" class="qm-btn" onclick="smClose()">✕ বন্ধ</button>
+      </div>
+    </div>
+    <div class="qm-body" id="smBody"></div>
   </div>
 
   <!-- প্রশ্নপত্র: আলাদা নতুন উইন্ডো, ব্যাকগ্রাউন্ড সবসময় সাদা -->
@@ -8667,7 +8735,7 @@
 
       function update() {
         var b = $('navBackFab'); if (!b) return;
-        var visible = cur !== 'dashboard' || qmOpen() || searchOpen();
+        var visible = cur !== 'dashboard' || qmOpen() || searchOpen() || (typeof smIsOpen === 'function' && smIsOpen());
         b.classList.toggle('show', visible);
       }
 
@@ -8691,6 +8759,8 @@
       window.navBack = function () {
         /* ১) সার্চ ফলাফল খোলা থাকলে বন্ধ */
         if (searchOpen()) { clearGlobalSearch(); update(); return; }
+        /* ২ক) সলিড ম্যাথ খোলা থাকলে: এক ধাপ পিছনে */
+        if (typeof smIsOpen === 'function' && smIsOpen()) { smBack(); update(); return; }
         /* ২) প্রশ্ন মেকারের ভেতরে: এক ধাপ ফিরে যান, হোমে থাকলে বন্ধ */
         if (qmOpen()) {
           if (typeof qmView !== 'undefined' && qmView !== 'home') qmBackToPicker();
@@ -8717,7 +8787,7 @@
         var a = $('examBodyArea'); if (a) examIntro = a.innerHTML;
         /* প্রশ্ন মেকার/সার্চ খোলা-বন্ধ হলে বাটন আপডেট */
         var mo = new MutationObserver(update);
-        ['qmOv', 'qmPaperOv', 'globalSearchPanel'].forEach(function (id) {
+        ['qmOv', 'qmPaperOv', 'smOv', 'globalSearchPanel'].forEach(function (id) {
           var el = $(id); if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'] });
         });
         update();
@@ -8725,6 +8795,244 @@
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
     })();
   </script>
+  <script>
+    /* ════════════════════════════════════════════════
+       সলিড ম্যাথ — চ্যাপ্টারওয়াইজ গণিত (day ১০০), জেমিনি সমাধান, মডেল টেস্ট
+       প্রশ্নের উৎস: allDays[QM_MATH.day].topics — প্রতিটি টপিক = একটি চ্যাপ্টার
+    ════════════════════════════════════════════════ */
+    const SM_PER_TEST = 5, SM_TEST_MIN = 20, SM_HIST_KEY = 'sm_hist_v1';
+    const SM = { view: 'home', ch: null, test: null, timer: null, from: 'home' };
+
+    function smChapters() {
+      const out = [], seen = {};
+      const day = (typeof allDays !== 'undefined') ? allDays[QM_MATH.day] : null;
+      if (!day || !day.topics) return out;
+      day.topics.forEach((t, ti) => {
+        const hd = t.columnHeaders || t.headers || null;
+        const name = String(t.title || '').trim() || ('অধ্যায় ' + bn(ti + 1));
+        const items = [];
+        (t.items || []).forEach(it => {
+          if (!it || !it.q) return;
+          const k = String(it.q).trim(); if (seen[k]) return; seen[k] = 1;
+          items.push({ q: it.q, a: it.a, ex: it.ex || it.example || '', h: Array.isArray(hd) ? hd : null, tid: 'math', ch: name });
+        });
+        if (items.length) out.push({ id: ti, name, items });
+      });
+      return out;
+    }
+    function smIsOpen() { const o = document.getElementById('smOv'); return !!(o && o.classList.contains('show')); }
+    function smStopTimer() { if (SM.timer) { clearInterval(SM.timer); SM.timer = null; } }
+    function smOpen() {
+      SM.view = 'home'; SM.ch = null; SM.test = null; smStopTimer();
+      showAppOverlay('smOv'); smRender();
+    }
+    function smClose() { smStopTimer(); closeAppOverlay('smOv'); }
+    function smBack() {
+      if (SM.view === 'test') {
+        if (!confirm('চলমান পরীক্ষা বাতিল করে বের হবেন?')) return;
+        smStopTimer(); SM.test = null; SM.view = SM.from === 'chapter' ? 'chapter' : 'home'; smRender(); return;
+      }
+      if (SM.view === 'review') { SM.test = null; SM.view = SM.from === 'chapter' ? 'chapter' : 'home'; smRender(); return; }
+      if (SM.view === 'chapter') { SM.view = 'home'; SM.ch = null; smRender(); return; }
+      smClose();
+    }
+    function smMMSS(sec) {
+      sec = Math.max(0, Math.round(sec));
+      const m = Math.floor(sec / 60), s = sec % 60;
+      return bn(String(m).padStart(2, '0')) + ':' + bn(String(s).padStart(2, '0'));
+    }
+    function smQuestionHtml(it, n) {
+      return `<div class="qm-q"><span class="qm-ql">${bn(n)})</span><span class="qm-qt">${qmFmt(it.q, false)}</span></div>`;
+    }
+    function smAnsHtml(it) {
+      return qmAnsParts(it).map(p => `<div class="qm-a">${qmFmt(p, false)}</div>`).join('');
+    }
+    /* প্রশ্নমেকারের মতোই জেমিনি বাটন (qmGemOpen ব্যবহার করে) */
+    function smGemHtml(it) {
+      const q = encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''));
+      const a = encodeURIComponent(qmAnsParts(it).join('\n').replace(/\{\{|\}\}/g, ''));
+      return `<div class="qm-gs" data-noshare="1"><button type="button" class="qm-gs-btn qm-gs-gem" data-q="${q}" data-a="${a}" onclick="qmGemOpen(this)">✨ জেমিনি দিয়ে সমাধান</button></div>`;
+    }
+
+    /* ── হিস্টোরি (শুধু এই ডিভাইসে, সর্বশেষ ২০টি) ── */
+    function smHistLoad() { try { const v = JSON.parse(localStorage.getItem(SM_HIST_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+    function smHistSave(l) { try { localStorage.setItem(SM_HIST_KEY, JSON.stringify(l.slice(0, 20))); } catch (e) { } }
+    function smHistClear() { if (!confirm('সব ম্যাথ টেস্টের ফলাফল মুছে ফেলবেন?')) return; smHistSave([]); smRender(); }
+
+    function smRender() {
+      const body = document.getElementById('smBody'), title = document.getElementById('smTitle'), back = document.getElementById('smBackBtn');
+      body.scrollTop = 0;
+      body.classList.toggle('sm-ch-view', SM.view === 'chapter');
+      back.style.display = SM.view === 'home' ? 'none' : '';
+      if (SM.view === 'chapter') return smRenderChapter(body, title);
+      if (SM.view === 'test') return smRenderTest(body, title);
+      if (SM.view === 'review') return smRenderReview(body, title);
+      title.textContent = '🧮 সলিড ম্যাথ';
+      const chs = smChapters();
+      if (!chs.length) {
+        body.innerHTML = `<div class="sm-empty">📭 গণিতের প্রশ্ন পাওয়া যায়নি।<br>সেটিংস থেকে ডেটা লোড করুন (গণিতের প্রশ্ন <b>দিন ${bn(QM_MATH.day)}</b>-এ থাকতে হবে)।</div>`;
+        return;
+      }
+      const total = chs.reduce((s, c) => s + c.items.length, 0);
+      let h = `<div class="sm-note">📐 মোট <b>${bn(chs.length)}টি চ্যাপ্টার</b>, <b>${bn(total)}টি প্রশ্ন</b>। চ্যাপ্টার খুলে প্রশ্ন-উত্তর ও জেমিনি সমাধান দেখুন, অথবা মডেল টেস্ট দিন।</div>`;
+      h += `<div class="sm-rand"><div><b>🎲 র‍্যান্ডম মডেল টেস্ট</b><small>যেকোনো চ্যাপ্টার থেকে ${bn(Math.min(SM_PER_TEST, total))}টি প্রশ্ন · ${bn(SM_TEST_MIN)} মিনিট</small></div><button type="button" class="qm-btn main" onclick="smStartTest(null)">পরীক্ষা শুরু করুন</button></div>`;
+      h += `<div class="sm-h">📚 চ্যাপ্টারসমূহ</div>`;
+      chs.forEach((c, i) => {
+        const n = Math.min(SM_PER_TEST, c.items.length), sv = smSolvedCount(c), pc = Math.round(sv * 100 / c.items.length);
+        h += `<div class="sm-card"><div class="sm-ch"><div class="sm-ch-name">${bn(i + 1)}. ${esc(c.name)}<span class="sm-ch-cnt">${bn(c.items.length)}টি প্রশ্ন · সল্ভ ${bn(sv)} · বাকি ${bn(c.items.length - sv)}</span></div><div class="sm-acts"><button type="button" class="qm-btn" onclick="smOpenChapter(${i})">📖 প্রশ্ন-উত্তর</button><button type="button" class="qm-btn sm-go" onclick="smStartTest(${i})">📝 মডেল টেস্ট (${bn(n)}টি)</button></div></div><div class="sm-mini"><div class="sm-track"><div class="sm-fill" style="width:${pc}%"></div></div></div></div>`;
+      });
+      const hist = smHistLoad().slice(0, 8);
+      if (hist.length) {
+        h += `<div class="sm-h">🕘 সাম্প্রতিক টেস্ট</div><div class="sm-card">` + hist.map(e => {
+          const d = new Date(e.ts);
+          const when = bn(d.getDate()) + '/' + bn(d.getMonth() + 1) + ' ' + bn(String(d.getHours()).padStart(2, '0')) + ':' + bn(String(d.getMinutes()).padStart(2, '0'));
+          const sc = (e.right == null) ? 'মূল্যায়ন বাকি' : (bn(e.right) + '/' + bn(e.n));
+          return `<div class="sm-hrow"><span>${esc(e.ch)}</span><span>${when} · <b>${sc}</b> · ${smMMSS(e.secs || 0)}</span></div>`;
+        }).join('') + `<div style="margin-top:8px"><button type="button" class="qm-btn" onclick="smHistClear()">🗑 ফলাফল মুছুন</button></div></div>`;
+      }
+      body.innerHTML = h;
+    }
+
+    /* ── চ্যাপ্টার: ১ কলামে প্রশ্ন + উত্তর + জেমিনি বাটন ── */
+    function smOpenChapter(i) { SM.ch = i; SM.view = 'chapter'; smRender(); }
+    /* ── সল্ভ প্রগ্রেস (শুধু এই ডিভাইসে সেভ থাকে) ── */
+    const SM_PROG_KEY = 'sm_prog_v1';
+    function smProgLoad() { try { const v = JSON.parse(localStorage.getItem(SM_PROG_KEY) || '{}'); return (v && typeof v === 'object') ? v : {}; } catch (e) { return {}; } }
+    function smProgSave(p) { try { localStorage.setItem(SM_PROG_KEY, JSON.stringify(p)); } catch (e) { } }
+    function smHash(t) { t = String(t); let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+    function smIsSolved(c, it, P) { const p = (P || smProgLoad())[c.name]; return !!(p && p.s && p.s[smHash(it.q)]); }
+    function smSolvedCount(c) { const P = smProgLoad(); return c.items.filter(it => smIsSolved(c, it, P)).length; }
+    function smRenderChapter(body, title) {
+      const c = smChapters()[SM.ch];
+      if (!c) { SM.view = 'home'; return smRender(); }
+      title.textContent = '🧮 ' + c.name;
+      const n = Math.min(SM_PER_TEST, c.items.length), P = smProgLoad();
+      let h = `<div class="sm-bar"><div class="sm-bar-row"><span><b>${esc(c.name)}</b> · ${bn(c.items.length)}টি প্রশ্ন</span><button type="button" class="qm-btn sm-go" onclick="smStartTest(${SM.ch})">📝 এই চ্যাপ্টারের মডেল টেস্ট (${bn(n)}টি)</button></div>`
+        + `<div class="sm-prog"><div class="sm-track"><div class="sm-fill" id="smProgFill"></div></div><div class="sm-prog-row"><span id="smProgTxt"></span><span class="sm-acts"><button type="button" class="qm-btn" onclick="smResume()">▶ যেখানে ছেড়েছি</button><button type="button" class="qm-btn" onclick="smProgReset()">↺ রিসেট</button></span></div></div></div>`;
+      c.items.forEach((it, j) => {
+        const done = smIsSolved(c, it, P);
+        h += `<div class="sm-q${done ? ' sm-done' : ''}" id="smQ${j}">${smQuestionHtml(it, j + 1)}${smAnsHtml(it)}<button type="button" class="sm-solve" onclick="smToggleSolved(${j})">${done ? '✅ সল্ভ করা হয়েছে' : '☐ সল্ভ করেছি'}</button>${smGemHtml(it)}</div>`;
+      });
+      body.innerHTML = h;
+      smUpdateProg(c);
+      const sv = smSolvedCount(c);
+      if (sv > 0 && sv < c.items.length) setTimeout(() => smResume(), 0); /* আগের জায়গা থেকে শুরু */
+    }
+    function smUpdateProg(c) {
+      c = c || smChapters()[SM.ch]; if (!c) return;
+      const sv = smSolvedCount(c), tot = c.items.length, pc = Math.round(sv * 100 / tot);
+      const f = document.getElementById('smProgFill'), t = document.getElementById('smProgTxt');
+      if (f) f.style.width = pc + '%';
+      if (t) t.innerHTML = sv === tot ? `🎉 সব ${bn(tot)}টি সল্ভ হয়েছে (${bn(100)}%)` : `✅ সল্ভ <b>${bn(sv)}</b> · ⏳ বাকি <b>${bn(tot - sv)}</b> · ${bn(pc)}%`;
+    }
+    function smToggleSolved(j) {
+      const c = smChapters()[SM.ch]; if (!c || !c.items[j]) return;
+      const P = smProgLoad(), p = P[c.name] || (P[c.name] = { s: {}, last: 0 }), k = smHash(c.items[j].q);
+      if (p.s[k]) delete p.s[k]; else { p.s[k] = 1; p.last = j; }
+      smProgSave(P);
+      const box = document.getElementById('smQ' + j), on = !!p.s[k];
+      if (box) { box.classList.toggle('sm-done', on); box.querySelector('.sm-solve').textContent = on ? '✅ সল্ভ করা হয়েছে' : '☐ সল্ভ করেছি'; }
+      smUpdateProg(c);
+    }
+    /* প্রথম যে প্রশ্নটি এখনও সল্ভ হয়নি, সেখানে স্ক্রল (স্টিকি হেডারের নিচে) */
+    function smResume() {
+      const c = smChapters()[SM.ch]; if (!c) return;
+      const P = smProgLoad();
+      let j = c.items.findIndex(it => !smIsSolved(c, it, P));
+      if (j < 0) { toast('সব প্রশ্ন সল্ভ হয়ে গেছে 🎉'); return; }
+      const body = document.getElementById('smBody'), el = document.getElementById('smQ' + j), bar = body.querySelector('.sm-bar');
+      if (!el) return;
+      body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - (bar ? bar.offsetHeight : 0) - 8;
+    }
+    function smProgReset() {
+      const c = smChapters()[SM.ch]; if (!c) return;
+      if (!confirm('এই চ্যাপ্টারের সল্ভ-প্রগ্রেস মুছে নতুন করে শুরু করবেন?')) return;
+      const P = smProgLoad(); delete P[c.name]; smProgSave(P); smRender();
+    }
+
+    /* ── মডেল টেস্ট ── */
+    function smStartTest(ci) {
+      const chs = smChapters();
+      let pool = [], label = 'মিশ্র (র‍্যান্ডম)';
+      if (ci == null) chs.forEach(c => { pool = pool.concat(c.items); });
+      else if (chs[ci]) { pool = chs[ci].items.slice(); label = chs[ci].name; }
+      if (!pool.length) { toast('এই চ্যাপ্টারে কোনো প্রশ্ন নেই', true); return; }
+      const qs = qmShuf(pool.slice()).slice(0, SM_PER_TEST);
+      SM.from = (SM.view === 'chapter') ? 'chapter' : 'home';
+      SM.test = { ci, label, qs, ans: qs.map(() => ''), marks: qs.map(() => null), total: SM_TEST_MIN * 60, t0: Date.now(), histId: null, used: 0 };
+      SM.view = 'test'; smStopTimer(); smRender();
+      SM.timer = setInterval(smTick, 1000);
+    }
+    function smTick() {
+      const t = SM.test;
+      if (!t || SM.view !== 'test' || !smIsOpen()) { smStopTimer(); return; }
+      const left = t.total - (Date.now() - t.t0) / 1000;
+      const el = document.getElementById('smTimer');
+      if (el) { el.textContent = '⏱ ' + smMMSS(left); el.classList.toggle('low', left <= 60); }
+      if (left <= 0) { toast('সময় শেষ! উত্তর জমা হয়েছে'); smSubmit(true); }
+    }
+    function smRenderTest(body, title) {
+      const t = SM.test; if (!t) { SM.view = 'home'; return smRender(); }
+      title.textContent = '📝 মডেল টেস্ট';
+      let h = `<div class="sm-bar"><span><b>${esc(t.label)}</b> · ${bn(t.qs.length)}টি প্রশ্ন</span><span class="sm-time" id="smTimer">⏱ ${smMMSS(t.total - (Date.now() - t.t0) / 1000)}</span></div>`;
+      h += `<div class="sm-note">খাতায় সমাধান করে এখানে শুধু উত্তরটি (চাইলে ধাপসহ) লিখুন। জমা দেওয়ার পর সঠিক উত্তর ও জেমিনি সমাধান দেখতে পারবেন।</div>`;
+      t.qs.forEach((it, j) => {
+        h += `<div class="sm-q">${smQuestionHtml(it, j + 1)}<textarea class="sm-ta" placeholder="আপনার উত্তর লিখুন…" oninput="SM.test.ans[${j}]=this.value">${esc(t.ans[j])}</textarea></div>`;
+      });
+      h += `<div style="text-align:center;margin:16px 0 30px"><button type="button" class="qm-btn main" onclick="smSubmit(false)">✅ উত্তর জমা দিন</button></div>`;
+      body.innerHTML = h;
+    }
+    function smSubmit(auto) {
+      const t = SM.test; if (!t || SM.view !== 'test') return;
+      if (auto !== true) {
+        const blank = t.ans.filter(a => !String(a).trim()).length;
+        if (blank && !confirm(bn(blank) + 'টি প্রশ্নে উত্তর লেখা হয়নি। তবুও জমা দেবেন?')) return;
+      }
+      smStopTimer();
+      t.used = Math.min(t.total, (Date.now() - t.t0) / 1000);
+      t.histId = 'sm' + Date.now();
+      smHistSave([{ id: t.histId, ts: Date.now(), ch: t.label, n: t.qs.length, right: null, secs: Math.round(t.used) }].concat(smHistLoad()));
+      SM.view = 'review'; smRender();
+    }
+    function smRenderReview(body, title) {
+      const t = SM.test; if (!t) { SM.view = 'home'; return smRender(); }
+      title.textContent = '📋 পরীক্ষার ফলাফল';
+      let h = `<div class="sm-score" id="smScore"></div>`;
+      h += `<div class="sm-note">প্রতিটি প্রশ্নে নিজের উত্তর সঠিক-ভুল বেছে নিন — স্কোর নিজে থেকেই হিসাব হবে। বুঝতে না পারলে জেমিনি সমাধান দেখুন।</div>`;
+      t.qs.forEach((it, j) => {
+        const mine = String(t.ans[j] || '').trim();
+        h += `<div class="sm-q" id="smRq${j}">${smQuestionHtml(it, j + 1)}`
+          + `<div class="sm-yours">🧑 আপনার উত্তর: ${mine ? esc(mine) : '<i>লেখেননি</i>'}</div>`
+          + smAnsHtml(it)
+          + `<div class="sm-mark"><button type="button" class="ok" onclick="smMark(${j},true)">✅ আমারটা সঠিক</button><button type="button" class="no" onclick="smMark(${j},false)">❌ ভুল হয়েছে</button></div>`
+          + smGemHtml(it) + `</div>`;
+      });
+      h += `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0 30px"><button type="button" class="qm-btn main" onclick="smStartTest(SM.test.ci)">🔁 নতুন র‍্যান্ডম ${bn(SM_PER_TEST)}টি দিয়ে আবার</button><button type="button" class="qm-btn" onclick="smBack()">⬅️ ফিরে যান</button></div>`;
+      body.innerHTML = h;
+      smUpdateScore();
+    }
+    function smMark(j, ok) {
+      const t = SM.test; if (!t) return;
+      t.marks[j] = (t.marks[j] === ok) ? null : ok;
+      const box = document.getElementById('smRq' + j);
+      if (box) {
+        box.querySelector('.sm-mark .ok').classList.toggle('on', t.marks[j] === true);
+        box.querySelector('.sm-mark .no').classList.toggle('on', t.marks[j] === false);
+      }
+      smUpdateScore();
+    }
+    function smUpdateScore() {
+      const t = SM.test, el = document.getElementById('smScore'); if (!t || !el) return;
+      const right = t.marks.filter(m => m === true).length, done = t.marks.filter(m => m !== null).length;
+      const pct = t.qs.length ? Math.round(right * 100 / t.qs.length) : 0;
+      el.innerHTML = `<b>স্কোর: ${bn(right)} / ${bn(t.qs.length)}</b> (${bn(pct)}%)<br>⏱ সময় লেগেছে ${smMMSS(t.used)} · মূল্যায়ন করা হয়েছে ${bn(done)}/${bn(t.qs.length)}টি`;
+      if (t.histId) {
+        const l = smHistLoad(), e = l.find(x => x.id === t.histId);
+        if (e) { e.right = done === t.qs.length ? right : (done ? right : null); smHistSave(l); }
+      }
+    }
+  </script>
+
   <script>
     /* হিরো দোয়া স্লাইডার: ৩০ সেকেন্ড পরপর পরের দোয়া */
     (function () {
