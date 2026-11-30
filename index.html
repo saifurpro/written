@@ -3755,8 +3755,8 @@
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      width: 46px;
-      padding: 9px 4px;
+      width: 42px;
+      padding: 12px 4px;
       border: none;
       border-radius: 0 14px 14px 0;
       background: var(--primary);
@@ -3767,7 +3767,7 @@
     }
 
     .qm-fab-btn span {
-      font-size: 1.2rem;
+      font-size: 1.35rem;
       line-height: 1
     }
 
@@ -5182,9 +5182,9 @@
     <!-- শেয়ার বাটন: বডির মাঝখানে, একদম বাম পাশে ফিক্সড। শুধু ওয়েবসাইটে দেখা যায়, প্রিন্ট/শেয়ার করা কপিতে আসে না -->
     <div class="qm-fab" id="qmFab">
       <button type="button" class="qm-fab-btn" id="qmFabBtn" onclick="qmShareMenu()" aria-expanded="false"
-        aria-label="শেয়ার"><span>📤</span><small>শেয়ার</small></button>
+        aria-label="শেয়ার" title="শেয়ার"><span>📤</span></button>
       <button type="button" class="qm-fab-btn qm-fab-ans" id="qmAnsBtn" onclick="qmToggleAns()"
-        aria-label="উত্তর দেখুন"><span>👁️</span><small>উত্তর<br>দেখুন</small></button>
+        aria-label="উত্তর দেখুন" title="উত্তর দেখুন"><span>👁️</span></button>
       <div class="qm-fab-menu" id="qmFabMenu">
         <button type="button" id="qmShareImg" onclick="qmShareRun('img')">🖼️ ছবি শেয়ার</button>
         <button type="button" id="qmShare" onclick="qmShareRun('pdf')">📤 PDF শেয়ার</button>
@@ -8103,8 +8103,8 @@
       const b = document.getElementById('qmAnsBtn'); if (!b) return;
       b.classList.toggle('on', !!qmShowAns);
       b.querySelector('span').textContent = qmShowAns ? '🙈' : '👁️';
-      b.querySelector('small').innerHTML = qmShowAns ? 'উত্তর<br>লুকান' : 'উত্তর<br>দেখুন';
       b.setAttribute('aria-label', qmShowAns ? 'উত্তর লুকান' : 'উত্তর দেখুন');
+      b.title = qmShowAns ? 'উত্তর লুকান' : 'উত্তর দেখুন';
     }
     function qmToggleAns() {
       const body = document.getElementById('qmPaperBody'); const st = body.scrollTop;
@@ -9734,6 +9734,76 @@ $('mnext').onclick=()=>{if(mo<0){mo++;month()}};
 setInterval(()=>{if(S.run&&!S.run.paused){if(checkDone())return;if(host.offsetParent!==null)render()}},500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseScreenWakeLock();else{requestScreenWakeLock();if(!checkDone())render();armDoneTimer()}});
 render();armDoneTimer();if(S.run&&!S.run.paused)requestScreenWakeLock();stats();curUI();subOpts();tab(0);if(S.pending)showSummary();
+
+/* ── মিনি স্টিকি টাইমার: টাইমার চলাকালীন অন্য পেজে গেলে ছোট আকারে ভেসে থাকে ── */
+(function(){
+  const view=document.getElementById('view-timer');if(!view)return;
+  if(!document.getElementById('stmMiniCss')){
+    const st=document.createElement('style');st.id='stmMiniCss';
+    st.textContent="#stmMini{position:fixed;left:0;top:0;z-index:7500;display:none;align-items:center;gap:8px;padding:5px 5px 5px 13px;background:var(--bg-surface);color:var(--text-main);border:1.5px solid var(--primary);border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-family:inherit;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}"+
+    "#stmMini.on{display:flex}#stmMini.drag{cursor:grabbing;box-shadow:0 12px 30px rgba(0,0,0,.4);transform:scale(1.05)}"+
+    "#stmMini .sm-dot{width:9px;height:9px;border-radius:50%;background:var(--success,#22c55e);flex:none;animation:stmMiniPulse 1.4s ease-in-out infinite}"+
+    "#stmMini.paused .sm-dot{background:var(--text-muted,#94a3b8);animation:none}"+
+    "#stmMini .sm-t{font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.3px;line-height:1}"+
+    "#stmMini.paused .sm-t{opacity:.65}"+
+    "#stmMini .sm-b{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--primary);color:#fff;font-size:.95rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}"+
+    "@keyframes stmMiniPulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}50%{box-shadow:0 0 0 5px rgba(34,197,94,0)}}";
+    document.head.appendChild(st);
+  }
+  const mini=document.createElement('div');mini.id='stmMini';mini.setAttribute('role','timer');mini.title='টাইমারে ফিরে যেতে ট্যাপ করুন · সরাতে টেনে ধরুন';
+  mini.innerHTML='<span class="sm-dot"></span><span class="sm-t">০০:০০</span><button type="button" class="sm-b" aria-label="বিরতি / চালু">⏸</button>';
+  document.body.appendChild(mini);
+  const tEl=mini.querySelector('.sm-t'),bEl=mini.querySelector('.sm-b'),POS='stmMiniPos_v1';
+  let pos=null;try{pos=JSON.parse(localStorage.getItem(POS)||'null')}catch(e){}
+  const clamp=()=>{
+    const w=mini.offsetWidth||130,h=mini.offsetHeight||44,pad=6;
+    if(!pos)pos={x:window.innerWidth-w-12,y:76};
+    pos.x=Math.min(Math.max(pad,pos.x),Math.max(pad,window.innerWidth-w-pad));
+    pos.y=Math.min(Math.max(pad,pos.y),Math.max(pad,window.innerHeight-h-pad));
+    mini.style.left=pos.x+'px';mini.style.top=pos.y+'px';
+  };
+  const savePos=()=>{try{localStorage.setItem(POS,JSON.stringify(pos))}catch(e){}};
+  function updateMini(){
+    const onTimer=view.classList.contains('active');
+    const show=!!S.run&&!onTimer;
+    if(!show){if(mini.classList.contains('on'))mini.classList.remove('on');return}
+    const e=el(),m=mode();
+    const txt=clock(m.g?Math.max(0,m.g-e):e);
+    if(tEl.textContent!==txt)tEl.textContent=txt;
+    const paused=!!S.run.paused;
+    mini.classList.toggle('paused',paused);
+    const ic=paused?'▶':'⏸';if(bEl.textContent!==ic)bEl.textContent=ic;
+    if(!mini.classList.contains('on')){mini.classList.add('on');clamp()}
+  }
+  /* টেনে সরানো + ট্যাপ করলে টাইমার পেজে ফেরা */
+  let sx=0,sy=0,ox=0,oy=0,moved=false,down=false;
+  mini.addEventListener('pointerdown',ev=>{
+    if(ev.target.closest('.sm-b'))return;
+    down=true;moved=false;sx=ev.clientX;sy=ev.clientY;ox=pos.x;oy=pos.y;
+    try{mini.setPointerCapture(ev.pointerId)}catch(e){}
+  });
+  mini.addEventListener('pointermove',ev=>{
+    if(!down)return;
+    const dx=ev.clientX-sx,dy=ev.clientY-sy;
+    if(!moved&&Math.hypot(dx,dy)<6)return;
+    moved=true;mini.classList.add('drag');
+    pos.x=ox+dx;pos.y=oy+dy;clamp();
+  });
+  const end=()=>{
+    if(!down)return;down=false;mini.classList.remove('drag');
+    if(moved){savePos()}else if(typeof window.switchTab==='function'){window.switchTab('timer')}
+  };
+  mini.addEventListener('pointerup',end);
+  mini.addEventListener('pointercancel',()=>{down=false;mini.classList.remove('drag')});
+  /* বিরতি / চালু — মূল টাইমারের বাটনের মতোই কাজ করবে */
+  bEl.addEventListener('click',ev=>{ev.stopPropagation();const mb=$('main');if(mb&&mb.onclick){mb.onclick();updateMini()}});
+  window.addEventListener('resize',()=>{if(mini.classList.contains('on'))clamp()});
+  new MutationObserver(updateMini).observe(view,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',updateMini);
+  setInterval(updateMini,500);
+  updateMini();
+})();
+
 window.StudyTimer={open(){render();stats();page(curPage)}};
 })();
 </script>
