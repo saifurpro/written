@@ -3429,7 +3429,7 @@
 
     .qm-sup,
     .qm-sub {
-      font-size: 1em;
+      font-size: .72em;
       line-height: 0;
       position: relative;
       vertical-align: baseline;
@@ -3437,11 +3437,19 @@
     }
 
     .qm-sup {
-      top: -.5em
+      top: -.7em
     }
 
     .qm-sub {
-      top: .32em
+      top: .3em
+    }
+
+    /* বর্গমূল: √ চিহ্নের সাথে যুক্ত হয়ে পুরো সংখ্যার উপর দাগ */
+    .qm-rd {
+      border-top: 1.5px solid currentColor;
+      padding: .06em .12em 0 .06em;
+      margin-left: -.04em;
+      white-space: nowrap
     }
 
     /* ── QUESTION MAKER: অ্যাপের থিমের সাথে মেলানো (বাছাই ও হিস্টোরি) ── */
@@ -7826,7 +7834,7 @@
     const QM_GEM_DEF_INST = [
       'তুমি বাংলাদেশের সরকারি চাকরির পরীক্ষার (BCS, ব্যাংক, প্রাইমারি, নন-ক্যাডার ইত্যাদি) একজন অভিজ্ঞ গণিত শিক্ষক।',
       '১) পুরো উত্তর সহজ বাংলায় দেবে।',
-      '২) সব সংখ্যা ও চিহ্ন স্পষ্ট করে লিখবে, কোনো সংখ্যা বাদ দেবে না। LaTeX, $ চিহ্ন বা \\frac ব্যবহার করবে না; ভগ্নাংশ ৩/৪ আকারে, ঘাত ^ বা ² দিয়ে, বর্গমূল √ দিয়ে, গুণ × এবং ভাগ ÷ দিয়ে সাধারণ লেখায় লিখবে।',
+      '২) সব সংখ্যা ও চিহ্ন স্পষ্ট করে লিখবে, কোনো সংখ্যা বাদ দেবে না। LaTeX, $ চিহ্ন বা \\frac ব্যবহার করবে না; ভগ্নাংশ ৩/৪ আকারে, ঘাত ^ বা ² দিয়ে, বর্গমূল √ দিয়ে, গুণ × এবং ভাগ ÷ দিয়ে সাধারণ লেখায় লিখবে। অঙ্কের ভেতরের সব সংখ্যা ও সমীকরণ ইংরেজি অঙ্কে (0-9) লিখবে, যেমন 3x^2/2 = 384; বাকি ব্যাখ্যা বাংলায়।',
       '৩) ধাপে ধাপে সমাধান করবে, প্রতিটি ধাপ নতুন লাইনে (১ম ধাপ, ২য় ধাপ… ), মাঝে কী করছ তা এক লাইনে বলবে।',
       '৪) সবশেষে আলাদা লাইনে "উত্তর: ..." লিখবে।',
       '৫) সম্ভব হলে পরীক্ষায় দ্রুত করার শর্টকাট নিয়মও দেখাবে।',
@@ -7846,15 +7854,64 @@
       return String(t || '')
         .replace(/\\\[|\\\]|\\\(|\\\)/g, '')
         .replace(/\$+/g, '')
-        .replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '$1/$2')
+        .replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)')
         .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)')
         .replace(/\\text\{([^{}]*)\}/g, '$1')
         .replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\cdot/g, '·')
         .replace(/\\(?:left|right)/g, '').replace(/\\%/g, '%').replace(/\\[,;! ]/g, ' ')
-        .replace(/\^\{([^{}]*)\}/g, '^$1')
         .replace(/^#{1,6}\s*/gm, '');
     }
-    function qmGemHtml(t) { return esc(qmGemClean(t)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
+    /* জেমিনির সাধারণ লেখা (৩x²/২, x^2, (a+b)/c) → অ্যাপের নিজস্ব {{ভগ্নাংশ}} ও ^{পাওয়ার} ফরম্যাটে */
+    function qmGemFx(t) {
+      let s = String(t || '');
+      const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
+      // ১) ইউনিকোড ঘাত (x² x³ x⁻¹) → x^{২}
+      s = s.replace(/(⁻)?([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (m, neg, d) => '^{' + (neg ? '\u2212' : '') + [...d].map(c => SUP[c]).join('') + '}');
+      // ২) x^(n+1) ও x^n → x^{n+1}, x^{n}
+      s = s.replace(/\^\(([^()\n]*)\)/g, '^{$1}').replace(/\^([A-Za-z])(?![A-Za-z])/g, '^{$1}');
+      // ২.৫) √832, √(x+1), ∛27 → √ চিহ্নের পরের অংশ মার্কারে ঘেরা (পরে উপরে দাগ টানা হয়)
+      const rtD = '[0-9\\u09E6-\\u09EF]', rtPW = '(?:\\^\\{[^{}]*\\}|\\^[\\u2212\\-]?' + rtD + '+)';
+      const rtRe = new RegExp('([\\u221A\\u221B\\u221C])\\s?(\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)|' + rtD + '+(?:\\.' + rtD + '+)?[A-Za-z]*' + rtPW + '*|[A-Za-z]+' + rtPW + '*)', 'g');
+      const rtDo = x => x.replace(rtRe, (all, sym, rad) => {
+        if (rad[0] === '(') rad = rad.slice(1, -1);
+        return sym + '\uE002' + (rad.includes('\u221A') ? rtDo(rad) : rad) + '\uE003';
+      });
+      s = rtDo(s);
+      // ৩) a/b → {{a/b}}
+      const D = '[0-9\\u09E6-\\u09EF]';
+      const PW = '(?:\\^\\{[^{}]*\\}|\\^[\\u2212\\-]?' + D + '+)';
+      const PAR = '\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)';
+      const ROOTM = '[\\u221A\\u221B\\u221C]\\uE002[^\\uE002\\uE003]*\\uE003';
+      const FIRST = '(?:' + D + '+(?:\\.' + D + '+)?[A-Za-z]*|[A-Za-z]+|' + PAR + '|' + ROOTM + ')';
+      const TERM = FIRST + PW + '*(?:(?:' + PAR + '|' + ROOTM + ')' + PW + '*)*';
+      const re = new RegExp('(' + TERM + ')\\/(' + TERM + ')', 'g');
+      const onlyPar = new RegExp('^' + PAR + '$');
+      const unwrap = x => {
+        if (!onlyPar.test(x)) return x;
+        const inner = x.slice(1, -1).trim();
+        return /^[0-9\u09E6-\u09EF]+\s+[^\s\/]+$/.test(inner) ? x : inner; // "২ x" কে মিশ্র ভগ্নাংশ ভাবা ঠেকাতে
+      };
+      return s.replace(re, (all, n, d, off, str) => {
+        const prev = off > 0 ? str[off - 1] : '', next = str[off + all.length] || '', next2 = str[off + all.length + 1] || '';
+        if (/[A-Za-z\u0980-\u09E5\u09F0-\u09FF_\/.]/.test(prev)) return all;               // শব্দের মাঝখান, তারিখ, ১.৫/২ এর মাঝ
+        if (/[A-Za-z\u0980-\u09FF_\/(]/.test(next) || (next === '.' && new RegExp(D).test(next2))) return all; // ১ম/২য়, a/b/c, তারিখ
+        if (/\^\{[^{}]*$/.test(prev)) return all;
+        const nn = unwrap(n), dd = unwrap(d);
+        if (nn.includes('/') || dd.includes('/') || /[{}]/.test(nn.replace(/\^\{[^{}]*\}/g, '') + dd.replace(/\^\{[^{}]*\}/g, ''))) return all;
+        const hasNum = x => new RegExp('[0-9\\u09E6-\\u09EF(\\uE002]').test(x);
+        if (!hasNum(n) && !hasNum(d) && !(/^[A-Za-z]$/.test(n) && /^[A-Za-z]$/.test(d))) return all; // km/h, and/or ঠেকাতে
+        if (/^[0-9\u09E6-\u09EF]{4}$/.test(n) && /^[0-9\u09E6-\u09EF]{2}$/.test(d)) return all;      // ২০২২/২৩ (সাল)
+        return '{{' + nn + '/' + dd + '}}';
+      });
+    }
+    /* সমাধানের সংখ্যা ইংরেজি অঙ্কে (০১২… → 012…); শুধু ১ম/২য়/৩য়/৪র্থ/৬ষ্ঠ-এর মতো ক্রমবাচক সংখ্যা বাংলায় থাকে */
+    function qmGemEn(t) {
+      return String(t || '').replace(/[\u09E6-\u09EF]+/g, (m, off, str) => {
+        if (/^(?:\u09AE|\u09DF|\u09AF\u09BC|\u09B0\u09CD\u09A5|\u09B7\u09CD\u09A0)/.test(str.slice(off + m.length, off + m.length + 3))) return m;
+        return m.replace(/[\u09E6-\u09EF]/g, c => String(c.charCodeAt(0) - 0x09E6));
+      });
+    }
+    function qmGemHtml(t) { return qmFx(esc(qmGemFx(qmGemEn(qmGemClean(t))))).replace(/\uE002/g, '<span class="qm-rd">').replace(/\uE003/g, '</span>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
     function qmGemOut(box) {
       let o = box.querySelector('.qm-gs-out');
       if (!o) { o = document.createElement('div'); o.className = 'qm-gs-out'; box.appendChild(o); }
@@ -8908,7 +8965,7 @@
       title.textContent = '🧮 ' + c.name;
       const n = Math.min(SM_PER_TEST, c.items.length), P = smProgLoad();
       let h = `<div class="sm-bar"><div class="sm-bar-row"><span><b>${esc(c.name)}</b> · ${bn(c.items.length)}টি প্রশ্ন</span><button type="button" class="qm-btn sm-go" onclick="smStartTest(${SM.ch})">📝 এই চ্যাপ্টারের মডেল টেস্ট (${bn(n)}টি)</button></div>`
-        + `<div class="sm-prog"><div class="sm-track"><div class="sm-fill" id="smProgFill"></div></div><div class="sm-prog-row"><span id="smProgTxt"></span><span class="sm-acts"><button type="button" class="qm-btn" onclick="smResume()">▶ যেখানে ছেড়েছি</button><button type="button" class="qm-btn" onclick="smProgReset()">↺ রিসেট</button></span></div></div></div>`;
+        + `<div class="sm-prog"><div class="sm-track"><div class="sm-fill" id="smProgFill"></div></div><div class="sm-prog-row"><span id="smProgTxt"></span><span class="sm-acts"><button type="button" class="qm-btn" onclick="smResume()">▶ যেখানে ছিলাম</button><button type="button" class="qm-btn" onclick="smProgReset()">↺ রিসেট</button></span></div></div></div>`;
       c.items.forEach((it, j) => {
         const done = smIsSolved(c, it, P);
         h += `<div class="sm-q${done ? ' sm-done' : ''}" id="smQ${j}">${smQuestionHtml(it, j + 1)}${smAnsHtml(it)}<button type="button" class="sm-solve" onclick="smToggleSolved(${j})">${done ? '✅ সল্ভ করা হয়েছে' : '☐ সল্ভ করেছি'}</button>${smGemHtml(it)}</div>`;
