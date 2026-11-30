@@ -85,6 +85,26 @@ ol.steps{margin:8px 0;padding-left:20px;color:var(--mut);font-size:.9rem}ol.step
 #hlp .qm-fr>span:last-child{padding:.05em .25em 0}
 #hlp .qm-sup,#hlp .qm-sub{font-size:.76em;line-height:0;position:relative;vertical-align:baseline;white-space:nowrap}
 #hlp .qm-sup{top:-.5em}#hlp .qm-sub{top:.32em}
+/* ── সার্চ বার ── */
+#c1{position:relative}
+#sb{flex:1 1 230px;min-width:0;position:relative}
+#sb .sw{display:flex;gap:8px;align-items:center}
+#sq{flex:1;min-width:0;padding:9px 12px}
+#sq::-webkit-search-cancel-button{display:none}
+#sa{display:flex;align-items:center;gap:4px;white-space:nowrap;color:var(--mut);font-size:.88rem;cursor:pointer}
+#sx{padding:7px 11px}
+#sr{position:absolute;z-index:40;right:0;top:100%;margin-top:4px;width:min(640px,calc(100vw - 24px));max-height:min(62vh,480px);overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 14px 38px rgba(0,0,0,.6)}
+#sr .rs{position:sticky;top:0;background:var(--card2);color:var(--mut);font-size:.8rem;padding:7px 12px;border-bottom:1px solid var(--bd)}
+#sr .rs.ft2{position:static;border-top:1px solid var(--bd);border-bottom:0}
+#sr button.ri{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--bd);border-radius:0;background:transparent;padding:8px 12px;min-height:44px}
+#sr button.ri:last-of-type{border-bottom:0}
+#sr button.ri.on,#sr button.ri:hover{background:var(--card2)}
+#sr .rm{display:block;font-size:.76rem;color:var(--ac);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sr .rl{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}
+#sr .rx{color:var(--mut);font-size:.88rem}
+#sr mark{background:rgba(124,156,255,.35);color:#fff;border-radius:3px;padding:0 1px}
+#pv{scroll-margin-top:12px}
+td textarea.hit{background:rgba(124,156,255,.14);border-color:rgba(124,156,255,.55)}
 </style>
 </head>
 <body>
@@ -99,12 +119,16 @@ ol.steps{margin:8px 0;padding-left:20px;color:var(--mut);font-size:.9rem}ol.step
 <div id="dst" class="mut"></div>
 <div id="dvl"></div>
 </details>
-<div class="ctl">
+<div class="ctl" id="c1">
 <button class="p" id="nf" title="ফাঁকা নমুনা ফরম্যাটের নতুন JSON ফাইল">＋ নতুন JSON ফাইল</button>
 <label>ফাইল <select id="fs" disabled></select></label>
 <label>টপিক <select id="ts" disabled></select></label>
 <button id="pr" disabled>← আগের</button><button id="nx" disabled>পরের →</button>
 <button id="un" disabled>↩ পূর্বাবস্থা</button>
+<div id="sb" hidden>
+<div class="sw"><input id="sq" type="search" placeholder="🔍 প্রশ্ন, উত্তর বা টপিক খুঁজুন…" title="শর্টকাট: / অথবা Ctrl+K" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="সার্চ"><label id="sa" hidden><input type="checkbox" id="sall"> সব ফাইল</label><button id="sx" hidden aria-label="সার্চ মুছুন">✕</button></div>
+<div id="sr" hidden></div>
+</div>
 </div>
 <div class="ctl" id="fm" hidden>
 <label>দিন <input class="dn" id="dy" type="number" min="1"></label>
@@ -460,7 +484,7 @@ function render(focusRow,focusField){
   closePicker();
   const r=files[af],has=!!r;
   $('#fs').innerHTML=files.map((f,i)=>`<option value="${i}">${esc(f.name)}</option>`).join('');
-  $('#fs').disabled=!has;$('#fm').hidden=!has;$('#un').disabled=!hist.length;
+  $('#fs').disabled=!has;$('#fm').hidden=!has;$('#sb').hidden=!has;$('#sa').hidden=files.length<2;$('#un').disabled=!hist.length;
   if(!has){$('#ts').innerHTML='';$('#ts').disabled=true;$('#pr').disabled=$('#nx').disabled=true;
     $('#wn').innerHTML='';$('#st').textContent='এখনো কোনো ফাইল নেওয়া হয়নি।';
     $('#pv').innerHTML='<div class="em">ফাইল ছাড়লে এখানে প্রিভিউ দেখা যাবে।</div>';renderDrv();return}
@@ -755,6 +779,111 @@ document.addEventListener('click',e=>{
 $('#dv>summary').addEventListener('click',e=>{ // সামারিতে ক্লিক করে বন্ধ করলেও একই নিয়ম
   if($('#dv').open){ e.preventDefault(); closeDv(); }
 }); // capture: বাইরের বাটনের নিজস্ব কাজ (যেমন আপলোডে ড্যাশবোর্ড খোলা) এর আগে চলে, তাই সেটা আর উল্টে বন্ধ হয় না
+/* ── সার্চ: ইনডেক্স ক্যাশ করা, ডিবাউন্স, ড্রপডাউনে সর্বোচ্চ ৬০টি ফলাফল — ডেটা বদলালে ক্যাশ নিজেই নতুন হয় ── */
+const SB=$('#sb'),SQ=$('#sq'),SR=$('#sr'),SX=$('#sx'),SALL=$('#sall');
+const SLIM=60,BND='০১২৩৪৫৬৭৮৯',SFL=['q','a','ex'];
+let sTm=0,sPend=false,sSel=-1,sLast=null;
+const sn=s=>String(s==null?'':s).normalize('NFC').toLowerCase().replace(/[\u200c\u200d]/g,'').replace(/[০-৯]/g,c=>BND.indexOf(c)).replace(/\s+/g,' ');
+const sIdx=new WeakMap();
+function sGet(it){
+  let c=sIdx.get(it);
+  if(!c||c.q!==it.q||c.a!==it.a||c.x!==it.ex){c={q:it.q,a:it.a,x:it.ex,n:[sn(it.q),sn(it.a),sn(it.ex)]};sIdx.set(it,c)}
+  return c.n;
+}
+function sFind(raw,all){
+  const terms=sn(raw).trim().split(' ').filter(Boolean);
+  if(!terms.length)return null;
+  const res=[];let total=0;
+  for(const fi of (all?files.map((_,i)=>i):[af])){
+    const f=files[fi];if(!f)continue;
+    f.topics.forEach((t,ti)=>{
+      const nt=sn(t.title);
+      if(terms.every(x=>nt.includes(x))){total++;if(res.length<SLIM)res.push({fi,ti,ri:-1})}
+      const c3=t.columns>=3,its=t.items;
+      for(let ri=0;ri<its.length;ri++){
+        const n=sGet(its[ri]);let ok=true;
+        for(let k=0;k<terms.length;k++){const x=terms[k];if(!(n[0].includes(x)||n[1].includes(x)||(c3&&n[2].includes(x)))){ok=false;break}}
+        if(ok){total++;if(res.length<SLIM)res.push({fi,ti,ri})}
+      }
+    });
+  }
+  return{terms,res,total,all};
+}
+function sRe(terms){
+  const dg=d=>'['+d+BND[d]+']';
+  return new RegExp('('+terms.slice().sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[0-9]/g,dg)).join('|')+')','gi');
+}
+function sSnip(text,re){
+  const s=String(text||'').normalize('NFC').replace(/\s+/g,' ').trim(),p=s.search(re);
+  let st=p>28?p-24:0;
+  if(st){const sp=s.indexOf(' ',st);if(sp>-1&&sp<p)st=sp+1}
+  const part=s.slice(st,st+120);
+  return(st?'…':'')+part.split(re).map((x,i)=>i%2?'<mark>'+esc(x)+'</mark>':esc(x)).join('')+(st+120<s.length?'…':'');
+}
+function sRun(){
+  const q=SQ.value;SX.hidden=!q;
+  if(!q.trim()){SR.hidden=true;sLast=null;return}
+  const r=sFind(q,SALL.checked&&files.length>1);
+  if(!r){SR.hidden=true;return}
+  r.re=sRe(r.terms);sLast=r;sSel=-1;
+  let h;
+  if(!r.total)h='<div class="rs">কিছু পাওয়া যায়নি</div>';
+  else{
+    h='<div class="rs">'+r.total+'টি ফলাফল'+(r.all?' · সব ফাইলে':' · এই ফাইলে')+'</div>';
+    r.res.forEach(x=>{
+      const f=files[x.fi],t=f.topics[x.ti],c=t.columns>=3?3:2;
+      h+='<button type="button" class="ri" data-f="'+x.fi+'" data-t="'+x.ti+'" data-r="'+x.ri+'"><span class="rm">'+(r.all?esc(f.name)+' › ':'')+esc(t.icon)+' '+esc(t.title||'টপিক '+(x.ti+1))+(x.ri<0?' · টপিকের নাম':' · সারি '+(x.ri+1))+'</span>';
+      if(x.ri>=0){
+        const it=t.items[x.ri],n=sGet(it);
+        h+='<span class="rl">'+(sSnip(it.q,r.re)||'<i class="mut">(ফাঁকা)</i>')+'</span>';
+        for(let j=1;j<c;j++)if(r.terms.some(z=>n[j].includes(z)))h+='<span class="rl rx"><b>'+esc(t.headers[j]||'')+':</b> '+sSnip(it[SFL[j]],r.re)+'</span>';
+      }
+      h+='</button>';
+    });
+    if(r.total>r.res.length)h+='<div class="rs ft2">প্রথম '+r.res.length+'টি দেখানো হলো — আরও নির্দিষ্ট করে লিখুন</div>';
+  }
+  SR.innerHTML=h;SR.hidden=false;SR.scrollTop=0;
+}
+function sMark(its){its.forEach((b,i)=>b.classList.toggle('on',i===sSel));if(its[sSel])its[sSel].scrollIntoView({block:'nearest'})}
+function sGo(b){
+  const fi=+b.dataset.f,ti=+b.dataset.t,ri=+b.dataset.r,f=files[fi],t=f&&f.topics[ti];
+  if(!t){sRun();return}
+  const terms=sLast?sLast.terms:[];
+  af=fi;at=ti;render();SR.hidden=true;SQ.blur();
+  if(ri<0){$('#pv').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const tr=document.querySelectorAll('#pv tbody tr')[ri];if(!tr)return;
+  const n=sGet(t.items[ri]);
+  tr.querySelectorAll('textarea').forEach(ta=>{const j=SFL.indexOf(ta.dataset.f);if(j>=0&&terms.some(z=>n[j].includes(z)))ta.classList.add('hit')});
+  tr.classList.add('flash');tr.scrollIntoView({behavior:'smooth',block:'center'});
+}
+SQ.addEventListener('input',()=>{SX.hidden=!SQ.value;clearTimeout(sTm);sPend=true;sTm=setTimeout(()=>{sPend=false;sRun()},80)});
+SQ.addEventListener('focus',()=>{if(SQ.value.trim())sRun()});
+SQ.addEventListener('click',()=>{if(SR.hidden&&SQ.value.trim())sRun()});
+SQ.addEventListener('keydown',e=>{
+  const k=e.key,its=SR.querySelectorAll('button.ri');
+  if(k==='ArrowDown'||k==='ArrowUp'){
+    if(SR.hidden){if(SQ.value.trim())sRun();return}
+    if(!its.length)return;e.preventDefault();
+    sSel=sSel<0?(k==='ArrowDown'?0:its.length-1):(sSel+(k==='ArrowDown'?1:-1)+its.length)%its.length;sMark(its);
+  }else if(k==='Enter'){
+    e.preventDefault();
+    if(sPend){clearTimeout(sTm);sPend=false;sRun()}
+    const b=SR.querySelectorAll('button.ri')[sSel>=0?sSel:0];if(b)sGo(b);
+  }else if(k==='Escape'){
+    if(!SR.hidden)SR.hidden=true;else if(SQ.value){SQ.value='';SX.hidden=true;sLast=null}else SQ.blur();
+  }
+});
+SR.addEventListener('click',e=>{const b=e.target.closest('button.ri');if(b)sGo(b)});
+SX.addEventListener('click',()=>{SQ.value='';SX.hidden=true;SR.hidden=true;sLast=null;SQ.focus()});
+SALL.addEventListener('change',()=>{sRun();SQ.focus()});
+document.addEventListener('pointerdown',e=>{if(!SR.hidden&&!SB.contains(e.target))SR.hidden=true});
+SB.addEventListener('focusout',e=>{if(e.relatedTarget&&!SB.contains(e.relatedTarget))SR.hidden=true});
+window.addEventListener('keydown',e=>{
+  const tg=e.target,typing=tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable);
+  if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey)){
+    if(SB.hidden)return;e.preventDefault();SQ.focus();SQ.select();
+  }
+});
 </script>
 </body>
 </html>
