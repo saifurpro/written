@@ -6336,6 +6336,8 @@
       try {
         localStorage.setItem('ds_progress', JSON.stringify({ r: revealedItems, c: {}, s: 1 }));
       } catch (e) { }
+      /* ওভারভিউ কার্ড (পড়া সম্পন্ন) সাথে সাথে আপডেট */
+      try { updateDashboardStats(); } catch (e) { }
     }
 
     function updateProgress(done, total) {
@@ -6365,11 +6367,19 @@
     function updateDashboardStats() {
       const totalDays = Object.keys(allDays).length;
       let totalQ = 0;
-      Object.values(allDays).forEach(d => {
-        (d.topics || []).forEach(t => totalQ += (t.items || []).length);
+      let totalDone = 0;
+      /* শুধু বর্তমানে বিদ্যমান প্রশ্নের কী গোনা হয় — পুরনো/অচল কী (orphan) বাদ,
+         তাই "পড়া সম্পন্ন" কখনো "মোট প্রশ্ন"-এর বেশি হবে না */
+      Object.keys(allDays).forEach(dk => {
+        const d = allDays[dk];
+        (d && d.topics || []).forEach((t, tIdx) => {
+          const items = (t && t.items) || [];
+          totalQ += items.length;
+          for (let iIdx = 0; iIdx < items.length; iIdx++) {
+            if (revealedItems[`D${dk}_T${tIdx}_I${iIdx}`]) totalDone++;
+          }
+        });
       });
-
-      const totalDone = Object.keys(revealedItems).filter(k => !/^(TP_|FV_)/.test(k)).length;
       const favCount = Object.keys(favoriteItems).length;
 
       const statDaysEl = document.getElementById('statTotalDays');
@@ -6852,9 +6862,45 @@
 
         try { fileModTimeCache = JSON.parse(localStorage.getItem('ds_modtime')) || {}; } catch (e) { }
 
+        /* ফাইল → দিন ম্যাপ: কোন ড্রাইভ ফাইল কোন দিনের ডেটা দিয়েছে। প্রথমবার (ম্যাপ নেই) পুরো ফোল্ডার
+           নতুন করে নামিয়ে ক্যাশ ঢেলে সাজানো হয়, যাতে আগের জমে থাকা ভুল/পুরনো দিনগুলো সরে যায়। */
+        let fileDayMap = null;
+        try { fileDayMap = JSON.parse(localStorage.getItem('ds_filemap') || 'null'); } catch (e) { fileDayMap = null; }
+        const needRebuild = !fileDayMap || typeof fileDayMap !== 'object';
+        if (needRebuild) fileDayMap = {};
+        const fullFetch = forceAll || needRebuild;
+
+        /* ড্রাইভ থেকে মুছে ফেলা ফাইলের দিনগুলো ক্যাশ থেকেও সরানো */
+        let pruned = 0;
+        if (!needRebuild) {
+          const liveIds = new Set(files.map(f => f.id));
+          Object.keys(fileDayMap).forEach(fid => {
+            if (liveIds.has(fid)) return;
+            const dayNum = fileDayMap[fid];
+            delete fileDayMap[fid];
+            delete fileModTimeCache[fid];
+            const stillProvided = Object.keys(fileDayMap).some(k => String(fileDayMap[k]) === String(dayNum));
+            if (!stillProvided && allDays[dayNum]) { delete allDays[dayNum]; pruned++; }
+          });
+          if (pruned > 0) {
+            try {
+              localStorage.setItem('ds_d', JSON.stringify(allDays));
+              localStorage.setItem('ds_filemap', JSON.stringify(fileDayMap));
+              localStorage.setItem('ds_modtime', JSON.stringify(fileModTimeCache));
+            } catch (e) { }
+            _cachedSearchIndex = null;
+            const keys = Object.keys(allDays).map(Number).sort((a, b) => a - b);
+            if (keys.length && !allDays[currentActiveDay]) currentActiveDay = keys[0];
+            renderStudySelectors();
+            updateDashboardStats();
+            renderStudyContent();
+            initExamDayDropdown();
+          }
+        }
+
         // Smart Sync: only download new or modified files!
         const toFetch = files.filter(f => {
-          if (forceAll) return true;
+          if (fullFetch) return true;
           if (!f.modifiedTime) return true;
           return fileModTimeCache[f.id] !== f.modifiedTime;
         });
@@ -6875,7 +6921,9 @@
         if (status) status.textContent = `${toBengaliNumber(toFetch.length)}টি পরিবর্তিত ফাইল ডাউনলোড হচ্ছে${skipped > 0 ? ` (${toBengaliNumber(skipped)}টি অপরিবর্তিত, skip)` : ''}...`;
 
         let loaded = 0;
+        let failed = 0;
         let routineChanged = false;
+        const rebuiltDays = {};
 
         for (const file of toFetch) {
           try {
@@ -6884,19 +6932,34 @@
               const data = await resp.json();
               if (data && data.day && data.topics) {
                 allDays[data.day] = data;
+                rebuiltDays[data.day] = data;
+                fileDayMap[file.id] = data.day;
                 loaded++;
               } else if (/^routine(_short)?\.json$/i.test(file.name || '')) {
                 routineChanged = true;
               }
               if (file.modifiedTime) fileModTimeCache[file.id] = file.modifiedTime;
+            } else {
+              failed++;
             }
           } catch (e) {
+            failed++;
             console.error('File sync failed', file.name, e);
           }
           if (status) status.textContent = `ডাউনলোড হচ্ছে: ${toBengaliNumber(loaded)}/${toBengaliNumber(toFetch.length)}${skipped > 0 ? ` (${toBengaliNumber(skipped)}টি skip)` : ''}`;
         }
 
+        /* পূর্ণ রিবিল্ডে সব ফাইল সফলভাবে এলে ক্যাশ = শুধু ড্রাইভের বর্তমান দিনগুলো */
+        if (fullFetch && failed === 0) {
+          allDays = rebuiltDays;
+          const keys = Object.keys(allDays).map(Number).sort((a, b) => a - b);
+          if (keys.length && !allDays[currentActiveDay]) currentActiveDay = keys[0];
+        } else if (fullFetch && failed > 0) {
+          /* কিছু ফাইল নামেনি: ভুল করে কিছু না মুছতে পুরনো ক্যাশ রাখা হলো, ম্যাপও সেভ করা হবে না — পরের সিংকে আবার চেষ্টা */
+          fileDayMap = null;
+        }
         localStorage.setItem('ds_d', JSON.stringify(allDays));
+        if (fileDayMap) localStorage.setItem('ds_filemap', JSON.stringify(fileDayMap));
         localStorage.setItem('ds_folder', url);
         localStorage.setItem('ds_modtime', JSON.stringify(fileModTimeCache));
         _cachedSearchIndex = null;
