@@ -4403,6 +4403,11 @@
     .btn-audio { font-size: .95rem; }
     .btn-audio:hover { color: var(--primary); border-color: var(--primary); }
     .btn-audio.playing { color: var(--primary); background: var(--primary-soft); border-color: var(--primary); animation: audPulse 1.4s ease-in-out infinite; }
+    /* এখন যেই কার্ডটি পড়া হচ্ছে — বর্ডার হাইলাইট */
+    .study-item-card.aud-now, .study-item-card.aud-now:hover { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 2px var(--primary), 0 8px 24px var(--primary-soft); animation: audNowGlow 2s ease-in-out infinite; }
+    .study-item-card.is-revealed.aud-now { box-shadow: inset 4px 0 0 var(--primary), 0 0 0 2px var(--primary), 0 8px 24px var(--primary-soft); }
+    @keyframes audNowGlow { 0%,100% { box-shadow: 0 0 0 2px var(--primary), 0 0 0 0 var(--primary-soft); } 50% { box-shadow: 0 0 0 2px var(--primary), 0 0 0 7px var(--primary-soft); } }
+    .study-item-card.is-revealed.aud-now { animation: none; }
     @keyframes audPulse { 0%,100% { box-shadow: 0 0 0 0 var(--primary-soft); } 50% { box-shadow: 0 0 0 6px var(--primary-soft); } }
     /* কারক ও বিভক্তি: {’আমার’} → বোল্ড + আন্ডারলাইন */
     .kb-u { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -5787,7 +5792,7 @@
           if (isRev) totalRevealed++;
 
           cardsHtml += `
-            <div class="study-item-card ${isRev ? 'is-revealed' : ''}" id="card-${itemKey}">
+            <div class="study-item-card ${isRev ? 'is-revealed' : ''} ${aud.key === audKey(topic.title, item.q) ? 'aud-now' : ''}" id="card-${itemKey}">
               <div class="card-top-row">
                 <div class="question-wrap">
                   <div class="card-question-text">${formatText(item.q, topic.title)}</div>
@@ -5876,7 +5881,7 @@
     ════════════════════════════════════════════════ */
     let _audReg = { C: [], S: [] };
     const AUD_KEY = 'ds_audio_cfg';
-    const AUD_BASE = { repeat: 0, gap: 1.5, rate: 0.9, pitch: 1, voice: '', secRepeat: 3, secLoop: false, sleep: 0 };
+    const AUD_BASE = { repeat: 0, gap: 1.5, rate: 0.9, pitch: 1, voice: '', secRepeat: 3, secLoop: false, secNext: false, sleep: 0 };
     let audCfgStore = (function () { try { return JSON.parse(localStorage.getItem(AUD_KEY)) || {}; } catch (e) { return {}; } })();
     if (!audCfgStore.topics) audCfgStore.topics = {};
     let aud = { key: '', token: 0, timer: null, n: 0, text: '', topic: '', cfg: null, voice: null, mode: 'single', list: [], idx: 0, secIdx: -1, sleepTimer: null, sleepMin: 0 };
@@ -5955,8 +5960,86 @@
       const tok = aud.token;
       setTimeout(() => { if (aud.token === tok) audSpeak(tok); }, 80);
     }
+    /* ── অনলাইন বাংলা ভয়েস (ফলব্যাক) ──
+       ল্যাপটপের Chrome-এ বাংলা ভয়েস থাকে না। তাই সেখানে (বা ভয়েস তালিকা থেকে "অনলাইন বাংলা ভয়েস" বাছলে)
+       ইন্টারনেট থেকে বাংলা ভয়েস এনে চালানো হয়। ফোনে আগের মতোই ডিভাইসের নিজস্ব ভয়েস চলবে। */
+    const _audMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    let _audEl = null, _audOnId = 0, _audOnInfo = false;
+    function audChunks(text) {
+      const MAX = 180, out = [];
+      const parts = String(text).split(/(?<=[।!?.;,])\s+/);
+      let cur = '';
+      parts.forEach(p => {
+        p = p.trim(); if (!p) return;
+        if ((cur ? cur + ' ' + p : p).length <= MAX) { cur = cur ? cur + ' ' + p : p; return; }
+        if (cur) out.push(cur);
+        while (p.length > MAX) {
+          let cut = p.lastIndexOf(' ', MAX); if (cut < 60) cut = MAX;
+          out.push(p.slice(0, cut).trim()); p = p.slice(cut).trim();
+        }
+        cur = p;
+      });
+      if (cur) out.push(cur);
+      return out;
+    }
+    function audOnlineStop() {
+      _audOnId++;
+      if (_audEl) { try { _audEl.onended = null; _audEl.onerror = null; _audEl.pause(); _audEl.removeAttribute('src'); _audEl.load(); } catch (e) { } }
+    }
+    function audPlayOnline(text, rate, onDone) {
+      const chunks = audChunks(text); let i = 0;
+      if (!_audEl) _audEl = new Audio();
+      const el = _audEl;
+      rate = Math.min(1.5, Math.max(0.5, +rate || 0.9));
+      el.defaultPlaybackRate = rate;
+      const myId = ++_audOnId;
+      if (!_audOnInfo) { _audOnInfo = true; toast('এই ডিভাইসে বাংলা ভয়েস নেই — অনলাইন ভয়েস ব্যবহার হচ্ছে'); }
+      const fail = () => {
+        if (myId !== _audOnId) return;
+        _audOnId++;
+        if (aud.key) audStop();
+        toast('অনলাইন অডিও চালানো যায়নি — ইন্টারনেট সংযোগ দেখুন', true);
+      };
+      const next = () => {
+        if (myId !== _audOnId) return;
+        if (i >= chunks.length) { if (onDone) onDone(); return; }
+        el.onended = next; el.onerror = fail;
+        el.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=bn&q=' + encodeURIComponent(chunks[i++]);
+        el.playbackRate = rate;
+        const pr = el.play();
+        if (pr && pr.catch) pr.catch(e => { if (e && e.name === 'AbortError') return; fail(); });
+      };
+      next();
+    }
+    function audWantOnline(voicePref) {
+      return voicePref === '__online__' || (!audPickVoice(voicePref) && !_audMobile);
+    }
+    function audAfter(tok) {
+      if (aud.token !== tok) return;
+      aud.n++;
+      if (aud.mode === 'seq') {
+        /* সেকশন সিরিয়াল: একটি আইটেম নির্দিষ্টবার পড়া হলে পরেরটিতে যাবে */
+        const per = Math.max(1, +aud.cfg.secRepeat || 1);
+        if (aud.n >= per) {
+          let nx = aud.idx + 1;
+          if (nx >= aud.list.length) {
+            if (aud.cfg.secNext && audGoNextSection()) nx = -1;
+            else if (aud.cfg.secLoop) nx = 0;
+            else { audStop(); toast('সেকশনের সব পড়া শেষ'); return; }
+          }
+          if (nx >= 0) audSeqLoad(nx);
+        }
+        audSync();
+      } else {
+        audSync();
+        const rep = +aud.cfg.repeat || 0;
+        if (rep > 0 && aud.n >= rep) { audStop(); return; }
+      }
+      aud.timer = setTimeout(() => audSpeak(tok), Math.max(0, (+aud.cfg.gap || 0)) * 1000);
+    }
     function audSpeak(tok) {
       if (aud.token !== tok || !aud.key) return;
+      if (audWantOnline(aud.cfg.voice)) { audPlayOnline(aud.text, aud.cfg.rate, () => audAfter(tok)); return; }
       const u = new SpeechSynthesisUtterance(aud.text);
       u.lang = (aud.voice && aud.voice.lang) || 'bn-BD';
       if (aud.voice) u.voice = aud.voice;
@@ -5964,29 +6047,7 @@
       u.pitch = Math.min(2, Math.max(0.1, +aud.cfg.pitch || 1));
       let started = false;
       u.onstart = () => { started = true; };
-      u.onend = () => {
-        started = true;
-        if (aud.token !== tok) return;
-        aud.n++;
-        if (aud.mode === 'seq') {
-          /* সেকশন সিরিয়াল: একটি আইটেম নির্দিষ্টবার পড়া হলে পরেরটিতে যাবে */
-          const per = Math.max(1, +aud.cfg.secRepeat || 1);
-          if (aud.n >= per) {
-            let nx = aud.idx + 1;
-            if (nx >= aud.list.length) {
-              if (aud.cfg.secLoop) nx = 0;
-              else { audStop(); toast('সেকশনের সব পড়া শেষ'); return; }
-            }
-            audSeqLoad(nx);
-          }
-          audSync();
-        } else {
-          audSync();
-          const rep = +aud.cfg.repeat || 0;
-          if (rep > 0 && aud.n >= rep) { audStop(); return; }
-        }
-        aud.timer = setTimeout(() => audSpeak(tok), Math.max(0, (+aud.cfg.gap || 0)) * 1000);
-      };
+      u.onend = () => { started = true; audAfter(tok); };
       u.onerror = ev => {
         if (aud.token !== tok) return;
         if (ev.error === 'canceled' || ev.error === 'interrupted') return;
@@ -5999,6 +6060,7 @@
       aud.token++;
       clearTimeout(aud.timer);
       try { speechSynthesis.cancel(); } catch (e) { }
+      audOnlineStop();
       clearTimeout(aud.sleepTimer); aud.sleepTimer = null; aud.sleepMin = 0;
       aud.key = ''; aud.n = 0; aud.mode = 'single'; aud.secIdx = -1; aud.list = [];
       if (!silent) audSync();
@@ -6020,6 +6082,16 @@
       const tok = aud.token;
       setTimeout(() => { if (aud.token === tok) audSpeak(tok); }, 80);
     }
+    /* সেকশন শেষ হলে পাতার পরের সেকশনে চলে যাওয়া (সেই সেকশনের নিজস্ব সেটিংস সহ) */
+    function audGoNextSection() {
+      const ns = _audSec.C[aud.secIdx + 1];
+      if (!ns || !ns.items.length) return false;
+      aud.secIdx++; aud.topic = ns.topic; aud.cfg = audGetCfg(ns.topic);
+      aud.list = ns.items; aud.voice = audPickVoice(aud.cfg.voice);
+      audSeqLoad(0);
+      toast('পরের সেকশন: ' + ns.topic);
+      return true;
+    }
     function audSeqLoad(i) {
       const it = aud.list[i]; if (!it) return;
       aud.idx = i; aud.n = 0;
@@ -6035,6 +6107,7 @@
       if (aud.mode !== 'seq' || !aud.key) return;
       aud.token++; clearTimeout(aud.timer);
       try { speechSynthesis.cancel(); } catch (e) { }
+      audOnlineStop();
       let i = aud.idx + d;
       if (i >= aud.list.length) i = aud.cfg.secLoop ? 0 : aud.list.length - 1;
       if (i < 0) i = 0;
@@ -6060,6 +6133,8 @@
         const on = !!aud.key && b.getAttribute('data-audkey') === aud.key;
         b.classList.toggle('playing', on);
         b.textContent = on ? '⏹' : '🔊';
+        const card = b.closest('.study-item-card');
+        if (card) card.classList.toggle('aud-now', on);
       });
       let bar = document.getElementById('audBar');
       if (!bar) {
@@ -6082,7 +6157,7 @@
         bar.classList.add('show');
       } else bar.classList.remove('show');
     }
-    window.addEventListener('pagehide', () => { try { speechSynthesis.cancel(); } catch (e) { } });
+    window.addEventListener('pagehide', () => { try { speechSynthesis.cancel(); } catch (e) { } audOnlineStop(); });
 
 
     /* ════════════════════════════════════════════════
@@ -6119,7 +6194,7 @@
         wlRequest();
         /* ব্রাউজার ব্যাকগ্রাউন্ডে অডিও থামিয়ে দিলে, ফিরে এসে আবার শুরু */
         try {
-          if (aud.key && !speechSynthesis.speaking && !speechSynthesis.pending) {
+          if (aud.key && !(_audEl && !_audEl.paused) && !speechSynthesis.speaking && !speechSynthesis.pending) {
             clearTimeout(aud.timer); speechSynthesis.cancel();
             const tok = aud.token; setTimeout(() => audSpeak(tok), 150);
           }
@@ -6159,7 +6234,9 @@
             <div><label for="audSecRep">কতবার শুনবেন</label><input id="audSecRep" type="number" min="1" max="99" value="${Math.max(1, +cfg.secRepeat || 1)}"><div class="hint">শেষ হলে পরেরটি শুরু</div></div>
             <div><label for="audSleep">অটো-বন্ধ (মিনিট)</label><input id="audSleep" type="number" min="0" max="600" value="${+cfg.sleep || 0}"><div class="hint">০ = বন্ধ করা পর্যন্ত চলবে</div></div>
           </div>
-          <label style="display:flex;align-items:center;gap:8px;margin:8px 0;cursor:pointer;"><input id="audLoop" type="checkbox" ${cfg.secLoop ? 'checked' : ''} style="width:auto;"> সেকশন শেষ হলে আবার প্রথম থেকে শুরু</label>
+          <label style="display:flex;align-items:center;gap:8px;margin:8px 0;cursor:pointer;"><input id="audLoop" type="checkbox" ${cfg.secLoop && !cfg.secNext ? 'checked' : ''} style="width:auto;" onchange="if(this.checked){document.getElementById('audNext').checked=false}"> সেকশন শেষ হলে আবার প্রথম থেকে শুরু</label>
+          <label style="display:flex;align-items:center;gap:8px;margin:8px 0;cursor:pointer;"><input id="audNext" type="checkbox" ${cfg.secNext ? 'checked' : ''} style="width:auto;" onchange="if(this.checked){document.getElementById('audLoop').checked=false}"> সেকশন শেষ হলে পরের সেকশন অটো চালু হবে</label>
+          <div class="hint" style="margin:-4px 0 8px;">শেষ সেকশনের পর থেমে যাবে (পাতায় যতগুলো সেকশন দেখা যাচ্ছে সেগুলোর মধ্যে)</div>
           <label for="audVoice">ভয়েস</label>
           <select id="audVoice" style="width:100%;background:var(--bg-base);color:var(--text-main);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font:inherit;">${audVoiceOptions(cfg.voice)}</select>
           <label for="audPitch">সুর (পিচ): <span id="audPitchV">${(+cfg.pitch || 1).toFixed(2)}</span></label>
@@ -6182,10 +6259,11 @@
       const en = all.filter(v => /^en/i.test(v.lang) && !bn.includes(v));
       const opt = v => `<option value="${escapeHtml(v.voiceURI || v.name)}" ${(v.voiceURI === sel || v.name === sel) ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`;
       let h = `<option value="" ${sel ? '' : 'selected'}>অটো (বাংলা ভয়েস)</option>`;
+      h += `<option value="__online__" ${sel === '__online__' ? 'selected' : ''}>অনলাইন বাংলা ভয়েস (ইন্টারনেট লাগবে)</option>`;
       if (bn.length) h += '<optgroup label="বাংলা ভয়েস">' + bn.map(opt).join('') + '</optgroup>';
       if (en.length) h += '<optgroup label="ইংরেজি ভয়েস">' + en.map(opt).join('') + '</optgroup>';
       /* আগে সেভ করা ভয়েস এখন তালিকার বাইরে হলে, সিলেকশন ঠিক রাখতে সেটা আলাদা করে দেখানো হয় */
-      if (sel && !bn.concat(en).some(v => v.voiceURI === sel || v.name === sel)) h += `<option value="${escapeHtml(sel)}" selected>সেভ করা ভয়েস (এখন পাওয়া যাচ্ছে না)</option>`;
+      if (sel && sel !== '__online__' && !bn.concat(en).some(v => v.voiceURI === sel || v.name === sel)) h += `<option value="${escapeHtml(sel)}" selected>সেভ করা ভয়েস (এখন পাওয়া যাচ্ছে না)</option>`;
       return h;
     }
     function audPreview() {
@@ -6193,6 +6271,7 @@
       const c = audReadForm();
       audStop(true);
       const sample = audBuild(c.template || audDefaultTemplate(_audEditTopic), 'অঙ্কুশ তাড়না', 'অন্তর্গত আঘাত', 'নমুনা');
+      if (audWantOnline(c.voice)) { audPlayOnline(sample, c.rate); return; }
       const u = new SpeechSynthesisUtterance(sample);
       const v = audPickVoice(c.voice);
       u.lang = (v && v.lang) || 'bn-BD'; if (v) u.voice = v;
@@ -6217,6 +6296,7 @@
         voice: (document.getElementById('audVoice') || {}).value || '',
         secRepeat: Math.max(1, Math.round(num('audSecRep', 3))),
         secLoop: !!(document.getElementById('audLoop') || {}).checked,
+        secNext: !!(document.getElementById('audNext') || {}).checked,
         sleep: Math.max(0, Math.round(num('audSleep', 0)))
       };
     }
