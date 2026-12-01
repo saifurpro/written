@@ -5881,9 +5881,17 @@
     ════════════════════════════════════════════════ */
     let _audReg = { C: [], S: [] };
     const AUD_KEY = 'ds_audio_cfg';
-    const AUD_BASE = { repeat: 0, gap: 1.5, rate: 0.9, pitch: 1, voice: '', secRepeat: 3, secLoop: false, secNext: false, sleep: 0 };
+    const AUD_BASE = { repeat: 0, gap: 1.5, rate: 0.9, pitch: 1, voice: '__online__', secRepeat: 3, secLoop: false, secNext: true, sleep: 0 };
     let audCfgStore = (function () { try { return JSON.parse(localStorage.getItem(AUD_KEY)) || {}; } catch (e) { return {}; } })();
     if (!audCfgStore.topics) audCfgStore.topics = {};
+    /* একবারের মাইগ্রেশন: আগে সেভ করা সেটিংসেও নতুন ডিফল্ট (অনলাইন ভয়েস + পরের সেকশন অটো) প্রযোজ্য হবে */
+    if (audCfgStore.v !== 2) {
+      const _mig = c => { if (!c) return; if (!c.voice) c.voice = '__online__'; if (!c.secLoop && !c.secNext) c.secNext = true; };
+      _mig(audCfgStore.global);
+      Object.keys(audCfgStore.topics).forEach(k => { const c = audCfgStore.topics[k]; if (c && ('voice' in c || 'secNext' in c)) _mig(c); });
+      audCfgStore.v = 2;
+      try { localStorage.setItem(AUD_KEY, JSON.stringify(audCfgStore)); } catch (e) { }
+    }
     let aud = { key: '', token: 0, timer: null, n: 0, text: '', topic: '', cfg: null, voice: null, mode: 'single', list: [], idx: 0, secIdx: -1, sleepTimer: null, sleepMin: 0 };
     let _audSec = { C: [] };
 
@@ -5986,28 +5994,56 @@
       _audOnId++;
       if (_audEl) { try { _audEl.onended = null; _audEl.onerror = null; _audEl.pause(); _audEl.removeAttribute('src'); _audEl.load(); } catch (e) { } }
     }
-    function audPlayOnline(text, rate, onDone) {
+    function audOnlineErrMsg() {
+      return (navigator.onLine === false)
+        ? 'ইন্টারনেট সংযোগ নেই — অনলাইন অডিও চালানো যায়নি'
+        : 'অনলাইন ভয়েস সার্ভার এই মুহূর্তে সাড়া দিচ্ছে না — একটু পরে আবার চেষ্টা করুন';
+    }
+    function audPlayOnline(text, rate, onDone, onFail) {
       const chunks = audChunks(text); let i = 0;
       if (!_audEl) _audEl = new Audio();
       const el = _audEl;
       rate = Math.min(1.5, Math.max(0.5, +rate || 0.9));
       el.defaultPlaybackRate = rate;
       const myId = ++_audOnId;
-      if (!_audOnInfo) { _audOnInfo = true; toast('এই ডিভাইসে বাংলা ভয়েস নেই — অনলাইন ভয়েস ব্যবহার হচ্ছে'); }
-      const fail = () => {
+      if (!_audOnInfo) { _audOnInfo = true; toast(audPickVoice('') ? 'অনলাইন বাংলা ভয়েস ব্যবহার হচ্ছে' : 'এই ডিভাইসে বাংলা ভয়েস নেই — অনলাইন ভয়েস ব্যবহার হচ্ছে'); }
+      const CLIENTS = ['tw-ob', 'gtx'];   /* ব্যর্থ হলে অন্য ক্লায়েন্ট দিয়ে আবার চেষ্টা */
+      let tries = 0, wd = null, handled = false;
+      const clearWd = () => { if (wd) { clearTimeout(wd); wd = null; } };
+      const giveUp = () => {
+        clearWd();
         if (myId !== _audOnId) return;
         _audOnId++;
+        try { el.onended = null; el.onerror = null; el.onplaying = null; el.pause(); } catch (e) { }
+        if (onFail) { onFail(); return; }
         if (aud.key) audStop();
-        toast('অনলাইন অডিও চালানো যায়নি — ইন্টারনেট সংযোগ দেখুন', true);
+        toast(audOnlineErrMsg(), true);
+      };
+      const retry = () => {
+        clearWd();
+        if (myId !== _audOnId) return;
+        if (navigator.onLine === false || ++tries > 3) { giveUp(); return; }
+        setTimeout(() => { if (myId === _audOnId) load(); }, 500 * tries);
+      };
+      const load = () => {
+        if (myId !== _audOnId) return;
+        handled = false;
+        const t = chunks[i];
+        el.onended = () => { clearWd(); tries = 0; i++; next(); };
+        el.onerror = () => { if (handled) return; handled = true; retry(); };
+        el.onplaying = clearWd;
+        el.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=' + CLIENTS[tries % CLIENTS.length] +
+          '&tl=bn&total=1&idx=0&textlen=' + t.length + '&q=' + encodeURIComponent(t);
+        el.playbackRate = rate;
+        clearWd();
+        wd = setTimeout(() => { if (handled) return; handled = true; retry(); }, 9000);
+        const pr = el.play();
+        if (pr && pr.catch) pr.catch(e => { if (e && e.name === 'AbortError') return; if (handled) return; handled = true; retry(); });
       };
       const next = () => {
         if (myId !== _audOnId) return;
         if (i >= chunks.length) { if (onDone) onDone(); return; }
-        el.onended = next; el.onerror = fail;
-        el.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=bn&q=' + encodeURIComponent(chunks[i++]);
-        el.playbackRate = rate;
-        const pr = el.play();
-        if (pr && pr.catch) pr.catch(e => { if (e && e.name === 'AbortError') return; fail(); });
+        load();
       };
       next();
     }
@@ -6039,7 +6075,21 @@
     }
     function audSpeak(tok) {
       if (aud.token !== tok || !aud.key) return;
-      if (audWantOnline(aud.cfg.voice)) { audPlayOnline(aud.text, aud.cfg.rate, () => audAfter(tok)); return; }
+      if (audWantOnline(aud.cfg.voice)) {
+        audPlayOnline(aud.text, aud.cfg.rate, () => audAfter(tok), () => {
+          if (aud.token !== tok || !aud.key) return;
+          /* অনলাইন ব্যর্থ হলে ডিভাইসে বাংলা ভয়েস থাকলে সেটাতেই চালিয়ে যাবে */
+          aud.voice = audPickVoice(aud.cfg.voice);
+          if (aud.voice) { toast('অনলাইন ভয়েস পাওয়া যায়নি — ডিভাইসের ভয়েসে চলছে'); audSpeakNative(tok); }
+          else { audStop(); toast(audOnlineErrMsg(), true); }
+        });
+        return;
+      }
+      audSpeakNative(tok);
+    }
+    function audSpeakNative(tok) {
+      if (aud.token !== tok || !aud.key) return;
+      if (!('speechSynthesis' in window)) { audStop(); toast('এই ব্রাউজারে অডিও সাপোর্ট নেই', true); return; }
       const u = new SpeechSynthesisUtterance(aud.text);
       u.lang = (aud.voice && aud.voice.lang) || 'bn-BD';
       if (aud.voice) u.voice = aud.voice;
