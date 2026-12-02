@@ -3398,33 +3398,36 @@
       flex-shrink: 0
     }
 
+    /* ── ম্যাথ: ভগ্নাংশ, ঘাত/সাবস্ক্রিপ্ট ও বর্গমূল ── */
     .qm-fx {
       display: inline-flex;
       align-items: center;
       vertical-align: middle;
-      margin: 0 .15em;
+      margin: 0 .22em;
       white-space: nowrap
     }
 
     .qm-fw {
-      margin-right: .2em
+      margin-right: .25em
     }
 
+    /* ভগ্নাংশ: ভাগ-দাগ এখন লব/হরের মধ্যে যেটা চওড়া সেটার সমান */
     .qm-fr {
       display: inline-flex;
       flex-direction: column;
-      align-items: center;
-      line-height: 1.15;
+      align-items: stretch;
+      text-align: center;
+      line-height: 1.3;
       font-size: 1em
     }
 
     .qm-fr>span:first-child {
-      border-bottom: 1.5px solid currentColor;
-      padding: 0 .25em .05em
+      border-bottom: 1.6px solid currentColor;
+      padding: .05em .3em .14em
     }
 
     .qm-fr>span:last-child {
-      padding: .05em .25em 0
+      padding: .22em .3em .02em
     }
 
     .qm-sup,
@@ -3437,19 +3440,70 @@
     }
 
     .qm-sup {
-      top: -.7em
+      top: -.7em;
+      margin: 0 .06em 0 .03em
     }
 
     .qm-sub {
-      top: .3em
+      top: .3em;
+      margin: 0 .05em 0 .02em
     }
 
-    /* বর্গমূল: √ চিহ্নের সাথে যুক্ত হয়ে পুরো সংখ্যার উপর দাগ */
-    .qm-rd {
-      border-top: 1.5px solid currentColor;
-      padding: .06em .12em 0 .06em;
-      margin-left: -.04em;
+    /* ভগ্নাংশের ঠিক পরে ঘাত: ভগ্নাংশের মাথার কাছে উঠে বসবে */
+    .qm-fxp+.qm-sup {
+      top: -1.35em;
+      margin-left: .12em
+    }
+
+    /* বর্গমূল: লম্বা √ চিহ্ন (SVG) + সংখ্যার উপর জোড়া লাগা দাগ */
+    .qm-rt {
+      display: inline-block;
+      position: relative;
+      padding-left: .95em;
+      margin: 0 .06em;
+      line-height: 1.35;
       white-space: nowrap
+    }
+
+    .qm-rsv {
+      position: absolute;
+      left: 0;
+      top: .7px;
+      width: .95em;
+      height: calc(100% - .7px);
+      overflow: visible
+    }
+
+    .qm-rsv path {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linejoin: miter;
+      stroke-linecap: butt;
+      vector-effect: non-scaling-stroke
+    }
+
+    .qm-rd {
+      display: inline-block;
+      border-top: 1.5px solid currentColor;
+      padding: .12em .15em 0 .04em;
+      line-height: 1.35;
+      white-space: nowrap
+    }
+
+    .qm-ri {
+      position: absolute;
+      left: .08em;
+      top: .12em;
+      font-size: .55em;
+      line-height: 1
+    }
+
+    /* সলিড ম্যাথ: ডেস্কটপে প্রশ্নের লেখা বড় */
+    @media (min-width: 721px) {
+      #smOv .qm-q {
+        font-size: 1.3rem
+      }
     }
 
     /* ── QUESTION MAKER: অ্যাপের থিমের সাথে মেলানো (বাছাই ও হিস্টোরি) ── */
@@ -7364,12 +7418,31 @@
         ? `<span class="qm-sub">${qmScNorm(c)}</span>`
         : `<span class="qm-sup">${qmScNorm(a != null ? a : b)}</span>`);
     }
-    function qmFx(h) {
-      const out = String(h == null ? '' : h).replace(qmFxRe(), (all, inner) => {
-        const f = qmParseFx(inner); if (!f) return all;
-        return `<span class="qm-fx">${f.w != null ? `<span class="qm-fw">${f.w}</span>` : ''}<span class="qm-fr"><span>${f.n}</span><span>${f.d}</span></span></span>`;
+    /* ── বর্গমূল: √3, √(x+1), √{{3/4}}, ∛27 → √ চিহ্নের পরের অংশ মার্কারে ঘেরা, শেষে HTML ── */
+    const QM_RT_D = '[0-9\\u09E6-\\u09EF]', QM_RT_PW = '(?:\\^\\{[^{}]*\\}|\\^[\\u2212\\-]?' + QM_RT_D + '+)';
+    const QM_RT_RE = new RegExp('([\\u221A\\u221B\\u221C])[ \\u00A0]?(\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)|\\{\\{[^{}]*\\}\\}|' + QM_RT_D + '+(?:\\.' + QM_RT_D + '+)?[A-Za-z]*' + QM_RT_PW + '*|[A-Za-z]+' + QM_RT_PW + '*)', 'g');
+    const QM_RT_SVG = '<svg class="qm-rsv" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M.4 60 L2 57.5 L4.6 97 L9.6 0 H10"/></svg>';
+    function qmRtMark(x) {
+      return String(x).replace(QM_RT_RE, (all, sym, rad) => {
+        if (rad[0] === '(') rad = rad.slice(1, -1);
+        return sym + '\uE002' + (/[\u221A\u221B\u221C]/.test(rad) ? qmRtMark(rad) : rad) + '\uE003';
       });
-      return qmSc(out);
+    }
+    function qmRtHtml(x) {
+      const re = /([\u221A\u221B\u221C])\uE002([^\uE002\uE003]*)\uE003/g; let p;
+      do {
+        p = x;
+        x = x.replace(re, (a, sym, rad) => '<span class="qm-rt">' + (sym === '\u221B' ? '<span class="qm-ri">3</span>' : sym === '\u221C' ? '<span class="qm-ri">4</span>' : '') + QM_RT_SVG + '<span class="qm-rd">' + rad + '</span></span>');
+      } while (x !== p);
+      return x;
+    }
+    function qmFx(h) {
+      h = qmRtMark(h == null ? '' : h);
+      const out = String(h).replace(qmFxRe(), (all, inner, off, str) => {
+        const f = qmParseFx(inner); if (!f) return all;
+        return `<span class="qm-fx${str.charAt(off + all.length) === '^' ? ' qm-fxp' : ''}">${f.w != null ? `<span class="qm-fw">${f.w}</span>` : ''}<span class="qm-fr"><span>${f.n}</span><span>${f.d}</span></span></span>`;
+      });
+      return qmRtHtml(qmSc(out));
     }
     /* লেখাকে সাধারণ টুকরো ও পাওয়ার/সাবস্ক্রিপ্ট টুকরোয় ভাঙা */
     function qmScParts(s) {
