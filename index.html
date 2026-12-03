@@ -9948,6 +9948,122 @@ $('mgrid').onclick=e=>{const c=e.target.closest('.cd');if(c&&c.dataset.k){selM=c
 $('mnext').onclick=()=>{if(mo<0){mo++;month()}};
 setInterval(()=>{if(S.run&&!S.run.paused){if(checkDone())return;if(host.offsetParent!==null)render()}},500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseScreenWakeLock();else{requestScreenWakeLock();if(!checkDone())render();armDoneTimer()}});
+
+/* ── ফোকাস গার্ড: টাইমার চলাকালীন অন্য উইন্ডো/ট্যাব/অ্যাপে গেলে রিং বাজবে, বাইরের সাইটে যাওয়া আটকাবে ── */
+(function(){
+  const GUARD_MODE='voice';        // 'voice' = বাংলা ভয়েসে বলবে (ইন্টারনেট না থাকলে বিপ), 'ring' = শুধু বিপ-রিং
+  const GUARD_TEXT='টাইমার চলছে। অন্য সাইটে কাজ করার আগে টাইমার বন্ধ করে নিন।';   // এখানে নিজের কথা লিখুন
+  const GRACE_MS=2000;            // শুধু উইন্ডো ফোকাস হারালে (ট্যাব না বদলে) এত মিলিসেকেন্ড পরে রিং শুরু
+  const on=()=>!!(S.run&&!S.run.paused);   // টাইমার চালু (বিরতিতে থাকলে গার্ড বন্ধ)
+  const away=()=>document.hidden||!document.hasFocus();
+  let ringing=false,tick=null,graceT=null,aud=null,voice=null,primed=false,skip=0;
+
+  function makeWav(){
+    const sr=22050,n=Math.floor(sr*2.4),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+    const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+    ws(0,'RIFF');v.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,n*2,true);
+    const starts=[0,.5,1,1.5],bl=.35;
+    for(let i=0;i<n;i++){
+      const t=i/sr;let s=0;
+      for(const st of starts){const x=t-st;if(x>=0&&x<bl)s+=Math.min(1,x/.01)*Math.exp(-3*x/bl)*(Math.sin(2*Math.PI*880*x)*.7+Math.sin(2*Math.PI*1320*x)*.3)}
+      v.setInt16(44+i*2,Math.max(-1,Math.min(1,s*.9))*32767,true);
+    }
+    return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+  }
+  function audio(){
+    if(!aud){try{aud=new Audio(makeWav());aud.loop=true;aud.preload='auto'}catch(e){console.error('Focus guard audio failed:',e)}}
+    return aud;
+  }
+  function voiceEl(){
+    if(GUARD_MODE!=='voice'||navigator.onLine===false)return null;
+    if(!voice){
+      try{
+        voice=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=bn&total=1&idx=0&textlen='+GUARD_TEXT.length+'&q='+encodeURIComponent(GUARD_TEXT));
+        voice.loop=true;voice.preload='auto';
+        voice.addEventListener('error',()=>{if(ringing){try{voice.pause()}catch(e){}beepLoop()}});
+      }catch(e){console.error('Focus guard voice failed:',e);voice=null}
+    }
+    return voice;
+  }
+  function beepLoop(){
+    const a=audio();if(!a||!ringing)return;
+    a.muted=false;a.volume=1;a.currentTime=0;
+    const p=a.play();if(p&&p.catch)p.catch(err=>console.error('Focus guard ring blocked:',err));
+  }
+  // ব্রাউজারের অটোপ্লে নিয়মের জন্য: ব্যবহারকারীর প্রথম ট্যাপেই অডিও "আনলক" করে রাখা
+  function prime(){
+    if(primed||ringing)return;
+    [audio(),voiceEl()].forEach(a=>{
+      if(!a)return;
+      a.muted=true;
+      const p=a.play();
+      if(p&&p.then)p.then(()=>{a.pause();a.currentTime=0;a.muted=false;primed=true}).catch(()=>{a.muted=false});
+      else{a.pause();a.muted=false;primed=true}
+    });
+  }
+  ['pointerdown','touchstart','click','keydown'].forEach(ev=>document.addEventListener(ev,prime,{passive:true}));
+
+  function startRing(){
+    if(ringing||!on())return;
+    ringing=true;
+    const v=voiceEl();
+    if(v){
+      v.muted=false;v.volume=1;v.currentTime=0;
+      const p=v.play();if(p&&p.catch)p.catch(()=>{if(ringing)beepLoop()});
+    }else beepLoop();
+    try{if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'⚠ পড়ায় ফিরে আসুন!',artist:'স্টাডি টাইমার চলছে'})}catch(e){}
+    clearInterval(tick);tick=setInterval(()=>{if(!on()||!away())stopRing()},1000);
+  }
+  function stopRing(){
+    clearTimeout(graceT);graceT=null;
+    if(!ringing)return;
+    ringing=false;clearInterval(tick);tick=null;
+    [aud,voice].forEach(a=>{if(a){try{a.pause();a.currentTime=0}catch(e){}}});
+    try{if('mediaSession'in navigator)navigator.mediaSession.metadata=null}catch(e){}
+  }
+  function left(){
+    if(!on()||skip>0)return;
+    if(document.hidden){startRing();return}          // ট্যাব/অ্যাপ বদলালে সঙ্গে সঙ্গে রিং
+    clearTimeout(graceT);graceT=setTimeout(()=>{if(on()&&away()&&skip===0)startRing()},GRACE_MS);  // উইন্ডো ফোকাস হারালে একটু পরে
+  }
+  document.addEventListener('visibilitychange',()=>{document.hidden?left():stopRing()});
+  window.addEventListener('blur',left);
+  window.addEventListener('focus',stopRing);
+  window.addEventListener('pageshow',stopRing);
+
+  // শেয়ার-শিট খোলা থাকলে (প্রশ্নপত্র শেয়ার) রিং বাজবে না
+  if(navigator.share){const sh=navigator.share.bind(navigator);navigator.share=function(){skip++;return sh.apply(null,arguments).finally(()=>{setTimeout(()=>{skip=Math.max(0,skip-1)},800)})}}
+
+  /* ── নিজের ডোমেইনের বাইরে যাওয়া আটকানো ── */
+  function external(h){
+    try{
+      const u=new URL(h,location.href);
+      if(/^(javascript|blob|data|about):$/.test(u.protocol))return false;
+      if(u.protocol==='file:'||location.protocol==='file:')return u.protocol!==location.protocol;
+      if(u.protocol==='http:'||u.protocol==='https:')return u.origin!==location.origin;
+      return true;
+    }catch(e){return false}
+  }
+  function blocked(){
+    const m='টাইমার চলছে — বাইরের সাইটে যেতে আগে ⏸ বিরতি দিন';
+    if(typeof toast==='function')toast(m,true);else alert(m);
+  }
+  let navOK=false,navT=null;
+  const linkGuard=e=>{
+    if(!on())return;
+    const a=e.composedPath().find(n=>n&&n.tagName==='A'&&n.getAttribute&&n.getAttribute('href')!=null);
+    if(!a)return;
+    if(external(a.href)){e.preventDefault();e.stopPropagation();blocked()}
+    else{navOK=true;clearTimeout(navT);navT=setTimeout(()=>{navOK=false},1500)}   // নিজের সাইটের লিংকে ওয়ার্নিং লাগবে না
+  };
+  document.addEventListener('click',linkGuard,true);
+  document.addEventListener('auxclick',linkGuard,true);
+  const _open=window.open;
+  window.open=function(u){if(on()&&u!=null&&external(String(u))){blocked();return null}return _open.apply(this,arguments)};
+  // অ্যাড্রেস বার/ব্যাক/ট্যাব বন্ধ: ব্রাউজার আটকাতে দেয় না, তবে "ছেড়ে যাবেন?" সতর্কতা দেখায়
+  window.addEventListener('beforeunload',e=>{if(!on()||navOK)return;e.preventDefault();e.returnValue=''});
+})();
 render();armDoneTimer();if(S.run&&!S.run.paused)requestScreenWakeLock();stats();curUI();subOpts();tab(0);if(S.pending)showSummary();
 
 /* ── মিনি স্টিকি টাইমার: টাইমার চলাকালীন অন্য পেজে গেলে ছোট আকারে ভেসে থাকে ── */
