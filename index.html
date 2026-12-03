@@ -4427,6 +4427,13 @@
       flex: 1;
     }
 
+    /* ডেস্কটপ ভিউ: "অন্যান্য সরঞ্জাম" ৩ কলামে */
+    @media (min-width: 1181px) {
+      .dash-tools .study-shortcuts-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
     /* ট্যাবলেট ভিউ: ড্যাশবোর্ডের বক্স ৩ কলামের বদলে ২ কলামে */
     @media (min-width: 769px) and (max-width: 1180px) {
       .stats-grid,
@@ -4836,7 +4843,7 @@
         <div class="dash-section-label">
           <span class="dash-section-icon">🗂️</span>
           <span>অন্যান্য সরঞ্জাম</span>
-          <span class="dash-section-hint">— স্টাডি টাইমার, রুটিন ট্র্যাকার, মক টেস্ট ও প্রশ্নপত্র তৈরি</span>
+          <span class="dash-section-hint">— স্টাডি টাইমার, টাইপিং, অ্যালার্ম, রুটিন ট্র্যাকার, মক টেস্ট ও প্রশ্নপত্র তৈরি</span>
         </div>
         <div class="study-shortcuts-grid">
           <div class="shortcut-card" onclick="openStudyTimer()">
@@ -4847,6 +4854,26 @@
             <div class="shortcut-title">স্টাডি টাইমার</div>
             <div class="shortcut-desc">স্টপওয়াচ ও ২৫/৪৫/৬০ মিনিটের ফোকাস টাইমার, বিষয়ভিত্তিক পড়ার হিসাব, সাপ্তাহিক-মাসিক পরিসংখ্যান ও দৈনিক লেভেল।</div>
             <div class="shortcut-footer"><span>পড়া শুরু করুন</span> →</div>
+          </div>
+
+          <div class="shortcut-card" onclick="window.open('https://saifurpro.github.io/typing-pro/','_blank','noopener')">
+            <div class="shortcut-header">
+              <div class="shortcut-card-icon" style="background:var(--primary-soft);color:var(--primary);">⌨️</div>
+              <span style="font-size:1rem;color:var(--text-muted)">টাইপিং প্র্যাকটিস</span>
+            </div>
+            <div class="shortcut-title">টাইপিং প্রো</div>
+            <div class="shortcut-desc">টাইপিং স্পিড ও নির্ভুলতা বাড়াতে নিয়মিত অনুশীলন করো</div>
+            <div class="shortcut-footer"><span>টাইপিং শুরু করুন</span> →</div>
+          </div>
+
+          <div class="shortcut-card" onclick="window.open('https://saifurpro.github.io/alarm/','_blank','noopener')">
+            <div class="shortcut-header">
+              <div class="shortcut-card-icon" style="background:var(--primary-soft);color:var(--primary);">⏰</div>
+              <span style="font-size:1rem;color:var(--text-muted)">অ্যালার্ম</span>
+            </div>
+            <div class="shortcut-title"> ঘুম ভাঙানোর অ্যালার্ম</div>
+            <div class="shortcut-desc">এলার্ম সেট করে কম্পিউটার অন রাখো। এই Digital Alarm Web App টি Heavy Sleeprs দের ঘুম ভাঙাতে জাদুর মতো কাজ করে ।</div>
+            <div class="shortcut-footer"><span>অ্যালার্ম সেট করো</span> →</div>
           </div>
 
           <div class="shortcut-card" onclick="openRoutinePanel()">
