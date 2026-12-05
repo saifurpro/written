@@ -724,6 +724,24 @@
       box-shadow: 0 6px 20px var(--primary-soft);
     }
 
+    /* সলিড ম্যাথ ও প্রশ্ন মেকার: ড্যাশবোর্ডে সহজে খুঁজে পেতে হাইলাইট */
+    .shortcut-card.shortcut-hl {
+      border: 2px solid var(--accent);
+      padding: 17px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--bg-surface) 75%);
+      box-shadow: 0 0 0 3px var(--accent-soft), var(--card-shadow);
+    }
+
+    .shortcut-card.shortcut-hl:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft), 0 8px 22px var(--accent-soft);
+    }
+
+    .shortcut-card.shortcut-hl .shortcut-footer {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
     .shortcut-header {
       display: flex;
       align-items: center;
@@ -4062,6 +4080,13 @@
     .sm-score b { font-size: 1.15rem }
     .sm-hrow { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed #ddd; padding: 6px 0; font-size: .92rem; flex-wrap: wrap }
     .sm-empty { text-align: center; color: #555; padding: 30px 12px; line-height: 1.8 }
+    .viva-btns { display: flex; gap: 8px; flex-wrap: wrap }
+    .viva-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
+    .viva-search { flex: 1 1 220px; min-width: 0; background: var(--bg-base); color: var(--text-main); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 9px 14px; font-family: inherit; font-size: 1rem }
+    .viva-search::placeholder { color: var(--text-subtle) }
+    .viva-search:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft) }
+    .viva-empty { text-align: center; color: var(--text-muted); padding: 40px 16px; line-height: 1.9; background: var(--bg-surface); border: 1px dashed var(--border); border-radius: var(--radius-xl) }
+    .viva-empty code { background: var(--bg-base); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; font-size: .92rem }
 
     /* ── প্রশ্নপত্র উইন্ডো: সব থিমে সবসময় সাদা ── */
     .qm-paper-ov {
@@ -4427,8 +4452,9 @@
       flex: 1;
     }
 
-    /* ডেস্কটপ ভিউ: "অন্যান্য সরঞ্জাম" ৩ কলামে */
+    /* ডেস্কটপ ভিউ: "পড়ার কার্যক্রম" ও "অন্যান্য সরঞ্জাম" ৩ কলামে */
     @media (min-width: 1181px) {
+      .dash-actions .study-shortcuts-grid,
       .dash-tools .study-shortcuts-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
@@ -4508,6 +4534,11 @@
     #audBar .aud-txt small { display: block; color: var(--text-muted); }
     #audBar button { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-base); color: var(--text-main); font-size: 1rem; cursor: pointer; }
     #audBar button.stop { background: var(--danger); border-color: var(--danger); color: #fff; }
+    #audVol { position: absolute; right: 12px; bottom: calc(100% + 8px); display: none; align-items: center; gap: 8px; width: min(300px, 86vw); padding: 8px 12px; background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--primary); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+    #audVol.show { display: flex; }
+    #audVol button { width: 34px; height: 34px; font-size: 1.15rem; line-height: 1; }
+    #audVol input[type=range] { flex: 1; min-width: 0; height: 28px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+    #audVol .vol-pct { flex: none; min-width: 3.2em; text-align: right; font-size: .9rem; font-variant-numeric: tabular-nums; }
     #audModal { position: fixed; inset: 0; z-index: 9000; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.6); }
     #audModal.show { display: flex; }
     #audModal .aud-box { width: min(100%, 520px); max-height: 90vh; overflow-y: auto; background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
@@ -4972,7 +5003,7 @@
             <div class="shortcut-footer"><span>টপিক বেছে পড়ুন</span> →</div>
           </div>
 
-          <div class="shortcut-card" onclick="smOpen()">
+          <div class="shortcut-card shortcut-hl" onclick="smOpen()">
             <div class="shortcut-header">
               <div class="shortcut-card-icon stat-teal">🧮</div>
               <span style="font-size:1rem;color:var(--text-muted)">গণিত অনুশীলন</span>
@@ -4990,6 +5021,16 @@
             <div class="shortcut-title">রিভিশন</div>
             <div class="shortcut-desc">যেসব কঠিন প্রশ্নে স্টার দিয়েছেন সেগুলো টপিক ফিল্টার করে দ্রুত রিভিশন দিন।</div>
             <div class="shortcut-footer"><span>রিভিশন দিন</span> →</div>
+          </div>
+
+          <div class="shortcut-card" onclick="vivaOpen()">
+            <div class="shortcut-header">
+              <div class="shortcut-card-icon stat-blue">🎤</div>
+              <span style="font-size:1rem;color:var(--text-muted)">ভাইভা প্রস্তুতি</span>
+            </div>
+            <div class="shortcut-title">কুমিল্লা ভাইভা প্রশ্ন</div>
+            <div class="shortcut-desc">কুমিল্লা জেলার জন্য উপযোগী এবং ব্যক্তিগত ভাইভা প্রশ্ন </div>
+            <div class="shortcut-footer"><span>ভাইভা প্রশ্ন দেখুন</span> →</div>
           </div>
 
         </div>
@@ -5053,7 +5094,7 @@
             <div class="shortcut-footer"><span>টেস্ট শুরু করুন</span> →</div>
           </div>
 
-          <div class="shortcut-card" onclick="openQM()">
+          <div class="shortcut-card shortcut-hl" onclick="openQM()">
             <div class="shortcut-header">
               <div class="shortcut-card-icon" style="background:#fff;border:1px solid #ddd;color:#111;">🧾</div>
               <span style="font-size:1rem;color:var(--text-muted)">PDF ও ইমেজ শেয়ার</span>
@@ -5153,6 +5194,34 @@
     </section>
 
     <!-- ════════════════════════════════════════════════
+         কুমিল্লা ভাইভা প্রশ্ন — Drive-এর viva.json থেকে (দিন/টপিক/সার্চ/রিভিশনে আসে না)
+    ════════════════════════════════════════════════ -->
+    <section class="view-panel" id="view-viva">
+      <div class="study-hub-container">
+        <div class="study-control-bar">
+          <div class="study-filters-row">
+            <div class="topic-info-wrap">
+              <div class="topic-icon-bubble">🎤</div>
+              <div>
+                <h3 class="topic-name">কুমিল্লা ভাইভা প্রশ্ন</h3>
+                <span class="topic-item-count" id="vivaCount"></span>
+              </div>
+            </div>
+            <div class="viva-btns">
+              <button type="button" class="btn-secondary" onclick="switchTab('dashboard')">← ড্যাশবোর্ড</button>
+              <button type="button" class="btn-secondary" id="vivaRefreshBtn" onclick="vivaRefresh(true)">🔄 আপডেট</button>
+            </div>
+          </div>
+          <div class="viva-tools">
+            <input type="search" class="viva-search" id="vivaSearch" placeholder="🔍 প্রশ্ন বা উত্তর খুঁজুন..." oninput="vivaSearch(this.value)" autocomplete="off">
+            <button type="button" class="btn-secondary" id="vivaAllBtn" onclick="vivaToggleAll()">👁 সব উত্তর দেখান</button>
+          </div>
+        </div>
+        <div id="vivaBody" class="compact-table-mode"></div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
          3. Requirement 2: EXAM VIEW WITH SPELLING VERIFICATION
     ════════════════════════════════════════════════ -->
     <section class="view-panel" id="view-exam">
@@ -5227,6 +5296,7 @@
               দীর্ঘ রুটিন</button>
             <button class="routine-tab-btn" id="btnRoutineShort" onclick="switchRoutineTypeCustom('short')">⚡ দ্রুত
               রিভিশন</button>
+            <button class="routine-tab-btn" id="routineRefreshBtn" onclick="routineRefresh()">🔄 রুটিন আপডেট</button>
           </div>
         </div>
 
@@ -5641,8 +5711,8 @@
           }
         }
 
-        const dayKeys = Object.keys(allDays).map(Number).sort((a, b) => a - b);
-        if (dayKeys.length > 0 && !allDays[currentActiveDay]) {
+        const dayKeys = studyDayKeys();
+        if (dayKeys.length > 0 && (!allDays[currentActiveDay] || STUDY_HIDDEN_DAYS.indexOf(Number(currentActiveDay)) >= 0)) {
           currentActiveDay = dayKeys[0];
         }
 
@@ -5717,6 +5787,12 @@
         renderStudyContent();
       }
 
+      if (tabId === 'viva') {
+        /* ড্যাশবোর্ড থেকেই আসা পেজ, তাই নেভিগেশনে ড্যাশবোর্ড হাইলাইট থাকবে */
+        document.querySelectorAll('#tabBtn-dashboard, #mNav-dashboard').forEach(b => b.classList.add('active'));
+        try { vivaEnter(); } catch (e) { console.error('vivaEnter err', e); }
+      }
+
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -5786,8 +5862,16 @@
       }
     });
 
+    /* Day-100 (গণিত — সলিড ম্যাথ) ও Day-101 (ভাইভা) নিজ নিজ আলাদা ফাংশনে চলে;
+       "দিন অনুযায়ী" ও "টপিক অনুযায়ী" পড়ায় এদের কিছু দেখানো হয় না */
+    const STUDY_HIDDEN_DAYS = [100, 101];
+    function studyDayKeys() {
+      return Object.keys(allDays).map(Number).filter(d => STUDY_HIDDEN_DAYS.indexOf(d) < 0).sort((a, b) => a - b);
+    }
+
     function renderStudySelectors() {
-      const days = Object.keys(allDays).map(Number).sort((a, b) => a - b);
+      const days = studyDayKeys();
+      if (days.length && STUDY_HIDDEN_DAYS.indexOf(Number(currentActiveDay)) >= 0) currentActiveDay = days[0];
 
       // 1. Day Custom Dropdown
       const dayMenu = document.getElementById('dayCustomMenu');
@@ -6034,14 +6118,14 @@
       let topicsToRender = [];
 
       if (studyMode === 'day') {
-        const dayData = allDays[currentActiveDay];
+        const dayData = STUDY_HIDDEN_DAYS.indexOf(Number(currentActiveDay)) >= 0 ? null : allDays[currentActiveDay];
         if (dayData && dayData.topics) {
           topicsToRender = dayData.topics.map((t, idx) => ({ ...t, topicIdx: idx, dayNum: currentActiveDay }));
         }
       } else if (studyMode === 'topic') {
         // Requirement 4: ONLY show the selected topic!
         if (selectedTopicName) {
-          Object.keys(allDays).map(Number).sort((a, b) => a - b).forEach(d => {
+          studyDayKeys().forEach(d => {
             const dayData = allDays[d];
             if (dayData && dayData.topics) {
               dayData.topics.forEach((t, idx) => {
@@ -6233,6 +6317,9 @@
     }
     let aud = { key: '', token: 0, timer: null, n: 0, text: '', topic: '', cfg: null, voice: null, mode: 'single', list: [], idx: 0, secIdx: -1, sleepTimer: null, sleepMin: 0 };
     let _audSec = { C: [] };
+    /* ভলিউম: সেভ থাকে, পরের বার খুললেও একই থাকবে */
+    const AUD_VOL_KEY = 'ds_audio_vol';
+    let audVol = (function () { try { const v = parseFloat(localStorage.getItem(AUD_VOL_KEY)); return isNaN(v) ? 1 : Math.min(1, Math.max(0, v)); } catch (e) { return 1; } })();
 
     function audSave() { try { localStorage.setItem(AUD_KEY, JSON.stringify(audCfgStore)); } catch (e) { } }
     function audDefaultTemplate(topic) {
@@ -6349,6 +6436,7 @@
       const chunks = audChunks(text); let i = 0;
       if (!_audEl) _audEl = new Audio();
       const el = _audEl;
+      try { el.volume = audVol; } catch (e) { }
       rate = Math.min(1.5, Math.max(0.5, +rate || 0.9));
       el.defaultPlaybackRate = rate;
       const myId = ++_audOnId;
@@ -6487,13 +6575,29 @@
       min = +min || 0; aud.sleepMin = min > 0 ? min : 0;
       if (min > 0) aud.sleepTimer = setTimeout(() => { if (aud.key) { audStop(); toast('টাইমার শেষ — অডিও বন্ধ হয়েছে'); } }, min * 60000);
     }
-    function audCycleSleep() {
-      const o = [0, 15, 30, 60, 120];
-      const nx = o[(Math.max(0, o.indexOf(aud.sleepMin || 0)) + 1) % o.length];
-      audSleepArm(nx);
-      toast(nx ? ('অডিও ' + toBengaliNumber(nx) + ' মিনিট পরে বন্ধ হবে') : 'অটো-বন্ধ টাইমার বন্ধ');
-      audSync();
+    /* ── ভলিউম কন্ট্রোল ── */
+    function audVolUI() {
+      const p = Math.round(audVol * 100);
+      const r = document.getElementById('audVolRange'); if (r) r.value = p;
+      const t = document.getElementById('audVolPct'); if (t) t.textContent = toBengaliNumber(p) + '%';
+      const b = document.getElementById('audVolBtn'); if (b) b.textContent = p === 0 ? '🔇' : (p < 50 ? '🔉' : '🔊');
     }
+    function audSetVol(pct) {
+      pct = Math.min(100, Math.max(0, Math.round(+pct || 0)));
+      audVol = pct / 100;
+      try { if (_audEl) _audEl.volume = audVol; } catch (e) { }
+      try { localStorage.setItem(AUD_VOL_KEY, String(audVol)); } catch (e) { }
+      audVolUI();
+    }
+    function audStepVol(d) { audSetVol(Math.round(audVol * 100) + d); }
+    function audToggleVol(ev) {
+      if (ev) ev.stopPropagation();
+      const p = document.getElementById('audVol'); if (p) p.classList.toggle('show');
+    }
+    document.addEventListener('click', e => {
+      const p = document.getElementById('audVol');
+      if (p && p.classList.contains('show') && !e.target.closest('#audBar')) p.classList.remove('show');
+    });
     function audSync() {
       document.querySelectorAll('.btn-audio').forEach(b => {
         const on = !!aud.key && b.getAttribute('data-audkey') === aud.key;
@@ -6505,8 +6609,9 @@
       let bar = document.getElementById('audBar');
       if (!bar) {
         bar = document.createElement('div'); bar.id = 'audBar';
-        bar.innerHTML = '<div class="aud-txt"></div><button type="button" class="seqonly" title="আগেরটি" onclick="audSkip(-1)">⏮</button><button type="button" class="seqonly" title="পরেরটি" onclick="audSkip(1)">⏭</button><button type="button" title="অটো-বন্ধ টাইমার" onclick="audCycleSleep()">⏱</button><button type="button" title="নির্দেশনা" onclick="audOpenSettings(aud.topic)">⚙</button><button type="button" class="stop" title="বন্ধ করুন" onclick="audStop()">⏹</button>';
+        bar.innerHTML = '<div class="aud-txt"></div><button type="button" class="seqonly" title="আগেরটি" onclick="audSkip(-1)">⏮</button><button type="button" class="seqonly" title="পরেরটি" onclick="audSkip(1)">⏭</button><button type="button" id="audVolBtn" title="ভলিউম" onclick="audToggleVol(event)">🔊</button><button type="button" title="নির্দেশনা" onclick="audOpenSettings(aud.topic)">⚙</button><button type="button" class="stop" title="বন্ধ করুন" onclick="audStop()">⏹</button><div id="audVol"><button type="button" title="কমান" onclick="audStepVol(-10)">−</button><input type="range" id="audVolRange" min="0" max="100" step="1" aria-label="ভলিউম" oninput="audSetVol(this.value)"><button type="button" title="বাড়ান" onclick="audStepVol(10)">+</button><span class="vol-pct" id="audVolPct"></span></div>';
         document.body.appendChild(bar);
+        audVolUI();
       }
       document.querySelectorAll('.topic-audio-play').forEach(b => {
         const on = aud.mode === 'seq' && !!aud.key && +b.getAttribute('data-sec') === aud.secIdx;
@@ -6521,7 +6626,7 @@
         bar.querySelector('.aud-txt').innerHTML = '<small>🔊 ' + escapeHtml(aud.topic) + pos + ' · ' + toBengaliNumber(aud.n) + (rep ? '/' + toBengaliNumber(rep) : '') + ' বার' + slp + '</small>' + escapeHtml(aud.text);
         bar.classList.toggle('seq', seq);
         bar.classList.add('show');
-      } else bar.classList.remove('show');
+      } else { bar.classList.remove('show'); const vp = document.getElementById('audVol'); if (vp) vp.classList.remove('show'); }
     }
     window.addEventListener('pagehide', () => { audOnlineStop(); });
 
@@ -7217,6 +7322,16 @@
       return m ? m[1] : null;
     }
 
+    /* সেটিংস-সিংক শুধু দিনের ফাইল (day1.json ...) আনে। রুটিন ও ভাইভা ফাইল নিজ নিজ পেইজের আপডেট বাটন থেকে আসে */
+    function driveDayFiles(list) {
+      if (!Array.isArray(list)) return list;
+      /* নামে routine বা viva থাকলেই বাদ (viva (1).json, Routine_Short, এক্সটেনশন ছাড়া নামও ধরা পড়বে) */
+      const isOther = f => /routine|viva/i.test((f && f.name) || '');
+      const out = list.filter(f => !isOther(f));
+      try { console.info('ড্রাইভ সিংক — দিন/গণিত ফাইল:', out.map(f => f && f.name), '| বাদ:', list.filter(isOther).map(f => f && f.name)); } catch (e) { }
+      return out;
+    }
+
     async function checkDriveUpdatesOnly() {
       const inp = document.getElementById('driveFolderUrl');
       const url = (inp ? inp.value.trim() : '') || localStorage.getItem('ds_folder') || '';
@@ -7234,7 +7349,7 @@
       try {
         const listResp = await fetch(`${APPS_SCRIPT_URL}?folderId=${folderId}`);
         if (!listResp.ok) throw new Error('list failed');
-        const files = await listResp.json();
+        const files = driveDayFiles(await listResp.json());
         if (!Array.isArray(files) || !files.length) {
           toast('ফোল্ডারে কোনো JSON ফাইল পাওয়া যায়নি!', true);
           return;
@@ -7287,7 +7402,7 @@
       try {
         const listResp = await fetch(`${APPS_SCRIPT_URL}?folderId=${folderId}`);
         if (!listResp.ok) throw new Error('list failed');
-        const files = await listResp.json();
+        const files = driveDayFiles(await listResp.json());
         if (!Array.isArray(files) || !files.length) {
           if (!isBackground) toast('ফোল্ডারে কোনো JSON ফাইল পাওয়া যায়নি!', true);
           return;
@@ -7322,8 +7437,8 @@
               localStorage.setItem('ds_modtime', JSON.stringify(fileModTimeCache));
             } catch (e) { }
             _cachedSearchIndex = null;
-            const keys = Object.keys(allDays).map(Number).sort((a, b) => a - b);
-            if (keys.length && !allDays[currentActiveDay]) currentActiveDay = keys[0];
+            const keys = studyDayKeys();
+            if (keys.length && (!allDays[currentActiveDay] || STUDY_HIDDEN_DAYS.indexOf(Number(currentActiveDay)) >= 0)) currentActiveDay = keys[0];
             renderStudySelectors();
             updateDashboardStats();
             renderStudyContent();
@@ -7347,7 +7462,6 @@
           if (!isBackground) toast('✅ কোনো পরিবর্তন নেই — সব পড়া আপ-টু-ডেট!');
           localStorage.setItem('ds_folder', url);
           markAutoChecked();
-          await syncRoutineFromDrive(folderId);
           return;
         }
 
@@ -7355,7 +7469,6 @@
 
         let loaded = 0;
         let failed = 0;
-        let routineChanged = false;
         const rebuiltDays = {};
 
         for (const file of toFetch) {
@@ -7368,8 +7481,6 @@
                 rebuiltDays[data.day] = data;
                 fileDayMap[file.id] = data.day;
                 loaded++;
-              } else if (/^routine(_short)?\.json$/i.test(file.name || '')) {
-                routineChanged = true;
               }
               if (file.modifiedTime) fileModTimeCache[file.id] = file.modifiedTime;
             } else {
@@ -7385,8 +7496,8 @@
         /* পূর্ণ রিবিল্ডে সব ফাইল সফলভাবে এলে ক্যাশ = শুধু ড্রাইভের বর্তমান দিনগুলো */
         if (fullFetch && failed === 0) {
           allDays = rebuiltDays;
-          const keys = Object.keys(allDays).map(Number).sort((a, b) => a - b);
-          if (keys.length && !allDays[currentActiveDay]) currentActiveDay = keys[0];
+          const keys = studyDayKeys();
+          if (keys.length && (!allDays[currentActiveDay] || STUDY_HIDDEN_DAYS.indexOf(Number(currentActiveDay)) >= 0)) currentActiveDay = keys[0];
         } else if (fullFetch && failed > 0) {
           /* কিছু ফাইল নামেনি: ভুল করে কিছু না মুছতে পুরনো ক্যাশ রাখা হলো, ম্যাপও সেভ করা হবে না — পরের সিংকে আবার চেষ্টা */
           fileDayMap = null;
@@ -7396,10 +7507,6 @@
         localStorage.setItem('ds_folder', url);
         localStorage.setItem('ds_modtime', JSON.stringify(fileModTimeCache));
         _cachedSearchIndex = null;
-
-        if (routineChanged) {
-          await syncRoutineFromDrive(folderId);
-        }
 
         renderStudySelectors();
         updateDashboardStats();
@@ -7657,6 +7764,153 @@
     function closeAppOverlay(id) {
       const el = document.getElementById(id);
       if (el) el.classList.remove('show');
+    }
+
+    /* ════════════════════════════════════════════════
+       কুমিল্লা ভাইভা প্রশ্ন — Drive-এর viva.json ([{ "q": "প্রশ্ন", "a": "উত্তর" }, ...])
+       আলাদা সংরক্ষণ (ds_viva): allDays/টপিক/সার্চ/রিভিশনের সাথে কোনো সম্পর্ক নেই
+    ════════════════════════════════════════════════ */
+    const VIVA_KEY = 'ds_viva';
+    let VIVA = { list: [], q: '', allOpen: false, open: {} };
+    function vivaParse(data) {
+      /* মূল প্যাটার্ন: { day, title, topics: [ { title, items: [ {q, a} ] } ] } — সব টপিকের আইটেম পরপর জোড়া লাগে */
+      if (data && !Array.isArray(data) && Array.isArray(data.topics)) {
+        const out = [];
+        data.topics.forEach(t => {
+          if (!t || !Array.isArray(t.items)) return;
+          const tt = String(t.title || '').trim();
+          t.items.forEach(it => {
+            if (!it || typeof it !== 'object') return;
+            const q = String(it.q != null ? it.q : (it.question || '')).trim();
+            const a = String(it.a != null ? it.a : (it.answer || '')).trim();
+            if (q) out.push({ q, a, t: tt, ic: String(t.icon || '') });
+          });
+        });
+        return out;
+      }
+      let arr = Array.isArray(data) ? data : null;
+      if (!arr && data && typeof data === 'object') {
+        for (const k of ['questions', 'items', 'data', 'viva', 'list', 'qa']) { if (Array.isArray(data[k])) { arr = data[k]; break; } }
+        if (!arr) { const f = Object.keys(data).find(k => Array.isArray(data[k])); if (f) arr = data[f]; }
+      }
+      if (!arr) return null;
+      const out = [];
+      arr.forEach(it => {
+        if (!it || typeof it !== 'object') return;
+        const q = String(it.q != null ? it.q : (it.question || '')).trim();
+        const a = String(it.a != null ? it.a : (it.answer || '')).trim();
+        if (q) out.push({ q, a });
+      });
+      return out;
+    }
+    function vivaIngest(data) {
+      const list = vivaParse(data);
+      if (!list) return false;
+      try { localStorage.setItem(VIVA_KEY, JSON.stringify(list)); } catch (e) { }
+      VIVA.list = list;
+      return true;
+    }
+    function vivaLoadCache() {
+      try { const v = JSON.parse(localStorage.getItem(VIVA_KEY) || '[]'); VIVA.list = Array.isArray(v) ? v : []; } catch (e) { VIVA.list = []; }
+    }
+    async function vivaFetchFromDrive() {
+      const inp = document.getElementById('driveFolderUrl');
+      const url = (inp ? inp.value.trim() : '') || localStorage.getItem('ds_folder') || '';
+      const folderId = extractFolderId(url);
+      if (!folderId) throw new Error('nofolder');
+      const lr = await fetch(`${APPS_SCRIPT_URL}?folderId=${folderId}`);
+      if (!lr.ok) throw new Error('list');
+      const files = await lr.json();
+      const f = Array.isArray(files) ? files.find(x => /^viva\.json$/i.test((x && x.name) || '')) : null;
+      if (!f) throw new Error('nofile');
+      const r = await fetch(`${APPS_SCRIPT_URL}?fileId=${f.id}`);
+      if (!r.ok) throw new Error('file');
+      if (!vivaIngest(await r.json())) throw new Error('badformat');
+      return VIVA.list.length;
+    }
+    async function vivaRefresh(manual) {
+      const btn = document.getElementById('vivaRefreshBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ আনা হচ্ছে...'; }
+      try {
+        const n = await vivaFetchFromDrive();
+        vivaRender();
+        if (manual) toast('✅ ' + toBengaliNumber(n) + 'টি ভাইভা প্রশ্ন আপডেট হয়েছে');
+      } catch (e) {
+        const m = {
+          nofolder: 'গুগল ড্রাইভ ফোল্ডারের সঠিক লিংক দিন (সিংক সেটিংসে)',
+          nofile: 'ড্রাইভ ফোল্ডারে viva.json ফাইল পাওয়া যায়নি',
+          badformat: 'viva.json-এর ফরম্যাট ঠিক নেই — topics → items → {q, a} থাকতে হবে'
+        }[e && e.message] || 'ভাইভা প্রশ্ন আনতে সমস্যা হয়েছে! ইন্টারনেট চেক করুন।';
+        toast(m, true);
+        vivaRender();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 আপডেট'; }
+      }
+    }
+    function vivaOpen() { switchTab('viva'); }
+    function vivaEnter() {
+      vivaLoadCache(); VIVA.q = ''; VIVA.allOpen = false; VIVA.open = {};
+      const si = document.getElementById('vivaSearch'); if (si) si.value = '';
+      vivaRender();
+      if (!VIVA.list.length) vivaRefresh(false);
+    }
+    function vivaRender() {
+      const body = document.getElementById('vivaBody'); if (!body) return;
+      const cnt = document.getElementById('vivaCount');
+      const ab = document.getElementById('vivaAllBtn'); if (ab) ab.textContent = VIVA.allOpen ? '🙈 সব উত্তর লুকান' : '👁 সব উত্তর দেখান';
+      if (!VIVA.list.length) {
+        if (cnt) cnt.textContent = '';
+        body.innerHTML = '<div class="viva-empty">এখনো কোনো ভাইভা প্রশ্ন নেই।<br>গুগল ড্রাইভ ফোল্ডারে <code>viva.json</code> ফাইল রাখুন, তারপর উপরের <b>🔄 আপডেট</b> চাপুন।<br><small>ফরম্যাট: অন্য দিনের ফাইলের মতোই — <code>topics → items → {"q", "a"}</code></small></div>';
+        return;
+      }
+      const q = VIVA.q.trim().toLowerCase();
+      const groups = []; let shown = 0;
+      VIVA.list.forEach((it, i) => {
+        if (q && (it.q + ' ' + it.a).toLowerCase().indexOf(q) < 0) return;
+        shown++;
+        let g = groups[groups.length - 1];
+        if (!g || g.t !== (it.t || '')) { g = { t: it.t || '', ic: it.ic || '🎤', n: 0, h: '' }; groups.push(g); }
+        g.n++;
+        const on = !!VIVA.open[i];
+        g.h += `
+            <div class="study-item-card ${on ? 'is-revealed' : ''}" id="vcard-${i}">
+              <div class="card-top-row">
+                <div class="question-wrap"><div class="card-question-text">${formatText(it.q, it.t)}</div></div>
+              </div>
+              <div class="card-answer-box">
+                <button class="card-answer-toggle-btn ${on ? 'on' : ''}" onclick="vivaToggle(${i})" title="${on ? 'উত্তর লুকান' : 'উত্তর দেখুন'}" aria-label="উত্তর দেখুন/লুকান">${on ? EYE_OFF_SVG : EYE_SVG}</button>
+                <div class="card-answer-content ${on ? 'revealed' : ''}" id="vans-${i}">
+                  <div><span class="answer-label">💡 উত্তর:</span> ${it.a ? formatText(it.a, it.t) : '<i>উত্তর দেওয়া নেই</i>'}</div>
+                </div>
+              </div>
+            </div>`;
+      });
+      if (cnt) cnt.textContent = q ? ('মিলেছে ' + toBengaliNumber(shown) + 'টি / মোট ' + toBengaliNumber(VIVA.list.length) + 'টি প্রশ্ন') : (toBengaliNumber(VIVA.list.length) + 'টি প্রশ্ন');
+      body.innerHTML = groups.length ? groups.map(g => `
+        <section class="topic-section">
+          <div class="topic-header-bar">
+            <div class="topic-info-wrap">
+              <div class="topic-icon-bubble">${esc(g.ic)}</div>
+              <div><h3 class="topic-name">${esc(g.t || 'ভাইভা প্রশ্ন')}</h3><span class="topic-item-count">${toBengaliNumber(g.n)}টি প্রশ্ন</span></div>
+            </div>
+          </div>
+          <div class="cards-flow-grid">${g.h}</div>
+        </section>`).join('') : '<div class="viva-empty">কোনো প্রশ্ন মেলেনি।</div>';
+    }
+    function vivaSearch(v) { VIVA.q = v || ''; vivaRender(); }
+    function vivaToggle(i) {
+      VIVA.open[i] = !VIVA.open[i]; if (!VIVA.open[i]) delete VIVA.open[i];
+      const on = !!VIVA.open[i];
+      const card = document.getElementById('vcard-' + i), ans = document.getElementById('vans-' + i);
+      const btn = card ? card.querySelector('.card-answer-toggle-btn') : null;
+      if (card) card.classList.toggle('is-revealed', on);
+      if (ans) ans.classList.toggle('revealed', on);
+      if (btn) { btn.innerHTML = on ? EYE_OFF_SVG : EYE_SVG; btn.classList.toggle('on', on); btn.title = on ? 'উত্তর লুকান' : 'উত্তর দেখুন'; }
+    }
+    function vivaToggleAll() {
+      VIVA.allOpen = !VIVA.allOpen; VIVA.open = {};
+      if (VIVA.allOpen) VIVA.list.forEach((x, i) => { VIVA.open[i] = true; });
+      vivaRender();
     }
 
     /* ════════════════════════════════════════════════
@@ -8875,6 +9129,29 @@
       } catch (e) { return false; }
     }
 
+    /* রুটিন পেইজের "🔄 রুটিন আপডেট" বাটন: শুধু routine.json ও routine_short.json আনে */
+    async function routineRefresh() {
+      const btn = document.getElementById('routineRefreshBtn');
+      const inp = document.getElementById('driveFolderUrl');
+      const url = (inp ? inp.value.trim() : '') || localStorage.getItem('ds_folder') || '';
+      const folderId = extractFolderId(url);
+      if (!folderId) { toast('গুগল ড্রাইভ ফোল্ডারের সঠিক লিংক দিন (সেটিংসে)', true); return; }
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ আনা হচ্ছে...'; }
+      try {
+        const ok = await syncRoutineFromDrive(folderId);
+        if (ok) {
+          loadRoutineFromStorage(); loadTrackerData(); renderRoutineView();
+          toast('✅ রুটিন আপডেট হয়েছে');
+        } else {
+          toast('রুটিন আপডেট করা যায়নি — ড্রাইভ ফোল্ডারে routine.json / routine_short.json আছে কিনা ও ইন্টারনেট চেক করুন', true);
+        }
+      } catch (e) {
+        toast('রুটিন আপডেট করতে সমস্যা হয়েছে!', true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 রুটিন আপডেট'; }
+      }
+    }
+
     function initRoutine() {
       try { routineType = localStorage.getItem('ds_routine_type') || 'long'; } catch (e) { routineType = 'long'; }
       loadRoutineFromStorage();
@@ -8986,7 +9263,7 @@
         return `<div style="padding:30px 20px;text-align:center;color:var(--text-muted)">
       <div style="font-size:2rem;margin-bottom:10px">📋</div>
       <div style="font-size:1rem;font-weight:700;color:var(--text-main);margin-bottom:8px">রুটিন লোড হয়নি</div>
-      <div style="font-size:1rem;line-height:1.7">গুগল ড্রাইভ ফোল্ডারে <b>${fname}</b> ফাইল রাখুন<br>এবং সিংক বাটন চাপুন।</div>
+      <div style="font-size:1rem;line-height:1.7">গুগল ড্রাইভ ফোল্ডারে <b>${fname}</b> ফাইল রাখুন<br>এবং উপরের <b>🔄 রুটিন আপডেট</b> বাটন চাপুন।</div>
     </div>`;
       }
 
@@ -9273,9 +9550,9 @@
             <div style="font-size:3rem;margin-bottom:10px;">📋</div>
             <h3 style="font-size:1.15rem;color:var(--text-main);margin-bottom:6px;">রুটিন পাওয়া যায়নি</h3>
             <p style="max-width:480px;margin:0 auto 16px;font-size:1rem;line-height:1.6;">
-              গুগল ড্রাইভ ফোল্ডারে <code>routine.json</code> (দীর্ঘ রুটিন) বা <code>routine_short.json</code> ফাইল রাখুন এবং সেটিংস থেকে সিংক করুন।
+              গুগল ড্রাইভ ফোল্ডারে <code>routine.json</code> (দীর্ঘ রুটিন) বা <code>routine_short.json</code> ফাইল রাখুন এবং নিচের বাটন থেকে রুটিন আপডেট করুন।
             </p>
-            <button class="btn-primary" onclick="switchTab('settings')">⚙️ ড্রাইভ সিংক করুন</button>
+            <button class="btn-primary" onclick="routineRefresh()">🔄 রুটিন আপডেট করুন</button>
           </div>
         `;
         return;
