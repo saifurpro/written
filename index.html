@@ -3674,6 +3674,40 @@
       color: var(--accent)
     }
 
+    /* ── প্রশ্ন মেকার: দিন সিলেক্ট করে প্রশ্নপত্র ── */
+    #qmOv .qm-preset.pdy { --c: 236, 72, 153 }
+    #qmOv .qm-dbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px }
+    #qmOv .qm-dbar .qm-btn { padding: 7px 12px; font-size: .95rem; font-family: inherit; cursor: pointer }
+    #qmOv .qm-dbar input[type=number] {
+      width: 62px; padding: 6px; font-family: inherit; font-size: 1rem; text-align: center;
+      background: var(--bg-base); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px
+    }
+    #qmOv .qm-dbar .qm-dsep { color: var(--text-muted); font-size: .95rem }
+    #qmOv .qm-dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px }
+    #qmOv .qm-dchip {
+      font-family: inherit; cursor: pointer; text-align: center; padding: 9px 4px; line-height: 1.25;
+      background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border);
+      border-radius: var(--radius-md); box-shadow: var(--card-shadow); transition: var(--transition)
+    }
+    #qmOv .qm-dchip b { display: block; font-size: 1rem; font-weight: 700 }
+    #qmOv .qm-dchip small { display: block; font-size: .78rem; color: var(--text-muted) }
+    #qmOv .qm-dchip.on { background: var(--primary); border-color: var(--primary); color: #fff }
+    #qmOv .qm-dchip.on small { color: rgba(255, 255, 255, .85) }
+    #qmOv .qm-dchip:disabled { opacity: .4; cursor: not-allowed }
+    #qmOv .qm-dmath {
+      display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 12px; cursor: pointer;
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md)
+    }
+    #qmOv .qm-dmath input { accent-color: var(--primary); width: 18px; height: 18px }
+    #qmOv .qm-dmath span { color: var(--text-main); font-size: .98rem; line-height: 1.4 }
+    #qmOv .qm-dmhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; color: var(--text-main) }
+    #qmOv .qm-dmhead .qm-btn { padding: 5px 12px; font-size: .9rem; font-family: inherit; cursor: pointer; margin-left: 4px }
+    #qmOv .qm-dmnote { color: var(--text-muted); font-size: .88rem; margin: 4px 0 8px }
+    #qmOv .qm-dmath { margin-top: 0; margin-bottom: 6px }
+    #qmOv .qm-dmath small { color: var(--text-muted); margin-left: auto; white-space: nowrap }
+    #qmOv .qm-dgo { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px }
+    #qmOv .qm-pickdays { text-align: center; font-size: .95rem; margin: 0 0 10px; color: var(--text-muted) }
+
     /* ── প্রশ্ন মেকার হোম: ৪টি বাটন ── */
     #qmOv .qm-home-sub {
       color: var(--text-muted);
@@ -8049,6 +8083,10 @@
     /* সময় (সেকেন্ড/প্রশ্ন): বাংলা ৩০, ইংরেজি ও সাধারণ জ্ঞান ৬০, গণিত ৫ প্রশ্নে ১৫ মিনিট (৩ মিনিট/প্রশ্ন) */
     const QM_SEC_PER_Q = { bn: 30, en: 60, gk: 60 };
     let qmShowAns = false, qmSub = 'bn', qmSel = {}, qmPools = {}, qmPlain = [], qmPaper = [], qmView = 'home', qmFromHist = false, qmMode = 'custom', qmOrigin = 'home';
+    /* দিন সিলেক্ট ফিচার: qmDayPick = বাছাইয়ের ঘর, qmDayFilter = প্রশ্ন তৈরির সময় চালু ফিল্টার (null = সব দিন), qmMathSel = দিন-বাছাইয়ে বাছা গণিত অধ্যায় */
+    let qmDayPick = new Set(), qmDayFilter = null, qmMathSel = new Set();
+    try { const _ms = JSON.parse(localStorage.getItem('qm_math_sel') || '[]'); if (Array.isArray(_ms)) _ms.forEach(x => qmMathSel.add(String(x))); } catch (e) { }
+    try { const _ds = JSON.parse(localStorage.getItem('qm_day_sel') || '[]'); if (Array.isArray(_ds)) _ds.forEach(d => qmDayPick.add(Number(d))); } catch (e) { }
     QM_SUBJECTS.forEach(s => s.topics.forEach(tp => { qmSel[tp.id] = { on: false, n: tp.def }; }));
 
     /* ── ডায়নামিক টপিক ম্যাচিং ──
@@ -8159,9 +8197,10 @@
           (t.items || []).forEach(it => {
             if (!it || !it.q) return;
             const key = tid + '⟂' + it.q;
-            if (seen[key]) return; seen[key] = 1;
+            if (seen[key]) { if (seen[key].days.indexOf(d) < 0) seen[key].days.push(d); return; }
             const hd = t.columnHeaders || t.headers || null;
-            target.push({ q: it.q, a: it.a, ex: it.ex || it.example || '', h: Array.isArray(hd) ? hd : null, tid });
+            const obj = { q: it.q, a: it.a, ex: it.ex || it.example || '', h: Array.isArray(hd) ? hd : null, tid, days: [d] };
+            seen[key] = obj; target.push(obj);
           });
         });
       });
@@ -8195,7 +8234,13 @@
       if (m) txt += (txt ? ' ' : '') + bn(m) + ' মিনিট';
       return 'সময়: ' + (txt || bn(0) + ' মিনিট') + '  |  ' + qmMarksText();
     }
-    function qmAvail(id) { return (qmPools[id] || []).length; }
+    /* দিন-ফিল্টার চালু থাকলে শুধু সেই দিনগুলোর প্রশ্ন; গণিত (Day-100) ফিল্টারের বাইরে */
+    function qmPool(id) {
+      const p = qmPools[id] || [];
+      if (!qmDayFilter || id === QM_MATH.id) return p;
+      return p.filter(it => it.days && it.days.some(d => qmDayFilter.has(d)));
+    }
+    function qmAvail(id) { return qmPool(id).length; }
     function qmClamp(tp) {
       const a = qmAvail(tp.id); let n = parseInt(qmSel[tp.id].n, 10); if (!n || n < 1) n = 1;
       return Math.min(n, a);
@@ -8210,7 +8255,7 @@
     }
     function qmPoolsReady() { return _qmPoolSrc === allDays && _qmPoolSig === qmPoolSigNow() && Object.keys(qmPools).length > 0; }
     function openQM() {
-      qmView = 'home'; qmPaper = []; qmShowAns = false; qmFromHist = false;
+      qmView = 'home'; qmPaper = []; qmShowAns = false; qmFromHist = false; qmDayFilter = null;
       closeAppOverlay('qmPaperOv'); showAppOverlay('qmOv');
       const ready = qmPoolsReady();
       const go = () => {
@@ -8225,8 +8270,10 @@
     }
     function closeQM() { closeAppOverlay('qmPaperOv'); closeAppOverlay('qmOv'); }
     function qmBackToPicker() {
-      if (qmView === 'paper') qmView = qmFromHist ? 'history' : (qmOrigin === 'pick' ? 'pick' : 'home');
-      else qmView = 'home';           /* হিস্টোরি বা কাস্টম বাছাই থেকে ফিরলে হোম */
+      if (qmView === 'paper') qmView = qmFromHist ? 'history' : (qmOrigin === 'pick' ? 'pick' : (qmOrigin === 'days' ? 'days' : 'home'));
+      else if (qmView === 'pick') qmView = qmDayFilter ? 'days' : 'home';   /* দিন বাছাই করে এলে দিন-বাছাইয়ে ফেরা */
+      else qmView = 'home';           /* হিস্টোরি বা দিন-বাছাই থেকে ফিরলে হোম */
+      if (qmView === 'home') qmDayFilter = null;
       if (qmView !== 'history') qmFromHist = false;
       qmRender();
     }
@@ -8259,6 +8306,12 @@
         body.innerHTML = qmHomeHtml();
         return;
       }
+      if (qmView === 'days') {
+        document.getElementById('qmTitle').textContent = '📅 দিন বেছে প্রশ্ন';
+        body.innerHTML = qmDaysHtml();
+        qmDaysUpdate();
+        return;
+      }
       document.getElementById('qmTitle').textContent = 'প্রশ্ন মেকার';
       if (!Object.keys(allDays).length) {
         body.innerHTML = '<div class="qm-empty">কোনো পড়া লোড হয়নি।<br>আগে সেটিংস থেকে Drive বা JSON লোড করুন।</div>'; return;
@@ -8274,10 +8327,10 @@
       <input type="number" min="1" max="${a || 1}" value="${st.n}" ${dis ? 'disabled' : ''} oninput="qmSetN('${tp.id}',this.value)" aria-label="${esc(tp.label)} প্রশ্ন সংখ্যা">
     </div>`;
       }).join('');
-      body.innerHTML = `<div class="qm-tabs">${tabs}</div>
+      body.innerHTML = (qmDayFilter ? `<div class="qm-pickdays">📅 বাছাই করা দিন: ${esc(qmDaysText([...qmDayFilter]))}</div>` : '') + `<div class="qm-tabs">${tabs}</div>
     <div class="qm-sub-head"><span>টপিক বেছে নিন · ডানের ঘরে প্রশ্ন সংখ্যা</span><button type="button" class="qm-btn" onclick="qmSelectAll()">সব সিলেক্ট / বাদ</button></div>
     ${rows}
-    <div class="qm-hnote" style="margin-top:12px">📐 গণিত: প্রতিবার যেকোনো অধ্যায় থেকে র‍্যান্ডম ${bn(QM_MATH.count)}টি প্রশ্ন নিজে থেকেই যুক্ত হবে (প্রতিটি প্রশ্নের জন্য ${bn(QM_MATH.marks)} নম্বর ।)${qmAvail(QM_MATH.id) ? '' : ' এখনো কোনো গণিত প্রশ্ন পাওয়া যায়নি (day100.json লোড করুন)।'}</div>
+    <div class="qm-hnote" style="margin-top:12px">📐 গণিত: প্রতিবার যেকোনো অধ্যায় থেকে র‍্যান্ডম ${bn(QM_MATH.count)}টি প্রশ্ন নিজে থেকেই যুক্ত হবে (প্রতিটি প্রশ্নের জন্য ${bn(QM_MATH.marks)} নম্বর ।)${qmAvail(QM_MATH.id) ? '' : ' এখনো কোনো গণিত প্রশ্ন পাওয়া যায়নি (day100.json লোড করুন)।'}${qmDayFilter ? (qmMathSel.size ? ' (দিন-বাছাইয়ে গণিত: বাছাই করা ' + bn(qmMathSel.size) + 'টি অধ্যায় থেকে)' : ' (দিন-বাছাইয়ে গণিত যুক্ত নেই)') : ''}</div>
     <div class="qm-foot"><div class="qm-sum" id="qmSum"></div><button type="button" class="qm-btn main" id="qmGo" onclick="qmGenerate()">প্রশ্ন তৈরি করুন</button></div>`;
       qmUpdateSummary();
     }
@@ -8862,7 +8915,7 @@
     }
     function qmHistAdd(paper, mode) {
       const now = Date.now();
-      const entry = { id: now.toString(36) + Math.random().toString(36).slice(2, 6), ts: now, exp: now + QM_HIST_TTL, mode: mode || 'custom', paper: paper.map(s => ({ title: s.title, min: s.min, sec: s.sec, marks: s.marks, items: s.items })) };
+      const entry = { id: now.toString(36) + Math.random().toString(36).slice(2, 6), ts: now, exp: now + QM_HIST_TTL, mode: mode || 'custom', days: qmDayFilter ? [...qmDayFilter] : null, mch: qmDayFilter ? [...qmMathSel] : null, paper: paper.map(s => ({ title: s.title, min: s.min, sec: s.sec, marks: s.marks, items: s.items })) };
       qmHistSave([entry].concat(qmHistPrune()));
     }
     function qmClockText(ts) {
@@ -8885,7 +8938,7 @@
         const titles = e.paper.map(p => p.title).join(' · ');
         return `<div class="qm-hcard"><div class="qm-hmain" onclick="qmHistOpen('${e.id}')">
       <div class="qm-hh"><b>প্রশ্নপত্র</b> · ${esc(qmClockText(e.ts))}</div>
-      <div class="qm-hs">${bn(n)}টি প্রশ্ন · ${bn(e.paper.length)}টি বিভাগ</div>
+      <div class="qm-hs">${bn(n)}টি প্রশ্ন · ${bn(e.paper.length)}টি বিভাগ${Array.isArray(e.days) && e.days.length ? ' · 📅 ডে ' + esc(qmDaysText(e.days)) : ''}</div>
       <div class="qm-ht">${esc(titles)}</div>
       <div class="qm-hexp" data-exp="${e.exp}">${qmRemText(e.exp - now)}</div>
     </div><button type="button" class="qm-btn" onclick="qmHistDel('${e.id}')" aria-label="মুছুন">🗑</button></div>`;
@@ -8895,7 +8948,8 @@
     function qmHistOpen(id) {
       const e = qmHistPrune().find(x => x.id === id);
       if (!e) { toast('মেয়াদ শেষ — হিস্টোরি মুছে গেছে', true); qmRender(); return; }
-      qmPaper = e.paper; qmMode = e.mode || qmMode; qmView = 'paper'; qmShowAns = false; qmFromHist = true; qmRender();
+      qmPaper = e.paper; qmMode = e.mode || qmMode; qmDayFilter = (Array.isArray(e.days) && e.days.length) ? new Set(e.days.map(Number)) : null; if (qmDayFilter && Array.isArray(e.mch)) qmMathSel = new Set(e.mch.map(String));
+      qmView = 'paper'; qmShowAns = false; qmFromHist = true; qmRender();
     }
     function qmHistDel(id) {
       qmHistSave(qmHistPrune().filter(x => x.id !== id)); qmRender();
@@ -8933,7 +8987,7 @@
     function qmTitleOf(label, n, marks) { return `${label} (${bn(marks)}x${bn(n)} = ${bn(marks * n)})`; }
     function qmTopicById(id) { for (const s of QM_SUBJECTS) { const t = s.topics.find(x => x.id === id); if (t) return t; } return null; }
     function qmTakeFrom(id, n, used) {
-      const pool = qmShuf((qmPools[id] || []).filter(it => !used.has(String(it.q).trim())));
+      const pool = qmShuf(qmPool(id).filter(it => !used.has(String(it.q).trim())));
       const picked = pool.slice(0, Math.max(0, n));
       picked.forEach(it => used.add(String(it.q).trim()));
       return picked;
@@ -8951,7 +9005,10 @@
     }
     /* গণিত: প্রতি টপিক থেকে সর্বোচ্চ ১টি; fill=true হলে টপিক কম পড়লে বাকিটা অন্য প্রশ্ন দিয়ে পূরণ */
     function qmPickMath(count, marks, used, fill) {
-      const mpool = (qmPools[QM_MATH.id] || []).filter(it => !used.has(String(it.q).trim()));
+      const dayMode = !!qmDayFilter;
+      if (dayMode && !qmMathSel.size) return null;
+      const mpool = (qmPools[QM_MATH.id] || []).filter(it => !used.has(String(it.q).trim()) && (!dayMode || qmMathSel.has(it.mtopic)));
+      if (dayMode) fill = true; /* অধ্যায় সিলেক্ট করলে সংখ্যা পূরণ হওয়া পর্যন্ত বাছাই করা অধ্যায় থেকেই প্রশ্ন আসবে */
       const by = {}; mpool.forEach(it => { const k = it.mtopic || '?'; (by[k] = by[k] || []).push(it); });
       let mp = qmShuf(Object.keys(by)).slice(0, count).map(k => { const g = by[k]; return g[Math.floor(Math.random() * g.length)]; });
       if (fill && mp.length < count) mp = mp.concat(qmShuf(mpool.filter(it => !mp.includes(it))).slice(0, count - mp.length));
@@ -8968,6 +9025,111 @@
       return true;
     }
     function qmGoPick() { qmView = 'pick'; qmRender(); }
+
+    /* ══════════════════════════════════════
+       দিন সিলেক্ট করে প্রশ্নপত্র — এক বা একাধিক দিন বেছে শুধু সেই দিনের পড়া থেকে প্রশ্ন
+    ══════════════════════════════════════ */
+    /* [১,২,৩,৫] → "১–৩, ৫" */
+    function qmDaysText(arr) {
+      const a = Array.from(new Set(arr.map(Number))).sort((x, y) => x - y); const out = [];
+      for (let i = 0; i < a.length; i++) {
+        let j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++;
+        out.push(j - i >= 2 ? bn(a[i]) + '–' + bn(a[j]) : a.slice(i, j + 1).map(bn).join(', '));
+        i = j;
+      }
+      return out.join(', ');
+    }
+    function qmDayCounts() { /* প্রতি দিনে (গণিত বাদে) কয়টি প্রশ্ন আছে */
+      const seen = new Set(), c = {};
+      Object.keys(qmPools).forEach(id => {
+        if (id === QM_MATH.id) return;
+        (qmPools[id] || []).forEach(it => { if (seen.has(it)) return; seen.add(it); (it.days || []).forEach(d => { c[d] = (c[d] || 0) + 1; }); });
+      });
+      qmPlain.forEach(it => { if (seen.has(it)) return; seen.add(it); (it.days || []).forEach(d => { c[d] = (c[d] || 0) + 1; }); });
+      return c;
+    }
+    function qmGoDays() {
+      const days = studyDayKeys(), c = qmDayCounts();
+      /* আগের সেভ করা বাছাই থেকে এখন আর নেই এমন দিন বাদ */
+      qmDayPick = new Set([...qmDayPick].filter(d => days.indexOf(d) >= 0 && c[d] > 0));
+      qmView = 'days'; qmRender();
+    }
+    function qmDaysHtml() {
+      const days = studyDayKeys(), c = qmDayCounts();
+      if (!days.length) return '<div class="qm-empty">কোনো পড়া লোড হয়নি।<br>আগে সেটিংস থেকে Drive বা JSON লোড করুন।</div>';
+      const first = days[0], last = days[days.length - 1];
+      const chips = days.map(d => {
+        const n = c[d] || 0;
+        return `<button type="button" class="qm-dchip" id="qmDc_${d}" ${n ? '' : 'disabled'} onclick="qmDayToggle(${d})"><b>ডে ${bn(d)}</b><small>${n ? bn(n) + 'টি প্রশ্ন' : 'প্রশ্ন নেই'}</small></button>`;
+      }).join('');
+      return `<div class="qm-home-sub">যে দিনগুলোর পড়া থেকে পরীক্ষা দিতে চান, সেগুলো বেছে নিন</div>
+    <div class="qm-dbar">
+      <button type="button" class="qm-btn" onclick="qmDayAll()">সব দিন</button>
+      <button type="button" class="qm-btn" onclick="qmDayClear()">বাদ দিন</button>
+      <span class="qm-dsep">রেঞ্জ:</span>
+      <input type="number" id="qmDayFrom" min="${first}" max="${last}" placeholder="${bn(first)}" aria-label="শুরুর দিন">
+      <span class="qm-dsep">থেকে</span>
+      <input type="number" id="qmDayTo" min="${first}" max="${last}" placeholder="${bn(last)}" aria-label="শেষ দিন">
+      <button type="button" class="qm-btn" onclick="qmDayRange()">বাছুন</button>
+    </div>
+    <div class="qm-dgrid">${chips}</div>
+    <div class="qm-dmhead"><b>📐 গণিত — অধ্যায় বেছে নিন</b><span>
+      <button type="button" class="qm-btn" onclick="qmMathAll()">সব</button>
+      <button type="button" class="qm-btn" onclick="qmMathClear()">বাদ</button></span></div>
+    <div class="qm-dmnote">কোনো অধ্যায় না বাছলে প্রশ্নপত্রে গণিত থাকবে না। বাছা অধ্যায়গুলো থেকে প্রশ্ন আসবে।</div>
+    ${qmMathChapHtml()}
+    <div class="qm-foot"><div class="qm-sum" id="qmDaySum"></div>
+      <div class="qm-dgo">
+        <button type="button" class="qm-btn main" onclick="qmDayGo(40)">৪০ মার্ক</button>
+        <button type="button" class="qm-btn main" onclick="qmDayGo(70)">৭০ মার্ক</button>
+        <button type="button" class="qm-btn main" onclick="qmDayGo(90)">৯০ মার্ক</button>
+        <button type="button" class="qm-btn" onclick="qmDayGo('custom')">🎯 কাস্টম টপিক</button>
+      </div></div>`;
+    }
+    function qmMathChapters() { /* [{name, n}] — গণিত (Day-100) অধ্যায় ও প্রশ্ন সংখ্যা, ডেটার ক্রমে */
+      const m = new Map(); (qmPools[QM_MATH.id] || []).forEach(it => { const k = it.mtopic || '?'; m.set(k, (m.get(k) || 0) + 1); });
+      return [...m].map(([name, n]) => ({ name, n }));
+    }
+    function qmMathChapHtml() {
+      const ch = qmMathChapters();
+      if (!ch.length) return '<div class="qm-hnote">এখনো কোনো গণিত অধ্যায় পাওয়া যায়নি (day100.json লোড করুন)।</div>';
+      qmMathSel = new Set([...qmMathSel].filter(n => ch.some(c => c.name === n)));
+      return ch.map((c, i) => `<label class="qm-dmath"><input type="checkbox" data-mi="${i}" ${qmMathSel.has(c.name) ? 'checked' : ''} onchange="qmMathToggle(${i},this.checked)"><span>${esc(c.name)}</span><small>${bn(c.n)}টি</small></label>`).join('');
+    }
+    function qmMathSave() { try { localStorage.setItem('qm_math_sel', JSON.stringify([...qmMathSel])); } catch (e) { } }
+    function qmMathToggle(i, on) { const c = qmMathChapters()[i]; if (!c) return; if (on) qmMathSel.add(c.name); else qmMathSel.delete(c.name); qmMathSave(); }
+    function qmMathAll() { qmMathSel = new Set(qmMathChapters().map(c => c.name)); qmMathSave(); document.querySelectorAll('.qm-dmath input').forEach(x => { x.checked = true; }); }
+    function qmMathClear() { qmMathSel = new Set(); qmMathSave(); document.querySelectorAll('.qm-dmath input').forEach(x => { x.checked = false; }); }
+    function qmDaysUpdate() {
+      const c = qmDayCounts();
+      studyDayKeys().forEach(d => { const el = document.getElementById('qmDc_' + d); if (el) el.classList.toggle('on', qmDayPick.has(d)); });
+      const sum = document.getElementById('qmDaySum'); if (!sum) return;
+      const sel = [...qmDayPick].sort((a, b) => a - b);
+      let total = 0; sel.forEach(d => { total += c[d] || 0; });
+      sum.textContent = sel.length ? `✅ ${bn(sel.length)}টি দিন (ডে ${qmDaysText(sel)}) · প্রায় ${bn(total)}টি প্রশ্ন` : 'কোনো দিন বাছাই করা হয়নি — উপরে থেকে দিন বেছে নিন';
+      try { localStorage.setItem('qm_day_sel', JSON.stringify(sel)); } catch (e) { }
+    }
+    function qmDayToggle(d) { if (qmDayPick.has(d)) qmDayPick.delete(d); else qmDayPick.add(d); qmDaysUpdate(); }
+    function qmDayAll() { const c = qmDayCounts(); qmDayPick = new Set(studyDayKeys().filter(d => c[d] > 0)); qmDaysUpdate(); }
+    function qmDayClear() { qmDayPick = new Set(); qmDaysUpdate(); }
+    function qmDayRange() {
+      const days = studyDayKeys(), c = qmDayCounts();
+      let a = parseInt(document.getElementById('qmDayFrom').value, 10), b = parseInt(document.getElementById('qmDayTo').value, 10);
+      if (isNaN(a) && isNaN(b)) { toast('রেঞ্জের শুরু ও শেষ দিন লিখুন', true); return; }
+      if (isNaN(a)) a = b; if (isNaN(b)) b = a;
+      if (a > b) { const t = a; a = b; b = t; }
+      const hit = days.filter(d => d >= a && d <= b && c[d] > 0);
+      if (!hit.length) { toast('এই রেঞ্জে কোনো দিন পাওয়া যায়নি', true); return; }
+      hit.forEach(d => qmDayPick.add(d)); qmDaysUpdate();
+    }
+    function qmDayGo(kind) {
+      if (!qmDayPick.size) { toast('আগে অন্তত একটি দিন বাছাই করুন', true); return; }
+      qmDayFilter = new Set(qmDayPick);
+      const total = Object.keys(qmPools).reduce((n, id) => n + (id === QM_MATH.id ? 0 : qmAvail(id)), 0);
+      if (!total) { toast('বাছাই করা দিনগুলোতে কোনো প্রশ্ন নেই', true); qmDayFilter = null; return; }
+      if (kind === 'custom') { qmOrigin = 'pick'; qmGoPick(); } else qmRunPreset(kind);
+    }
+
     /* প্রিসেটের নির্দিষ্ট সময় (মিনিট): প্রতিটি সেকশনের সময় অনুপাতে ভাগ করা হয়, যোগফল ঠিক নির্ধারিত সময়ই থাকে */
     function qmFixTime(paper, minutes) {
       if (!paper.length || !minutes) return;
@@ -8981,7 +9143,8 @@
     function qmRunPreset(marks) {
       marks = Number(marks); /* নতুন প্রশ্ন চাপলে qmMode স্ট্রিং আসে; সংখ্যায় না আনলে ভুল সতর্কবার্তা আসত */
       const P = QM_PRESETS[marks]; if (!P) return;
-      qmMode = String(marks); qmOrigin = 'home';
+      qmMode = String(marks); qmOrigin = qmDayFilter ? 'days' : 'home';
+      const noMath = !!qmDayFilter && !qmMathSel.size;
       const used = new Set(); const paper = [];
       paper.push(...qmPickTopicSections(P.bn.from, P.bn.pick, QM_PER_TOPIC, 'bn', used));
       paper.push(...qmPickTopicSections(P.en.from, P.en.pick, QM_PER_TOPIC, 'en', used));
@@ -8989,7 +9152,7 @@
       const gk = []; P.gk.forEach(([id, n]) => { if (n > 0) gk.push(...qmTakeFrom(id, n, used)); });
       if (gk.length) paper.push({ title: qmTitleOf('সাধারণ জ্ঞান', gk.length, 1), items: gk, sec: gk.length * QM_SEC_PER_Q.gk, marks: 1 });
       qmFixTime(paper, P.time);
-      qmFinish(paper, marks);
+      qmFinish(paper, noMath ? 0 : marks);
     }
     function qmRegenerate() { if (qmMode === 'custom') qmGenerate(true); else qmRunPreset(qmMode); }
     function qmHomeHtml() {
@@ -8999,6 +9162,7 @@
         + card('p40', '📝', '৪০ মার্কের প্রশ্ন তৈরি করুন', 'বাংলা ২ টপিক · ইংরেজি ২ টপিক · গণিত ২টি · সাধারণ জ্ঞান ১০টি', 'qmRunPreset(40)')
         + card('p70', '📘', '৭০ মার্কের প্রশ্ন তৈরি করুন', 'বাংলা ৪ টপিক · ইংরেজি ৪ টপিক · গণিত ৩টি · সাধারণ জ্ঞান ১৫টি', 'qmRunPreset(70)')
         + card('p90', '📗', '৯০ মার্কের প্রশ্ন তৈরি করুন', 'বাংলা ৫ টপিক · ইংরেজি ৫ টপিক · গণিত ৫টি · সাধারণ জ্ঞান ২০টি', 'qmRunPreset(90)')
+        + card('pdy', '📅', 'দিন সিলেক্ট করে পরীক্ষা দিন', 'নিজের পছন্দের এক বা একাধিক দিন বেছে শুধু সেই দিনগুলোর পড়া থেকে প্রশ্ন', 'qmGoDays()')
         + card('pcu', '🎯', 'কাস্টম টপিক বাছাই করে প্রশ্ন তৈরি করুন', 'বাংলা · ইংরেজি · গণিত · সাধারণ জ্ঞান থেকে নিজের পছন্দের টপিক', 'qmGoPick()')
         + `</div>`;
     }
@@ -9007,7 +9171,7 @@
       qmMode = 'custom'; if (isRegen !== true) qmOrigin = 'pick';
       const used = new Set(); const paper = [];
       const take = tp => {
-        const pool = qmShuf((qmPools[tp.id] || []).filter(it => !used.has(String(it.q).trim())));
+        const pool = qmShuf(qmPool(tp.id).filter(it => !used.has(String(it.q).trim())));
         const picked = pool.slice(0, Math.min(qmClamp(tp), pool.length));
         picked.forEach(it => used.add(String(it.q).trim()));
         return picked;
