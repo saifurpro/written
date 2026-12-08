@@ -10477,11 +10477,13 @@ function pomoAdvance(silent){
 
 /* ── ফুল স্ক্রিন স্ক্রিন ── */
 const PMO_CSS=`
-.pmo{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:row;font-family:'Hind Siliguri','SolaimanLipi',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:var(--bg-base,#0b1120);overflow:hidden}
+.pmo{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:row;font-family:'Hind Siliguri','SolaimanLipi',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:#0D1117;overflow:hidden}
 .pmo[hidden]{display:none}
 .pmo *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-.pp{flex:1 1 50%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.8vh;padding:0 0 64px;background:var(--bg-base,#0b1120);color:color-mix(in srgb,var(--primary,#34d399) 42%,var(--bg-base,#0b1120));transition:background .7s,color .7s;min-width:0;min-height:0}
-.pp.on{background:var(--primary,#34d399);color:var(--bg-base,#0b1120)}
+.pp{flex:1 1 50%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.8vh;padding:0 0 64px;background:#0D1117;color:color-mix(in srgb,var(--primary,#34d399) 38%,#0D1117);transition:background .7s,color .7s;min-width:0;min-height:0}
+.pp.on{background:var(--bg-surface,#0b2e29);color:var(--text-main,#fff)}
+.pp .pr{transition:color .7s}
+.pp.on .pr{color:var(--primary,#34d399)}
 .pl{font-size:min(4.4vw,6.4vh);letter-spacing:.14em;font-weight:500;line-height:1.1}
 .pr{position:relative;width:min(27vw,42vh);aspect-ratio:1/1}
 .pr svg.rg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
