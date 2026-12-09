@@ -63,6 +63,28 @@
     .auto-ans-wait { border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 18px; text-align: center; color: var(--text-muted); }
     .auto-actions button[disabled] { opacity: .45; cursor: not-allowed; }
 
+
+    /* ── পরীক্ষা ও অটো রিভিশনের নিচের কন্ট্রোল বাটন (মোবাইল-ফ্রেন্ডলি) ── */
+    .ctl-bar { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border); }
+    .ctl-row { display: flex; gap: 10px; }
+    .ctl-row.ctl-3 { display: grid; grid-template-columns: 1fr 1.35fr 1fr; }
+    .ctl-btn { flex: 1 1 0; min-width: 0; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; box-sizing: border-box; font-family: inherit; font-size: .98rem; font-weight: 700; line-height: 1.25; text-align: center; white-space: normal; color: var(--text-main); background: var(--bg-base); border: 1px solid var(--border); border-radius: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease, background .15s ease, border-color .15s ease, opacity .15s ease; }
+    .ctl-btn:hover { border-color: var(--primary); }
+    .ctl-btn:active { transform: scale(.97); }
+    .ctl-btn[disabled] { opacity: .4; cursor: not-allowed; transform: none; }
+    .ctl-btn.ctl-primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 3px 12px var(--primary-soft); }
+    .ctl-btn.ctl-soft { background: var(--primary-soft); border-color: var(--primary); color: var(--text-main); }
+    .ctl-btn.ctl-soft.is-done { background: rgba(22, 163, 74, .12); border-color: rgba(22, 163, 74, .5); color: #16a34a; opacity: 1; }
+    .ctl-btn.ctl-danger { color: #dc2626; border-color: rgba(220, 38, 38, .45); background: rgba(220, 38, 38, .07); }
+    .ctl-btn.ctl-stop { flex: 0 0 34%; }
+    @media (min-width: 700px) {
+      .ctl-bar { flex-direction: row; align-items: stretch; }
+      .ctl-bar > .ctl-row { flex: 1 1 0; }
+      .ctl-bar > .ctl-row.ctl-3 { flex: 3 1 0; }
+      .ctl-bar > .ctl-row.ctl-2 { flex: 2 1 0; }
+    }
+    @media (max-width: 360px) { .ctl-btn { font-size: .9rem; padding: 10px 4px; } }
+
     /* পরীক্ষার শুরুর স্ক্রিন: দুটি কার্ড */
     .exam-start-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 760px; margin: 0 auto; padding: 28px 4px; }
     .exam-start-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 28px 22px 24px; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-surface); box-shadow: 0 6px 22px rgba(0, 0, 0, .12); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
@@ -2086,6 +2108,23 @@
     @media (prefers-reduced-motion: reduce) {
       .exam-topic-tag, .exam-topic-tag .tag-dot { animation: none; }
     }
+
+
+    /* ── Exam: প্রশ্নের ঠিক উপরে স্পষ্ট টপিক ব্যানার ── */
+    .exam-topic-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      margin: 0 0 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+    }
+    .exam-topic-banner .etb-label { font-size: .9rem; font-weight: 600; color: var(--text-muted); }
+    .exam-topic-banner .etb-topic { font-size: 1.15rem; font-weight: 800; color: var(--primary); line-height: 1.35; word-break: break-word; }
+    .exam-topic-banner .etb-day { margin-left: auto; font-size: .9rem; font-weight: 700; color: var(--text-main); background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; }
 
     .exam-type-toggle-row {
       margin-top: 10px;
@@ -5057,7 +5096,7 @@
             <div class="stat-content">
               <span class="stat-val" id="statTotalQuestions">০টি</span>
               <span class="stat-label">মোট প্রশ্ন সংখ্যা</span>
-              <span class="stat-link-hint">📊 টপিক অনুযায়ী দেখুন ›</span>
+              <span class="stat-link-hint">📊 পাই চার্ট দেখুন ›</span>
             </div>
           </div>
           <div class="stat-card">
@@ -7331,6 +7370,8 @@
       const btnCheck = document.getElementById('btnCheckAnswer');
       if (wrap) wrap.style.display = on ? 'block' : 'none';
       if (btnCheck) btnCheck.style.display = (on && !examAnswered) ? 'inline-flex' : 'none';
+      const ctlMain = document.getElementById('examCtlMain');
+      if (ctlMain) ctlMain.style.display = examAnswered ? 'none' : '';
     }
 
     function setExamTypeMode(on) {
@@ -7392,6 +7433,14 @@
       }
     }
 
+    /* সাধারণ পরীক্ষা (বা যেকোনো সেশন) বন্ধ: উপরের অংশ ফিরে আসে, শুরুর স্ক্রিন দেখায় */
+    function examStop() {
+      autoStop();
+      examAnswered = false;
+      const area = document.getElementById('examBodyArea');
+      if (area && _examStartHtml !== null) { area.innerHTML = _examStartHtml; autoInitSettings(); }
+    }
+
     function autoStart() {
       autoStop();
       autoSaveSettings();
@@ -7409,22 +7458,23 @@
       area.innerHTML = `
         <div class="auto-top">
           <span class="auto-pos">⏱️ প্রশ্ন ${toBengaliNumber(autoIdx + 1)} / ${toBengaliNumber(examQuestions.length)}</span>
-          <span class="exam-topic-tag"><span class="tag-dot"></span>${q.dayNum ? 'Day ' + toBengaliNumber(q.dayNum) + ' · ' : '⭐ '}${escapeHtml(q.topicTitle || '')}</span>
         </div>
+        ${examTopicBannerHtml(q)}
         <div class="auto-bar"><div class="auto-bar-fill" id="autoBarFill"></div></div>
         <div class="auto-phase" id="autoPhase"><span id="autoPhaseText"></span><span class="auto-count" id="autoCount"></span></div>
         <div class="exam-card-question">${formatText(q.q, q.topicTitle)}</div>
         <div id="autoAns" class="auto-ans"></div>
-        <div class="exam-actions auto-actions">
-          <div class="exam-actions-left">
-            <button class="btn-secondary" onclick="autoPrev()" ${autoIdx === 0 ? 'disabled' : ''}>⏮ আগের</button>
-            <button class="btn-secondary" id="autoPauseBtn" onclick="autoTogglePause()">⏸ বিরতি</button>
-            <button class="btn-secondary" id="autoRevealBtn" onclick="autoShowAnswer()">💡 উত্তর এখনই</button>
+        <div class="ctl-bar ctl-auto">
+          <div class="ctl-row ctl-3">
+            <button type="button" class="ctl-btn" onclick="autoPrev()" ${autoIdx === 0 ? 'disabled' : ''}>⏮ আগের</button>
+            <button type="button" class="ctl-btn ctl-primary" id="autoPauseBtn" onclick="autoTogglePause()">⏸ বিরতি</button>
+            <button type="button" class="ctl-btn" onclick="autoNext()">${autoIdx >= examQuestions.length - 1 ? 'শেষ করুন ✓' : 'পরের ⏭'}</button>
           </div>
-          <div class="exam-actions-left">
-            <button class="btn-secondary" onclick="autoNext()">${autoIdx >= examQuestions.length - 1 ? 'শেষ করুন ✓' : 'পরের ⏭'}</button>
-            <button class="btn-secondary" onclick="autoStop(true)">⏹ বন্ধ</button>
+          <div class="ctl-row ctl-2">
+            <button type="button" class="ctl-btn ctl-soft" id="autoRevealBtn" onclick="autoShowAnswer()">💡 উত্তর এখনই</button>
+            <button type="button" class="ctl-btn ctl-danger" onclick="autoStop(true)">⏹ বন্ধ</button>
           </div>
+        </div>
         </div>`;
     }
 
@@ -7442,7 +7492,11 @@
       if (box) box.classList.toggle('is-ans', phase === 'a');
       if (bar) { bar.style.width = '0%'; bar.classList.toggle('is-ans', phase === 'a'); }
       if (txt) txt.textContent = phase === 'q' ? '🤔 নিজে উত্তর মনে করুন…' : '✅ সঠিক উত্তর';
-      if (rev) rev.style.display = phase === 'q' ? '' : 'none';
+      if (rev) {   /* বাটন লুকায় না — জায়গা ঠিক থাকে, শুধু অবস্থা বদলায় */
+        rev.disabled = phase !== 'q';
+        rev.classList.toggle('is-done', phase !== 'q');
+        rev.textContent = phase === 'q' ? '💡 উত্তর এখনই' : '✅ উত্তর দেখানো হচ্ছে';
+      }
       if (ans) {
         if (phase === 'q') ans.innerHTML = '<div class="auto-ans-wait">উত্তর টাইমার শেষে এখানে দেখা যাবে</div>';
         else ans.innerHTML = `<div class="exam-feedback-banner" style="background:var(--primary-soft);border:1px solid var(--primary);color:var(--text-main);">
@@ -7521,17 +7575,25 @@
       else if (e.key === 'ArrowLeft') autoPrev();
     });
 
+    /* প্রশ্নের উপরে দেখানো টপিক ব্যানার (দিন + টপিকের নাম) */
+    function examTopicBannerHtml(q) {
+      const name = (q && q.topicTitle) ? String(q.topicTitle).trim() : '';
+      const dayPart = (q && q.dayNum) ? `<span class="etb-day">📅 Day ${toBengaliNumber(q.dayNum)}</span>` : '<span class="etb-day">⭐ রিভিশন</span>';
+      return `<div class="exam-topic-banner" title="এই প্রশ্নটি যে দিন ও টপিক থেকে এসেছে"><span class="etb-label">📚 টপিক:</span><span class="etb-topic">${escapeHtml(name || 'সাধারণ')}</span>${dayPart}</div>`;
+    }
+
     function renderExamCard() {
       const area = document.getElementById('examBodyArea');
       const q = examQuestions[examCurrentIdx];
       const isLast = examCurrentIdx >= examQuestions.length - 1;
       examAnswered = false;
+      autoSetHeader(true);   /* সাধারণ পরীক্ষাতেও উপরের অংশ লুকানো থাকবে */
 
       area.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <span style="font-weight:700;color:var(--primary);font-size:1rem;">প্রশ্ন ${toBengaliNumber(examCurrentIdx + 1)} / ${toBengaliNumber(examQuestions.length)}</span>
-          <span class="exam-topic-tag" title="এই প্রশ্নটি যে দিন ও টপিক থেকে এসেছে"><span class="tag-dot"></span>${q.dayNum ? 'Day ' + toBengaliNumber(q.dayNum) + ' · ' : '⭐ '}${escapeHtml(q.topicTitle || '')}</span>
         </div>
+        ${examTopicBannerHtml(q)}
         <div class="exam-card-question">
           ${formatText(q.q, q.topicTitle)}
         </div>
@@ -7542,12 +7604,15 @@
 
         <div id="examFeedbackBox" style="margin:14px 0;"></div>
 
-        <div class="exam-actions">
-          <div class="exam-actions-left">
-            <button class="btn-primary" id="btnCheckAnswer" style="display:none;" onclick="verifyExamAnswer()">✓ উত্তর যাচাই করুন</button>
-            <button class="btn-secondary" id="btnRevealOnly" onclick="revealExamAnswerDirectly()">💡 উত্তর দেখুন</button>
+        <div class="ctl-bar ctl-normal">
+          <div class="ctl-row ctl-main" id="examCtlMain">
+            <button type="button" class="ctl-btn ctl-primary" id="btnCheckAnswer" style="display:none;" onclick="verifyExamAnswer()">✓ উত্তর যাচাই করুন</button>
+            <button type="button" class="ctl-btn ctl-soft" id="btnRevealOnly" onclick="revealExamAnswerDirectly()">💡 উত্তর দেখুন</button>
           </div>
-          <button class="btn-secondary" id="btnNextQuestion" onclick="nextExamQuestion()">${isLast ? 'পরীক্ষা শেষ করুন ✓' : 'পরবর্তী প্রশ্ন →'}</button>
+          <div class="ctl-row ctl-nav">
+            <button type="button" class="ctl-btn ctl-danger ctl-stop" onclick="examStop()">⏹ বন্ধ</button>
+            <button type="button" class="ctl-btn ctl-primary" id="btnNextQuestion" onclick="nextExamQuestion()">${isLast ? 'পরীক্ষা শেষ করুন ✓' : 'পরবর্তী প্রশ্ন →'}</button>
+          </div>
         </div>
       `;
       applyExamTypeMode();
@@ -7624,6 +7689,7 @@
 
       feedbackBox.innerHTML = statusHtml;
       examAnswered = true;
+      { const cm = document.getElementById('examCtlMain'); if (cm) cm.style.display = 'none'; }
       if (btnNext) btnNext.style.display = 'inline-flex';
       if (btnCheck) btnCheck.style.display = 'none';
       if (btnReveal) btnReveal.style.display = 'none';
@@ -7646,6 +7712,7 @@
       `;
 
       examAnswered = true;
+      { const cm = document.getElementById('examCtlMain'); if (cm) cm.style.display = 'none'; }
       if (btnNext) btnNext.style.display = 'inline-flex';
       if (btnCheck) btnCheck.style.display = 'none';
       if (btnReveal) btnReveal.style.display = 'none';
@@ -7658,6 +7725,7 @@
         renderExamCard();
       } else {
         const area = document.getElementById('examBodyArea');
+        autoSetHeader(false);
         area.innerHTML = `
           <div style="text-align:center;padding:40px 20px;">
             <div style="font-size:3.5rem;margin-bottom:12px;">🎉</div>
@@ -10141,7 +10209,7 @@
           update(); return;
         }
         /* ৩) পরীক্ষা চলছে: শুরুর স্ক্রিনে ফেরা */
-        if (examInSession()) { $('examBodyArea').innerHTML = examIntro; update(); return; }
+        if (examInSession()) { if (typeof examStop === 'function') examStop(); else $('examBodyArea').innerHTML = examIntro; update(); return; }
         /* ৪) আগের পেজে ফেরা */
         var prev = stack.pop();
         restoring = true;
