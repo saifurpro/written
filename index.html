@@ -5447,6 +5447,7 @@
               <div class="esc-times">
                 <label class="esc-time"><span>প্রশ্ন</span><select id="autoQSec" onchange="autoSaveSettings()"></select></label>
                 <label class="esc-time"><span>উত্তর</span><select id="autoASec" onchange="autoSaveSettings()"></select></label>
+                <label class="esc-time"><span>🔊 সাউন্ড</span><select id="autoSound" onchange="autoSaveSettings()"><option value="on">চালু</option><option value="off">বন্ধ</option></select></label>
               </div>
               <button class="btn-primary esc-btn" onclick="startExamSession(true)">▶️ অটো রিভিশন শুরু করুন</button>
             </div>
@@ -7396,7 +7397,47 @@
       try { v = parseInt(localStorage.getItem(key), 10) || 10; } catch (e) { }
       return AUTO_SEC_OPTS.indexOf(v) >= 0 ? v : 10;
     }
+    /* 🔊 অটো রিভিশনের সাউন্ড (Web Audio — কোনো ফাইল লাগে না) */
+    const AUTO_SND_KEY = 'ds_auto_snd';
+    let autoAudioCtx = null, autoLastTickSec = -1;
+    function autoSoundOn() {
+      try { return localStorage.getItem(AUTO_SND_KEY) !== 'off'; } catch (e) { return true; }
+    }
+    function autoAudioUnlock() {   /* ব্রাউজারের নিয়ম: ইউজারের ক্লিকের ভেতরেই চালু করতে হয় */
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!autoAudioCtx) autoAudioCtx = new AC();
+        if (autoAudioCtx.state === 'suspended') autoAudioCtx.resume();
+      } catch (e) { }
+    }
+    function autoBeep(freq, start, dur, vol, type) {
+      const ctx = autoAudioCtx; if (!ctx) return;
+      const t = ctx.currentTime + start;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function autoPlaySound(kind) {
+      if (!autoSoundOn() || !autoAudioCtx) return;
+      try {
+        if (autoAudioCtx.state === 'suspended') autoAudioCtx.resume();
+        if (kind === 'q') {          /* নতুন প্রশ্ন: ডিং-ডং */
+          autoBeep(659, 0, 0.35, 0.25); autoBeep(523, 0.18, 0.5, 0.25);
+        } else if (kind === 'a') {   /* উত্তর: উঠতি তিন সুরের চাইম */
+          autoBeep(523, 0, 0.25, 0.25); autoBeep(659, 0.12, 0.25, 0.25); autoBeep(784, 0.24, 0.6, 0.28);
+        } else if (kind === 'tick') { /* শেষ ৩ সেকেন্ডের টিক */
+          autoBeep(880, 0, 0.08, 0.12, 'square');
+        }
+      } catch (e) { }
+    }
     function autoInitSettings() {
+      const sn = document.getElementById('autoSound');
+      if (sn) sn.value = autoSoundOn() ? 'on' : 'off';
       const q = document.getElementById('autoQSec'), a = document.getElementById('autoASec');
       [[q, AUTO_Q_KEY], [a, AUTO_A_KEY]].forEach(([el, key]) => {
         if (!el) return;
@@ -7406,7 +7447,9 @@
     }
     function autoSaveSettings() {
       const q = document.getElementById('autoQSec'), a = document.getElementById('autoASec');
+      const sn = document.getElementById('autoSound');
       try {
+        if (sn) localStorage.setItem(AUTO_SND_KEY, sn.value);
         if (q) localStorage.setItem(AUTO_Q_KEY, q.value);
         if (a) localStorage.setItem(AUTO_A_KEY, a.value);
       } catch (e) { }
@@ -7444,6 +7487,7 @@
     function autoStart() {
       autoStop();
       autoSaveSettings();
+      autoAudioUnlock();
       autoActive = true; autoIdx = 0; autoPaused = false;
       autoSetHeader(true);
       autoRender();
@@ -7504,10 +7548,16 @@
             ${q.ex ? `<div style="font-size:1rem;color:var(--text-muted);margin-top:6px;"><strong>উদাহরণ:</strong> ${formatText(q.ex, q.topicTitle)}</div>` : ''}
           </div>`;
       }
+      autoLastTickSec = -1;
+      autoPlaySound(phase);
       autoPaintCount(autoTotalMs);
     }
 
     function autoPaintCount(left) {
+      const secLeft = Math.max(0, Math.ceil(left / 1000));
+      if (autoPhase === 'q' && !autoPaused && left < autoTotalMs && secLeft <= 3 && secLeft > 0 && secLeft !== autoLastTickSec) {
+        autoLastTickSec = secLeft; autoPlaySound('tick');
+      }
       const c = document.getElementById('autoCount');
       const bar = document.getElementById('autoBarFill');
       if (c) c.textContent = toBengaliNumber(Math.max(0, Math.ceil(left / 1000)));
