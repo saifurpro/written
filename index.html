@@ -2959,6 +2959,8 @@
       transition: var(--transition);
     }
 
+    .routine-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+    .routine-tab-btn .rt-ic { flex: none; line-height: 1; }
     .routine-tab-btn.active {
       background: var(--primary);
       color: #ffffff;
@@ -4355,7 +4357,10 @@
       .routine-container { padding: 16px; }
       .routine-header-row { flex-direction: column; align-items: stretch; }
       .routine-tab-buttons { width: 100%; }
-      .routine-tab-btn { flex: 1; padding: 10px 12px; line-height: 1.5; }
+      .routine-tab-btn { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; padding: 9px 4px; line-height: 1.3; text-align: center; white-space: normal; border-radius: 18px; }
+      .routine-tab-btn .rt-ic { font-size: 1.25rem; }
+      .routine-tab-btn .rt-tx { text-wrap: balance; }
+      .routine-tab-buttons { border-radius: 22px; gap: 4px; }
     }
     /* বড় স্ক্রিনে বাটন পাশাপাশি */
     @media (min-width: 721px) {
@@ -5426,11 +5431,9 @@
               নজরে।</p>
           </div>
           <div class="routine-tab-buttons">
-            <button class="routine-tab-btn active" id="btnRoutineLong" onclick="switchRoutineTypeCustom('long')">📘
-              দীর্ঘ রুটিন</button>
-            <button class="routine-tab-btn" id="btnRoutineShort" onclick="switchRoutineTypeCustom('short')">⚡ দ্রুত
-              রিভিশন</button>
-            <button class="routine-tab-btn" id="routineRefreshBtn" onclick="routineRefresh()">🔄 রুটিন আপডেট</button>
+            <button class="routine-tab-btn active" id="btnRoutineLong" onclick="switchRoutineTypeCustom('long')"><span class="rt-ic">📘</span><span class="rt-tx">দীর্ঘ রুটিন</span></button>
+            <button class="routine-tab-btn" id="btnRoutineShort" onclick="switchRoutineTypeCustom('short')"><span class="rt-ic">⚡</span><span class="rt-tx">দ্রুত রিভিশন</span></button>
+            <button class="routine-tab-btn" id="routineRefreshBtn" onclick="routineRefresh()"><span class="rt-ic">🔄</span><span class="rt-tx">রুটিন আপডেট</span></button>
           </div>
         </div>
 
@@ -9657,7 +9660,7 @@
       const url = (inp ? inp.value.trim() : '') || localStorage.getItem('ds_folder') || '';
       const folderId = extractFolderId(url);
       if (!folderId) { toast('গুগল ড্রাইভ ফোল্ডারের সঠিক লিংক দিন (সেটিংসে)', true); return; }
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ আনা হচ্ছে...'; }
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="rt-ic">⏳</span><span class="rt-tx">আনা হচ্ছে...</span>'; }
       try {
         const ok = await syncRoutineFromDrive(folderId);
         if (ok) {
@@ -9669,7 +9672,7 @@
       } catch (e) {
         toast('রুটিন আপডেট করতে সমস্যা হয়েছে!', true);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '🔄 রুটিন আপডেট'; }
+        if (btn) { btn.disabled = false; btn.innerHTML = '<span class="rt-ic">🔄</span><span class="rt-tx">রুটিন আপডেট</span>'; }
       }
     }
 
@@ -11103,7 +11106,7 @@ function month(){
   const pd=new Date(y,m-1,1),py=pd.getFullYear(),pm=pd.getMonth(),pdim=new Date(py,pm+1,0).getDate();let ptot=0;for(let i=1;i<=Math.min(elapsed,pdim);i++)ptot+=val(py,pm,i);
   $('mname').textContent=MN[m]+' '+bn(y);$('msub').textContent=mo===0?'চলতি মাস':mo===-1?'আগের মাস':bn(-mo)+' মাস আগে';$('mnext').disabled=mo>=0;
   $('mk').textContent=hm(tot);
-  const diff=tot-ptot,dl=$('mDelta'),cmp=mo===0?'গত মাসের':'আগের মাসের';
+  const diff=tot-ptot,dl=$('mDelta'),cmp=mo===0?'গত মাসের একই সময়ের':'আগের মাসের';
   dl.className='week-delta'+(diff<0?' down':'');
   dl.textContent=!tot&&!ptot?'':!ptot?cmp+' কোনো পড়া ছিল না':Math.abs(diff)<60?cmp+' প্রায় সমান':(diff>0?'▲ '+cmp+' চেয়ে '+hm(diff)+' বেশি':'▼ '+cmp+' চেয়ে '+hm(-diff)+' কম');
   $('mkDays').textContent=bn(days)+'/'+bn(elapsed)+' দিন';$('mkGoal').textContent=bn(goals)+' দিন';
