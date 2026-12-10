@@ -60,6 +60,29 @@
     .auto-phase.is-ans { color: #16a34a; }
     .auto-count { font-size: 2rem; line-height: 1; min-width: 2.2ch; text-align: right; }
     .auto-ans { margin: 14px 0; min-height: 64px; }
+    /* ── পরীক্ষা চলাকালীন (সাধারণ + অটো): প্যানেলের উচ্চতা স্ক্রিনের সমান, প্রশ্ন ও উত্তরের বক্সের উচ্চতা নির্দিষ্ট।
+       লেখা বড় হলে বক্সের ভেতরেই স্ক্রল হয় — সেকশন আর লাফায় না ── */
+    #view-exam.active.exam-session { display: flex; flex-direction: column; overflow: hidden; }
+    #view-exam.exam-session > .exam-container { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    #view-exam.exam-session #examBodyArea { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    #examBodyArea.exam-fixed > * { flex: 0 0 auto; min-width: 0; }
+    #examBodyArea.exam-fixed > .exam-card-question { flex: 1 1 0; min-height: 0; overflow-y: auto; display: block; overscroll-behavior: contain; }
+    #examBodyArea.exam-fixed > #examFeedbackBox,
+    #examBodyArea.exam-fixed > #autoAns { flex: 1.2 1 0; min-height: 0; overflow-y: auto; margin: 12px 0; overscroll-behavior: contain; }
+    #examBodyArea.exam-fixed #examFeedbackBox > .exam-feedback-banner,
+    #examBodyArea.exam-fixed #autoAns > .exam-feedback-banner { min-height: 100%; box-sizing: border-box; justify-content: center; }
+    #examBodyArea.exam-fixed #examFeedbackBox > .auto-ans-wait,
+    #examBodyArea.exam-fixed #autoAns > .auto-ans-wait { min-height: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+    #examBodyArea.exam-fixed > #examTypeWrap .exam-write-area { min-height: 72px; height: 84px; }
+    #examBodyArea.exam-fixed > .ctl-bar { margin-top: 0; }
+    .main-wrapper:has(#view-exam.active.exam-session) { padding-bottom: 0; }
+
+    /* (পুরনো) সাধারণ পরীক্ষা: উত্তরের জায়গা আগে থেকেই রাখা */
+    .exam-fb-stack { display: grid; }
+    .exam-fb-stack > * { grid-area: 1 / 1; min-width: 0; }
+    .exam-fb-ghost { visibility: hidden; pointer-events: none; user-select: none; }
+    .exam-fb-ghost * { animation: none !important; }
+    .exam-fb-live { align-self: start; }
     .auto-ans-wait { border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 18px; text-align: center; color: var(--text-muted); }
     .auto-actions button[disabled] { opacity: .45; cursor: not-allowed; }
 
@@ -86,17 +109,26 @@
     @media (max-width: 360px) { .ctl-btn { font-size: .9rem; padding: 10px 4px; } }
 
     /* পরীক্ষার শুরুর স্ক্রিন: দুটি কার্ড */
-    .exam-start-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 760px; margin: 0 auto; padding: 28px 4px; }
-    .exam-start-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 28px 22px 24px; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-surface); box-shadow: 0 6px 22px rgba(0, 0, 0, .12); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
-    .exam-start-card:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: 0 10px 28px rgba(0, 0, 0, .18); }
-    .esc-icon { width: 68px; height: 68px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; background: var(--primary-soft); border: 1px solid var(--primary); }
-    .esc-title { font-size: 1.25rem; font-weight: 800; color: var(--text-main); }
-    .esc-chips, .esc-times { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 42px; align-items: center; }
-    .esc-chip { padding: 6px 12px; border-radius: 999px; background: var(--bg-base); border: 1px solid var(--border); color: var(--text-muted); font-size: .95rem; }
-    .esc-time { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border-radius: 999px; background: var(--bg-base); border: 1px solid var(--border); color: var(--text-muted); font-size: .95rem; }
-    .esc-time select { font-family: inherit; font-size: .95rem; font-weight: 600; padding: 5px 8px; border: none; border-radius: 999px; background: var(--primary-soft); color: var(--text-main); cursor: pointer; outline: none; }
-    .esc-btn { width: 100%; margin-top: auto; justify-content: center; padding: 12px 16px; }
-    @media (max-width: 640px) { .exam-start-grid { grid-template-columns: 1fr; padding: 16px 0; } }
+    .exam-start-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; max-width: none; margin: 0; padding: 0; }
+    .exam-start-card { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon head" "opts opts" "btn btn"; align-items: center; gap: 12px 14px; text-align: left; padding: 16px 18px; border: 1px solid var(--border); border-radius: 18px; background: linear-gradient(135deg, var(--primary-soft) 0%, transparent 62%), var(--bg-surface); box-shadow: 0 4px 16px rgba(0, 0, 0, .10); overflow: hidden; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .exam-start-card::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--primary); opacity: .85; }
+    .exam-start-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: 0 10px 26px rgba(0, 0, 0, .16); }
+    .esc-icon { grid-area: icon; width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: var(--primary-soft); border: 1px solid var(--primary); }
+    .esc-head { grid-area: head; min-width: 0; }
+    .esc-title { font-size: 1.15rem; font-weight: 800; color: var(--text-main); line-height: 1.3; }
+    .esc-sub { font-size: .9rem; color: var(--text-muted); line-height: 1.4; margin-top: 2px; }
+    .esc-chips, .esc-times { grid-area: opts; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; align-items: center; min-height: 0; }
+    .esc-chip { padding: 5px 12px; border-radius: 999px; background: var(--bg-base); border: 1px solid var(--border); color: var(--text-muted); font-size: .9rem; }
+    .esc-time { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 11px; border-radius: 999px; background: var(--bg-base); border: 1px solid var(--border); color: var(--text-muted); font-size: .9rem; }
+    .esc-time select { font-family: inherit; font-size: .9rem; font-weight: 600; padding: 4px 8px; border: none; border-radius: 999px; background: var(--primary-soft); color: var(--text-main); cursor: pointer; outline: none; }
+    .esc-btn { grid-area: btn; width: 100%; margin: 0; justify-content: center; padding: 11px 16px; }
+    @media (max-width: 640px) { .exam-start-grid { grid-template-columns: 1fr; } }
+    /* ডেস্কটপে শুরুর স্ক্রিন যেন স্ক্রলবার ছাড়াই স্ক্রিনে ধরে: কম্প্যাক্ট প্যাডিং + নিচের বাড়তি ফাঁকা জায়গা কমানো */
+    @media (min-width: 769px) {
+      #view-exam:not(.exam-session) .exam-container { padding: 18px 20px; gap: 14px; }
+      #view-exam:not(.exam-session) .exam-header { padding-bottom: 10px; }
+      .main-wrapper:has(#view-exam.active) { padding-bottom: 20px; }
+    }
 
     /* ── পরীক্ষার হেডার: লাফানো বন্ধ + নতুন ডিজাইন ──
        সব মোডে একই প্রস্থ ও একই উচ্চতার সারি, তাই ক্লিক করলে কিছু নড়ে না */
@@ -5434,7 +5466,7 @@
           <div class="exam-start-grid">
             <div class="exam-start-card">
               <div class="esc-icon">📝</div>
-              <div class="esc-title">সাধারণ পরীক্ষা</div>
+              <div class="esc-head"><div class="esc-title">সাধারণ পরীক্ষা</div><div class="esc-sub">নিজে ভাবুন, তারপর উত্তর মিলিয়ে নিন</div></div>
               <div class="esc-chips">
                 <span class="esc-chip">✍️ লিখে যাচাই</span>
                 <span class="esc-chip">💡 সরাসরি উত্তর</span>
@@ -5443,7 +5475,7 @@
             </div>
             <div class="exam-start-card">
               <div class="esc-icon">⏱️</div>
-              <div class="esc-title">অটো রিভিশন</div>
+              <div class="esc-head"><div class="esc-title">অটো রিভিশন</div><div class="esc-sub">প্রশ্ন ও উত্তর নিজে নিজেই ঘুরতে থাকবে</div></div>
               <div class="esc-times">
                 <label class="esc-time"><span>প্রশ্ন</span><select id="autoQSec" onchange="autoSaveSettings()"></select></label>
                 <label class="esc-time"><span>উত্তর</span><select id="autoASec" onchange="autoSaveSettings()"></select></label>
@@ -7370,9 +7402,9 @@
       const wrap = document.getElementById('examTypeWrap');
       const btnCheck = document.getElementById('btnCheckAnswer');
       if (wrap) wrap.style.display = on ? 'block' : 'none';
-      if (btnCheck) btnCheck.style.display = (on && !examAnswered) ? 'inline-flex' : 'none';
+      if (btnCheck) { btnCheck.style.display = on ? 'inline-flex' : 'none'; btnCheck.disabled = !!examAnswered; }
       const ctlMain = document.getElementById('examCtlMain');
-      if (ctlMain) ctlMain.style.display = examAnswered ? 'none' : '';
+      if (ctlMain) ctlMain.style.display = '';
     }
 
     function setExamTypeMode(on) {
@@ -7464,7 +7496,28 @@
     function autoSetHeader(hidden) {
       const h = document.querySelector('#view-exam .exam-header');
       if (h) h.style.display = hidden ? 'none' : '';
+      /* চলমান পরীক্ষা (সাধারণ/অটো): প্যানেল স্ক্রিনের উচ্চতায় আটকানো, প্রশ্ন-উত্তরের বক্স নির্দিষ্ট মাপের */
+      const v = document.getElementById('view-exam');
+      const body = document.getElementById('examBodyArea');
+      if (v) v.classList.toggle('exam-session', !!hidden);
+      if (body) body.classList.toggle('exam-fixed', !!hidden);
+      if (hidden) examFitHeight(true); else examFitHeight(false);
     }
+
+    /* প্যানেলের উচ্চতা = দেখা যাওয়া স্ক্রিন − উপরের হেডার − নিচের মোবাইল নেভ */
+    function examFitHeight(on) {
+      const v = document.getElementById('view-exam');
+      if (!v) return;
+      if (on === false || !v.classList.contains('exam-session')) { v.style.height = ''; return; }
+      v.style.height = '';
+      const top = v.getBoundingClientRect().top + window.scrollY;
+      const nav = document.querySelector('.mobile-bottom-nav');
+      const navH = (nav && getComputedStyle(nav).display !== 'none') ? nav.offsetHeight : 0;
+      const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+      v.style.height = Math.max(360, Math.floor(vh - top - navH - 8)) + 'px';
+    }
+    ['resize', 'orientationchange'].forEach(ev => window.addEventListener(ev, () => examFitHeight()));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => examFitHeight());
     function autoStop(restoreStart) {
       autoSetHeader(false);
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
@@ -7625,11 +7678,10 @@
       else if (e.key === 'ArrowLeft') autoPrev();
     });
 
-    /* প্রশ্নের উপরে দেখানো টপিক ব্যানার (দিন + টপিকের নাম) */
+    /* প্রশ্নের উপরে দেখানো টপিক ব্যানার (শুধু টপিকের নাম — দিন দেখানো হয় না) */
     function examTopicBannerHtml(q) {
       const name = (q && q.topicTitle) ? String(q.topicTitle).trim() : '';
-      const dayPart = (q && q.dayNum) ? `<span class="etb-day">📅 Day ${toBengaliNumber(q.dayNum)}</span>` : '<span class="etb-day">⭐ রিভিশন</span>';
-      return `<div class="exam-topic-banner" title="এই প্রশ্নটি যে দিন ও টপিক থেকে এসেছে"><span class="etb-label">📚 টপিক:</span><span class="etb-topic">${escapeHtml(name || 'সাধারণ')}</span>${dayPart}</div>`;
+      return `<div class="exam-topic-banner" title="এই প্রশ্নটি যে টপিক থেকে এসেছে"><span class="etb-label">📚 টপিক:</span><span class="etb-topic">${escapeHtml(name || 'সাধারণ')}</span></div>`;
     }
 
     function renderExamCard() {
@@ -7666,6 +7718,36 @@
         </div>
       `;
       applyExamTypeMode();
+      examFbPaint('<div class="auto-ans-wait">উত্তর দেখুন/যাচাই করলে উত্তর এখানে দেখা যাবে</div>');
+    }
+
+    /* উত্তরের ব্যানার (দেখানোর জন্য এবং জায়গা মাপার জন্য একই HTML) */
+    function examRevealBannerHtml(q) {
+      return `
+        <div class="exam-feedback-banner" style="background:var(--primary-soft);border:1px solid var(--primary);color:var(--text-main);">
+          <div>💡 <strong>উত্তর:</strong> ${formatText(q.a, q.topicTitle)}</div>
+          ${q.ex ? `<div style="font-size:1rem;color:var(--text-muted);margin-top:6px;"><strong>উদাহরণ:</strong> ${formatText(q.ex, q.topicTitle)}</div>` : ''}
+        </div>`;
+    }
+
+    /* ফিডব্যাক বক্স আঁকা: বক্সের উচ্চতা CSS দিয়ে নির্দিষ্ট, তাই ভেতরের লেখা যত বড়ই হোক বক্সের মাপ বদলায় না */
+    function examFbPaint(liveHtml) {
+      const box = document.getElementById('examFeedbackBox');
+      if (box) { box.innerHTML = liveHtml; box.scrollTop = 0; }
+    }
+
+    /* উত্তর দেখানোর পর বাটন লুকানো হয় না — জায়গা ঠিক থাকে, শুধু বন্ধ হয় */
+    function examLockControls() {
+      const btnCheck = document.getElementById('btnCheckAnswer');
+      const btnReveal = document.getElementById('btnRevealOnly');
+      const input = document.getElementById('examUserAnswer');
+      if (btnCheck) btnCheck.disabled = true;
+      if (btnReveal) {
+        btnReveal.disabled = true;
+        btnReveal.classList.add('is-done');
+        btnReveal.textContent = '✅ উত্তর দেখানো হয়েছে';
+      }
+      if (input) input.disabled = true;
     }
 
     // Clean text for Bengali comparison
@@ -7737,13 +7819,9 @@
         `;
       }
 
-      feedbackBox.innerHTML = statusHtml;
+      examFbPaint(statusHtml);
       examAnswered = true;
-      { const cm = document.getElementById('examCtlMain'); if (cm) cm.style.display = 'none'; }
-      if (btnNext) btnNext.style.display = 'inline-flex';
-      if (btnCheck) btnCheck.style.display = 'none';
-      if (btnReveal) btnReveal.style.display = 'none';
-      if (input) input.disabled = true;
+      examLockControls();
     }
 
     function revealExamAnswerDirectly() {
@@ -7754,19 +7832,10 @@
       const input = document.getElementById('examUserAnswer');
 
       const q = examQuestions[examCurrentIdx];
-      feedbackBox.innerHTML = `
-        <div class="exam-feedback-banner" style="background:var(--primary-soft);border:1px solid var(--primary);color:var(--text-main);">
-          <div>💡 <strong>উত্তর:</strong> ${formatText(q.a, q.topicTitle)}</div>
-          ${q.ex ? `<div style="font-size:1rem;color:var(--text-muted);margin-top:6px;"><strong>উদাহরণ:</strong> ${formatText(q.ex, q.topicTitle)}</div>` : ''}
-        </div>
-      `;
+      examFbPaint(examRevealBannerHtml(q));
 
       examAnswered = true;
-      { const cm = document.getElementById('examCtlMain'); if (cm) cm.style.display = 'none'; }
-      if (btnNext) btnNext.style.display = 'inline-flex';
-      if (btnCheck) btnCheck.style.display = 'none';
-      if (btnReveal) btnReveal.style.display = 'none';
-      if (input) input.disabled = true;
+      examLockControls();
     }
 
     function nextExamQuestion() {
