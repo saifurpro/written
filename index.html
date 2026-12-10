@@ -5426,7 +5426,7 @@
                   class="chip-suffix"> অনুযায়ী</span></button>
               <button type="button" class="exam-chip" id="examMode-topic" onclick="setExamMode('topic')">📚 টপিক<span
                   class="chip-suffix"> অনুযায়ী</span></button>
-              <button type="button" class="exam-chip" id="examMode-fav" onclick="setExamMode('fav')">⭐ রিভিশন <span
+              <button type="button" class="exam-chip" id="examMode-fav" onclick="setExamMode('fav')">রিভিশন <span
                   id="examFavCount">(০)</span></button>
             </div>
             <div class="exam-sel" id="examDayWrap">
@@ -5466,7 +5466,7 @@
           <div class="exam-start-grid">
             <div class="exam-start-card">
               <div class="esc-icon">📝</div>
-              <div class="esc-head"><div class="esc-title">সাধারণ পরীক্ষা</div><div class="esc-sub">নিজে ভাবুন, তারপর উত্তর মিলিয়ে নিন</div></div>
+              <div class="esc-head"><div class="esc-title">সাধারণ পরীক্ষা</div><div class="esc-sub">ভাবুন, তারপর উত্তর মিলিয়ে নিন</div></div>
               <div class="esc-chips">
                 <span class="esc-chip">✍️ লিখে যাচাই</span>
                 <span class="esc-chip">💡 সরাসরি উত্তর</span>
@@ -5475,7 +5475,7 @@
             </div>
             <div class="exam-start-card">
               <div class="esc-icon">⏱️</div>
-              <div class="esc-head"><div class="esc-title">অটো রিভিশন</div><div class="esc-sub">প্রশ্ন ও উত্তর নিজে নিজেই ঘুরতে থাকবে</div></div>
+              <div class="esc-head"><div class="esc-title">অটো রিভিশন</div><div class="esc-sub">প্রশ্ন ও উত্তর নিজে নিজেই ঘুরবে</div></div>
               <div class="esc-times">
                 <label class="esc-time"><span>প্রশ্ন</span><select id="autoQSec" onchange="autoSaveSettings()"></select></label>
                 <label class="esc-time"><span>উত্তর</span><select id="autoASec" onchange="autoSaveSettings()"></select></label>
@@ -11001,7 +11001,7 @@ const PMO_CSS=`
 .pp.on{background:var(--bg-surface,#0b2e29);color:var(--text-main,#fff)}
 .pp .pr{transition:color .7s}
 .pp.on .pr{color:var(--primary,#34d399)}
-.pl{font-size:min(4.4vw,6.4vh);letter-spacing:.14em;font-weight:500;line-height:1.1}
+.pl{font-size:min(4.4vw,6.4vh);font-weight:500;line-height:1.1}
 .pr{position:relative;width:min(27vw,42vh);aspect-ratio:1/1}
 .pr svg.rg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .pr svg.rg circle{fill:none;stroke:currentColor;stroke-width:6}
@@ -11013,7 +11013,7 @@ const PMO_CSS=`
 .pt i{font-style:normal;display:inline-block;width:.64em;text-align:center}
 .pt i.c{width:.32em}
 .pmo[data-pz="1"] .pt{opacity:.55}
-.pin{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:16px;font-size:clamp(12px,2.2vh,16px);opacity:.85;max-width:44%;line-height:1.35}
+.pin{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:16px;font-size:clamp(16px,2.2vh,16px);opacity:.85;max-width:44%;line-height:1.35}
 .pz{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:4px 14px;border-radius:999px;background:rgba(40,12,18,.78);color:#fff;font-size:14px;display:none;z-index:3;white-space:nowrap}
 .pmo[data-pz="1"] .pz{display:block}
 .pctl{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:10px;padding:7px 10px;border-radius:999px;background:rgba(40,12,18,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s;z-index:4}
@@ -11034,7 +11034,7 @@ const PMO_CSS=`
   .pl{font-size:min(6vw,3.8vh)}
   .pr{width:min(46vw,20vh)}
   .pt{font-size:min(22vw,9.5vh)}
-  .pin{max-width:60%;font-size:12px}
+  .pin{max-width:60%;font-size:16px}
   .pz{display:none!important}
 }
 `;
