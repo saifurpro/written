@@ -514,7 +514,7 @@
       max-width: 1050px;
       width: 100%;
       margin: 0 auto;
-      padding: 20px 16px 80px;
+      padding: 20px 16px;
       flex: 1;
     }
 
@@ -4220,6 +4220,10 @@
     .sm-q .qm-q { margin: 0 0 6px 0 }
     .sm-q .qm-a { margin: 0 0 6px 28px }
     #smOv .qm-gs { margin: 8px 0 0 28px }
+
+    /* ════════ ম্যাথ সূত্র: ভাইভা পেজের মতো ডিজাইন, সব স্ক্রিনে ১ কলাম ════════ */
+    #fmBody .cards-flow-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px }
+    #fmBody .card-answer-content { font-size: 1.08rem }
     .sm-bar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid #ddd; padding: 8px 0; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap }
     #smBody.sm-ch-view { padding-top: 0 }
     #smBody.sm-ch-view .sm-bar { margin: 0 -16px 12px; padding: 10px 16px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.08); display: block }
@@ -4621,16 +4625,16 @@
       flex: 1;
     }
 
-    /* ডেস্কটপ ভিউ: প্রথম দুই সেকশন ৩ কলামে, শেষ দুই সেকশন ২ কলামে */
+    /* ডেস্কটপ ভিউ: অ্যাকশন, অনুশীলন ও সরঞ্জাম এবং পরীক্ষা সেকশন ৩ কলামে, অ্যালার্ম সেকশন ২ কলামে */
     @media (min-width: 769px) {
-      .dash-sec-alarm .study-shortcuts-grid,
-      .dash-sec-exam .study-shortcuts-grid {
+      .dash-sec-alarm .study-shortcuts-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
     @media (min-width: 1181px) {
       .dash-actions .study-shortcuts-grid,
-      .dash-tools .study-shortcuts-grid {
+      .dash-tools .study-shortcuts-grid,
+      .dash-sec-exam .study-shortcuts-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
@@ -5231,7 +5235,47 @@
         </div>
       </div>
 
-      <!-- Section 4: অ্যালার্ম ও টাইপিং (২ কলাম) -->
+      <!-- Section 4: মক টেস্ট, ম্যাথ সূত্র ও ভাইভা (ডেস্কটপে ৩ কলাম) -->
+      <div class="dash-block dash-sec-exam">
+        <div class="dash-section-label">
+          <span class="dash-section-icon">🎯</span>
+          <span>পরীক্ষা ও ভাইভা</span>
+          <span class="dash-section-hint">— মক টেস্ট, ম্যাথ সূত্র ও ভাইভা প্রস্তুতি</span>
+        </div>
+        <div class="study-shortcuts-grid">
+          <div class="shortcut-card" onclick="openExamView()">
+            <div class="shortcut-header">
+              <div class="shortcut-card-icon stat-green">📝</div>
+              <span style="font-size:1rem;color:var(--text-muted)">সেল্ফ টেস্ট</span>
+            </div>
+            <div class="shortcut-title">মক টেস্ট ও পরীক্ষা</div>
+            <div class="shortcut-desc">উত্তর লিখলে বানানসহ নির্ভুলতা যাচাই হবে অথবা সরাসরি উত্তর দেখা যাবে।</div>
+            <div class="shortcut-footer"><span>টেস্ট শুরু করুন</span> →</div>
+          </div>
+
+          <div class="shortcut-card" onclick="fmOpen()">
+            <div class="shortcut-header">
+              <div class="shortcut-card-icon" style="background:var(--primary-soft);color:var(--primary);">📐</div>
+              <span style="font-size:1rem;color:var(--text-muted)">গণিতের সূত্র</span>
+            </div>
+            <div class="shortcut-title">ম্যাথ সূত্র</div>
+            <div class="shortcut-desc">অধ্যায় অনুযায়ী গণিতের গুরুত্বপূর্ণ সূত্র এক জায়গায় পড়ুন। সূত্রগুলো শুধু এখানেই দেখা যায়।</div>
+            <div class="shortcut-footer"><span>সূত্র পড়ুন</span> →</div>
+          </div>
+
+          <div class="shortcut-card" onclick="vivaOpen()">
+            <div class="shortcut-header">
+              <div class="shortcut-card-icon stat-blue">🎤</div>
+              <span style="font-size:1rem;color:var(--text-muted)">ভাইভা প্রস্তুতি</span>
+            </div>
+            <div class="shortcut-title">কুমিল্লা ভাইভা প্রশ্ন</div>
+            <div class="shortcut-desc">কুমিল্লা জেলার জন্য উপযোগী এবং ব্যক্তিগত ভাইভা প্রশ্ন </div>
+            <div class="shortcut-footer"><span>ভাইভা প্রশ্ন দেখুন</span> →</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 5: অ্যালার্ম ও টাইপিং (সবার নিচে, ২ কলাম) (২ কলাম) -->
       <div class="dash-block dash-sec-alarm">
         <div class="dash-section-label">
           <span class="dash-section-icon">⏰</span>
@@ -5257,36 +5301,6 @@
             <div class="shortcut-title">টাইপিং প্রো</div>
             <div class="shortcut-desc">টাইপিং স্পিড ও নির্ভুলতা বাড়াতে নিয়মিত অনুশীলন করো</div>
             <div class="shortcut-footer"><span>টাইপিং শুরু করুন</span> →</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 5: পরীক্ষা ও ভাইভা (২ কলাম) -->
-      <div class="dash-block dash-sec-exam">
-        <div class="dash-section-label">
-          <span class="dash-section-icon">🎯</span>
-          <span>পরীক্ষা ও ভাইভা</span>
-          <span class="dash-section-hint">— মক টেস্ট ও ভাইভা প্রস্তুতি</span>
-        </div>
-        <div class="study-shortcuts-grid cols-2">
-          <div class="shortcut-card" onclick="openExamView()">
-            <div class="shortcut-header">
-              <div class="shortcut-card-icon stat-green">📝</div>
-              <span style="font-size:1rem;color:var(--text-muted)">সেল্ফ টেস্ট</span>
-            </div>
-            <div class="shortcut-title">মক টেস্ট ও পরীক্ষা</div>
-            <div class="shortcut-desc">উত্তর লিখলে বানানসহ নির্ভুলতা যাচাই হবে অথবা সরাসরি উত্তর দেখা যাবে।</div>
-            <div class="shortcut-footer"><span>টেস্ট শুরু করুন</span> →</div>
-          </div>
-
-          <div class="shortcut-card" onclick="vivaOpen()">
-            <div class="shortcut-header">
-              <div class="shortcut-card-icon stat-blue">🎤</div>
-              <span style="font-size:1rem;color:var(--text-muted)">ভাইভা প্রস্তুতি</span>
-            </div>
-            <div class="shortcut-title">কুমিল্লা ভাইভা প্রশ্ন</div>
-            <div class="shortcut-desc">কুমিল্লা জেলার জন্য উপযোগী এবং ব্যক্তিগত ভাইভা প্রশ্ন </div>
-            <div class="shortcut-footer"><span>ভাইভা প্রশ্ন দেখুন</span> →</div>
           </div>
         </div>
       </div>
@@ -5402,6 +5416,34 @@
           </div>
         </div>
         <div id="vivaBody" class="compact-table-mode"></div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+         ম্যাথ সূত্র — Drive-এর day101.json থেকে (দিন/টপিক/সার্চ/পরীক্ষা/রিভিশনে আসে না)
+    ════════════════════════════════════════════════ -->
+    <section class="view-panel" id="view-formula">
+      <div class="study-hub-container">
+        <div class="study-control-bar">
+          <div class="study-filters-row">
+            <div class="topic-info-wrap">
+              <div class="topic-icon-bubble">📐</div>
+              <div>
+                <h3 class="topic-name">ম্যাথ সূত্র</h3>
+                <span class="topic-item-count" id="fmCount"></span>
+              </div>
+            </div>
+            <div class="viva-btns">
+              <button type="button" class="btn-secondary" onclick="switchTab('dashboard')">← ড্যাশবোর্ড</button>
+              <button type="button" class="btn-secondary" id="fmRefreshBtn" onclick="fmRefresh(true)">🔄 আপডেট</button>
+            </div>
+          </div>
+          <div class="viva-tools">
+            <input type="search" class="viva-search" id="fmSearch" placeholder="🔍 সূত্র খুঁজুন..." oninput="fmSearch(this.value)" autocomplete="off">
+            <button type="button" class="btn-secondary" id="fmAllBtn" onclick="fmToggleAll()">🙈 সব সূত্র লুকান</button>
+          </div>
+        </div>
+        <div id="fmBody" class="compact-table-mode"></div>
       </div>
     </section>
 
@@ -5892,6 +5934,12 @@
         } else {
           allDays = {};
         }
+        /* দিন ১০১ = ম্যাথ সূত্র: আলাদা স্টোরে সরিয়ে allDays থেকে বাদ (সার্চ/পরীক্ষায় আসবে না) */
+        if (allDays && allDays[101]) {
+          try { if (!fmState().topics.length) fmIngest(allDays[101]); } catch (e) { }
+          delete allDays[101];
+          try { localStorage.setItem('ds_d', JSON.stringify(allDays)); } catch (e) { }
+        }
 
         const storedProg = localStorage.getItem('ds_progress');
         if (storedProg) {
@@ -5997,6 +6045,11 @@
         /* ড্যাশবোর্ড থেকেই আসা পেজ, তাই নেভিগেশনে ড্যাশবোর্ড হাইলাইট থাকবে */
         document.querySelectorAll('#tabBtn-dashboard, #mNav-dashboard').forEach(b => b.classList.add('active'));
         try { vivaEnter(); } catch (e) { console.error('vivaEnter err', e); }
+      }
+
+      if (tabId === 'formula') {
+        document.querySelectorAll('#tabBtn-dashboard, #mNav-dashboard').forEach(b => b.classList.add('active'));
+        try { fmEnter(); } catch (e) { console.error('fmEnter err', e); }
       }
 
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -8057,7 +8110,9 @@
             const resp = await fetch(`${APPS_SCRIPT_URL}?fileId=${file.id}`);
             if (resp.ok) {
               const data = await resp.json();
-              if (data && data.day && data.topics) {
+              if (fmIsFormulaFile(file, data)) {
+                if (fmIngest(data)) loaded++;
+              } else if (data && data.day && data.topics) {
                 allDays[data.day] = data;
                 rebuiltDays[data.day] = data;
                 fileDayMap[file.id] = data.day;
@@ -8345,6 +8400,155 @@
     function closeAppOverlay(id) {
       const el = document.getElementById(id);
       if (el) el.classList.remove('show');
+    }
+
+    /* ════════════════════════════════════════════════
+       ম্যাথ সূত্র — Drive-এর day101.json থেকে (দিন ১০১)
+       আলাদা সংরক্ষণ (ds_formula): allDays/সার্চ/পরীক্ষা/রিভিশন/প্রশ্ন মেকার/পরিসংখ্যানের সাথে কোনো সম্পর্ক নেই।
+       ফাংশন-হোইস্টিং-নিরাপদ: loadSavedUserData শুরুতেই চলে, তাই let/const ব্যবহার করা হয়নি।
+    ════════════════════════════════════════════════ */
+    function fmState() { return window.__fm || (window.__fm = { topics: [], loaded: false }); }
+    function fmIsFormulaFile(file, data) {
+      if (file && /^day0*101(\D|$)/i.test(String(file.name || ''))) return true;
+      return !!(data && !Array.isArray(data) && Number(data.day) === 101);
+    }
+    /* গ্রহণযোগ্য ফরম্যাট: {topics:[{title,icon,items:[{q,a,ex}]}]} (day100-এর মতো), অথবা {items:[...]}, অথবা সরাসরি [{q,a}] */
+    function fmNormalize(data) {
+      const mkItems = arr => (Array.isArray(arr) ? arr : []).map(it => {
+        if (!it || typeof it !== 'object') return null;
+        const q = it.q != null ? String(it.q).trim() : '';
+        const a = it.a != null ? String(it.a).trim() : '';
+        const ex = String(it.ex != null ? it.ex : (it.example != null ? it.example : '')).trim();
+        return (q || a) ? { q, a, ex } : null;
+      }).filter(Boolean);
+      let topics = [];
+      if (data && Array.isArray(data.topics)) {
+        topics = data.topics.map((t, i) => ({ title: String((t && t.title) || '').trim() || ('অধ্যায় ' + toBengaliNumber(i + 1)), icon: (t && t.icon) || '', items: mkItems(t && t.items) }));
+      } else if (data && Array.isArray(data.items)) {
+        topics = [{ title: String(data.title || 'গণিতের সূত্র'), icon: '', items: mkItems(data.items) }];
+      } else if (Array.isArray(data)) {
+        if (data.length && data[0] && Array.isArray(data[0].items)) topics = data.map((t, i) => ({ title: String((t && t.title) || '').trim() || ('অধ্যায় ' + toBengaliNumber(i + 1)), icon: (t && t.icon) || '', items: mkItems(t && t.items) }));
+        else topics = [{ title: 'গণিতের সূত্র', icon: '', items: mkItems(data) }];
+      }
+      topics = topics.filter(t => t.items.length);
+      return topics.length ? topics : null;
+    }
+    function fmIngest(data) {
+      const topics = fmNormalize(data);
+      if (!topics) return false;
+      const st = fmState(); st.topics = topics; st.loaded = true;
+      try { localStorage.setItem('ds_formula', JSON.stringify(topics)); } catch (e) { }
+      return true;
+    }
+    function fmLoadCache() {
+      const st = fmState(); if (st.loaded) return;
+      try { const v = JSON.parse(localStorage.getItem('ds_formula') || '[]'); st.topics = Array.isArray(v) ? v : []; } catch (e) { st.topics = []; }
+      st.loaded = true;
+    }
+    async function fmFetchFromDrive() {
+      const inp = document.getElementById('driveFolderUrl');
+      const url = (inp ? inp.value.trim() : '') || localStorage.getItem('ds_folder') || '';
+      const folderId = extractFolderId(url);
+      if (!folderId) throw new Error('nofolder');
+      const lr = await fetch(`${APPS_SCRIPT_URL}?folderId=${folderId}`);
+      if (!lr.ok) throw new Error('list');
+      const files = await lr.json();
+      const f = Array.isArray(files) ? files.find(x => /^day0*101(\.json)?$/i.test(String((x && x.name) || '').trim())) : null;
+      if (!f) throw new Error('nofile');
+      const r = await fetch(`${APPS_SCRIPT_URL}?fileId=${f.id}`);
+      if (!r.ok) throw new Error('file');
+      if (!fmIngest(await r.json())) throw new Error('badformat');
+      return fmState().topics.reduce((n, t) => n + t.items.length, 0);
+    }
+    async function fmRefresh(manual) {
+      const btn = document.getElementById('fmRefreshBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ আনা হচ্ছে...'; }
+      try {
+        const n = await fmFetchFromDrive();
+        fmRender();
+        if (manual) toast('✅ ' + toBengaliNumber(n) + 'টি সূত্র আপডেট হয়েছে');
+      } catch (e) {
+        const m = {
+          nofolder: 'গুগল ড্রাইভ ফোল্ডারের সঠিক লিংক দিন (সিংক সেটিংসে)',
+          nofile: 'ড্রাইভ ফোল্ডারে day101.json ফাইল পাওয়া যায়নি',
+          badformat: 'day101.json-এর ফরম্যাট ঠিক নেই — topics → items → {q, a} থাকতে হবে'
+        }[e && e.message] || 'সূত্র আনতে সমস্যা হয়েছে! ইন্টারনেট চেক করুন।';
+        toast(m, true);
+        fmRender();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 আপডেট'; }
+      }
+    }
+    window.__fmUi = window.__fmUi || { q: '', hidden: {}, allHidden: false };
+    function fmOpen() { switchTab('formula'); }
+    function fmEnter() {
+      fmLoadCache();
+      const u = window.__fmUi; u.q = ''; u.hidden = {}; u.allHidden = false;
+      const si = document.getElementById('fmSearch'); if (si) si.value = '';
+      fmRender();
+      if (!fmState().topics.length) fmRefresh(false);
+    }
+    function fmSearch(v) { window.__fmUi.q = v || ''; fmRender(); }
+    function fmRender() {
+      const body = document.getElementById('fmBody'); if (!body) return;
+      const cnt = document.getElementById('fmCount'), u = window.__fmUi, topics = fmState().topics;
+      const ab = document.getElementById('fmAllBtn'); if (ab) ab.textContent = u.allHidden ? '👁 সব সূত্র দেখান' : '🙈 সব সূত্র লুকান';
+      if (!topics.length) {
+        if (cnt) cnt.textContent = '';
+        body.innerHTML = '<div class="viva-empty">এখনো কোনো সূত্র নেই।<br>গুগল ড্রাইভ ফোল্ডারে <code>day101.json</code> ফাইল রাখুন, তারপর উপরের <b>🔄 আপডেট</b> চাপুন।</div>';
+        return;
+      }
+      const q = u.q.trim().toLowerCase();
+      let total = 0, shown = 0;
+      const html = topics.map((t, ti) => {
+        let h = '', n = 0;
+        t.items.forEach((it, ii) => {
+          total++;
+          if (q && (it.q + ' ' + it.a + ' ' + it.ex).toLowerCase().indexOf(q) < 0) return;
+          shown++; n++;
+          const key = ti + '_' + ii, on = !u.hidden[key];
+          h += `
+            <div class="study-item-card ${on ? 'is-revealed' : ''}" id="fcard-${key}">
+              <div class="card-top-row">
+                <div class="question-wrap"><div class="card-question-text">${formatText(it.q || it.a, '')}</div></div>
+              </div>
+              ${it.q && it.a ? `<div class="card-answer-box">
+                <button class="card-answer-toggle-btn ${on ? 'on' : ''}" onclick="fmToggle('${key}')" title="${on ? 'সূত্র লুকান' : 'সূত্র দেখুন'}" aria-label="সূত্র দেখুন/লুকান">${on ? EYE_OFF_SVG : EYE_SVG}</button>
+                <div class="card-answer-content ${on ? 'revealed' : ''}" id="fans-${key}">
+                  <div><span class="answer-label">📐 সূত্র:</span> ${formatText(it.a, '')}${it.ex ? `<br><span style="color:var(--text-muted);font-size:.92rem">${formatText(it.ex, '')}</span>` : ''}</div>
+                </div>
+              </div>` : ''}
+            </div>`;
+        });
+        if (!n) return '';
+        return `
+        <section class="topic-section">
+          <div class="topic-header-bar">
+            <div class="topic-info-wrap">
+              <div class="topic-icon-bubble">${esc(t.icon || '📐')}</div>
+              <div><h3 class="topic-name">${esc(t.title)}</h3><span class="topic-item-count">${toBengaliNumber(n)}টি সূত্র</span></div>
+            </div>
+          </div>
+          <div class="cards-flow-grid">${h}</div>
+        </section>`;
+      }).join('');
+      if (cnt) cnt.textContent = q ? ('মিলেছে ' + toBengaliNumber(shown) + 'টি / মোট ' + toBengaliNumber(total) + 'টি সূত্র') : (toBengaliNumber(total) + 'টি সূত্র');
+      body.innerHTML = html || '<div class="viva-empty">কোনো সূত্র মেলেনি।</div>';
+    }
+    function fmToggle(key) {
+      const u = window.__fmUi;
+      if (u.hidden[key]) delete u.hidden[key]; else u.hidden[key] = true;
+      const on = !u.hidden[key];
+      const card = document.getElementById('fcard-' + key), ans = document.getElementById('fans-' + key);
+      const btn = card ? card.querySelector('.card-answer-toggle-btn') : null;
+      if (card) card.classList.toggle('is-revealed', on);
+      if (ans) ans.classList.toggle('revealed', on);
+      if (btn) { btn.innerHTML = on ? EYE_OFF_SVG : EYE_SVG; btn.classList.toggle('on', on); btn.title = on ? 'সূত্র লুকান' : 'সূত্র দেখুন'; }
+    }
+    function fmToggleAll() {
+      const u = window.__fmUi; u.allHidden = !u.allHidden; u.hidden = {};
+      if (u.allHidden) fmState().topics.forEach((t, ti) => t.items.forEach((x, ii) => { u.hidden[ti + '_' + ii] = true; }));
+      fmRender();
     }
 
     /* ════════════════════════════════════════════════
