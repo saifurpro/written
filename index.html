@@ -514,7 +514,7 @@
       max-width: 1050px;
       width: 100%;
       margin: 0 auto;
-      padding: 20px 16px;
+      padding: 20px 16px 80px;
       flex: 1;
     }
 
@@ -8515,7 +8515,7 @@
               ${it.q && it.a ? `<div class="card-answer-box">
                 <button class="card-answer-toggle-btn ${on ? 'on' : ''}" onclick="fmToggle('${key}')" title="${on ? 'সূত্র লুকান' : 'সূত্র দেখুন'}" aria-label="সূত্র দেখুন/লুকান">${on ? EYE_OFF_SVG : EYE_SVG}</button>
                 <div class="card-answer-content ${on ? 'revealed' : ''}" id="fans-${key}">
-                  <div><span class="answer-label">📐 সূত্র:</span> ${formatText(it.a, '')}${it.ex ? `<br><span style="color:var(--text-muted);font-size:.92rem">${formatText(it.ex, '')}</span>` : ''}</div>
+                  <div><span class="answer-label">=</span> ${formatText(it.a, '')}${it.ex ? `<br><span style="color:var(--text-muted);font-size:.92rem">${formatText(it.ex, '')}</span>` : ''}</div>
                 </div>
               </div>` : ''}
             </div>`;
