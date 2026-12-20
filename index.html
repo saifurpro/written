@@ -3617,6 +3617,49 @@
       margin-left: .12em
     }
 
+    /* ব্র্যাকেটে ঘেরা ভগ্নাংশ: ( ) বা [ ] ভগ্নাংশের উচ্চতা অনুযায়ী লম্বা হয় */
+    .qm-pf {
+      align-items: stretch;
+      padding: .04em 0
+    }
+
+    .qm-pf>.qm-fw {
+      align-self: center
+    }
+
+    .qm-bk {
+      flex: 0 0 .46em;
+      width: .46em;
+      position: relative;
+      display: block
+    }
+
+    .qm-bk svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible
+    }
+
+    .qm-pf>.qm-bk:first-child {
+      margin-right: .12em
+    }
+
+    .qm-pf>.qm-bk:last-child {
+      margin-left: .12em
+    }
+
+    .qm-bk path {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke
+    }
+
     /* বর্গমূল: লম্বা √ চিহ্ন (SVG) + সংখ্যার উপর জোড়া লাগা দাগ */
     .qm-rt {
       display: inline-block;
@@ -8723,9 +8766,20 @@
     /* ── ভগ্নাংশ: {{৩/২}} = ৩ উপরে, ২ নিচে · {{৪ ৩/২}} = মিশ্র ভগ্নাংশ (৪ পূর্ণ, ৩ উপরে, ২ নিচে) ── */
     function qmParseFx(inner) {
       const s = String(inner).trim(); let m;
-      if ((m = s.match(/^([0-9\u09E6-\u09EF]+)\s+([^\s\/]+)\s*\/\s*([^\s\/]+)$/))) return { w: m[1], n: m[2], d: m[3] };
-      if ((m = s.match(/^(.+?)\s*\/\s*(.+)$/))) return { n: m[1], d: m[2] };
+      const mn = t => String(t).replace(/-/g, '\u2212'); // ভগ্নাংশের ভেতরের হাইফেন সবই আসল মাইনাস
+      if ((m = s.match(/^([0-9\u09E6-\u09EF]+)\s+([^\s\/]+)\s*\/\s*([^\s\/]+)$/))) return { w: m[1], n: mn(m[2]), d: mn(m[3]) };
+      if ((m = s.match(/^(.+?)\s*\/\s*(.+)$/))) return { n: mn(m[1]), d: mn(m[2]) };
       return null;
+    }
+    /* ── মাইনাস: গণিতের লেখায় ছোট হাইফেন (-) বদলে আসল মাইনাস (−) ── */
+    const QM_MN_GATE = /[=+\u00D7\u00F7^\u221A\u00B2\u00B3]|\{\{/;
+    const QM_MN_SP = /([A-Za-z0-9\u09E6-\u09EF)\]}\u00B2\u00B3\uE001\uE003])([ \u00A0]+)-([ \u00A0]+)(?=[A-Za-z0-9\u09E6-\u09EF(\[{\u221A\u221B\u221C\uE000\uE002])/g;
+    const QM_MN_A = /(^|[^A-Za-z0-9])([A-Za-z])-([A-Za-z0-9])(?![A-Za-z0-9])/g;
+    const QM_MN_B = /(^|[^A-Za-z0-9])([0-9\u09E6-\u09EF])-([A-Za-z])(?![A-Za-z0-9])/g;
+    function qmMinusText(t) {
+      t = String(t == null ? '' : t);
+      if (t.indexOf('-') < 0 || !QM_MN_GATE.test(t)) return t;
+      return t.replace(QM_MN_SP, '$1$2\u2212$3').replace(QM_MN_A, '$1$2\u2212$3').replace(QM_MN_B, '$1$2\u2212$3');
     }
     /* HTML (স্ক্রিন ও প্রিন্ট): esc() করা লেখার ভেতরের {{…}} বদলে ভগ্নাংশ-HTML */
     /* ── পাওয়ার ও সাবস্ক্রিপ্ট: x^{২} · x^২ · ১০^{-৩} · H_{২}O ── */
@@ -8755,11 +8809,26 @@
       } while (x !== p);
       return x;
     }
+    const QM_BK = {
+      '(': '<span class="qm-bk"><svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 0C1 28 1 72 8 100"/></svg></span>',
+      ')': '<span class="qm-bk"><svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0C9 28 9 72 2 100"/></svg></span>',
+      '[': '<span class="qm-bk"><svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 0H2V100H8"/></svg></span>',
+      ']': '<span class="qm-bk"><svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0H8V100H2"/></svg></span>'
+    };
+    function qmFxRePf() { return /([(\[])[ \u00A0]*\{\{((?:[^{}]|\^\{[^{}]*\}|_\{[^{}]*\})+?)\}\}[ \u00A0]*([)\]])/g; }
     function qmFx(h) {
-      h = qmRtMark(h == null ? '' : h);
-      const out = String(h).replace(qmFxRe(), (all, inner, off, str) => {
+      h = qmRtMark(qmMinusText(h));
+      const box = (f, extra, lb, rb) => `<span class="qm-fx${extra}">${lb}${f.w != null ? `<span class="qm-fw">${f.w}</span>` : ''}<span class="qm-fr"><span>${f.n}</span><span>${f.d}</span></span>${rb}</span>`;
+      // ১) ( {{ভগ্নাংশ}} ) বা [ {{ভগ্নাংশ}} ] → ব্র্যাকেট ভগ্নাংশের সমান লম্বা
+      let out = String(h).replace(qmFxRePf(), (all, o, inner, c, off, str) => {
+        if (!((o === '(' && c === ')') || (o === '[' && c === ']'))) return all;
         const f = qmParseFx(inner); if (!f) return all;
-        return `<span class="qm-fx${str.charAt(off + all.length) === '^' ? ' qm-fxp' : ''}">${f.w != null ? `<span class="qm-fw">${f.w}</span>` : ''}<span class="qm-fr"><span>${f.n}</span><span>${f.d}</span></span></span>`;
+        return box(f, ' qm-pf' + (str.charAt(off + all.length) === '^' ? ' qm-fxp' : ''), QM_BK[o], QM_BK[c]);
+      });
+      // ২) বাকি সাধারণ ভগ্নাংশ
+      out = out.replace(qmFxRe(), (all, inner, off, str) => {
+        const f = qmParseFx(inner); if (!f) return all;
+        return box(f, str.charAt(off + all.length) === '^' ? ' qm-fxp' : '', '', '');
       });
       return qmRtHtml(qmSc(out));
     }
@@ -8778,7 +8847,7 @@
     /* canvas (PDF ও ছবি): লেখাকে সাধারণ, ভগ্নাংশ ও পাওয়ার/সাবস্ক্রিপ্ট টুকরোয় ভাঙা */
     function qmRichParts(s) {
       const out = []; let last = 0; const re = qmFxRe(); let m;
-      s = String(s);
+      s = qmMinusText(s);
       const pushText = t => { qmKbSplit(t).forEach(k => { if (k.b) out.push({ b: true, t: k.t }); else qmScParts(k.t).forEach(p => out.push(p)); }); };
       while ((m = re.exec(s))) {
         const f = qmParseFx(m[1]);
