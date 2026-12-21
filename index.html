@@ -4295,6 +4295,7 @@
     .sm-q.sm-done .sm-solve { background: #0a6b3d; color: #fff }
     .sm-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 0 28px }
     .sm-btns .sm-solve, .sm-btns .sm-show { margin: 0 }
+    .sm-btns .qm-gs-out { flex: 0 0 100%; width: 100%; box-sizing: border-box; margin-top: 4px }
     .sm-show { border: 1px solid #1a56db; background: #fff; color: #1a56db; border-radius: 8px; padding: 7px 12px; font: inherit; font-size: .9rem; cursor: pointer }
     .sm-show.sm-on { background: #1a56db; color: #fff }
     .sm-show.sm-my { border-color: #b45309; color: #b45309 }
@@ -4303,6 +4304,13 @@
     .sm-reveal.sm-open { display: block }
     .sm-reveal.sm-ans { background: #eef4ff; border: 1px solid #c7d8fb }
     .sm-reveal.sm-ex { background: #fff7ed; border: 1px solid #f3d3a6 }
+    .sm-rv-l { font-weight: 700; margin: 0 0 6px }
+    .sm-eq { display: grid; grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr); column-gap: .5em; row-gap: .4em; align-items: center; margin: .15em 0 }
+    .sm-eq .sm-l { overflow-wrap: anywhere }
+    .sm-eq .sm-eqs { text-align: center; font-weight: 600 }
+    .sm-eq .sm-r { overflow-wrap: anywhere }
+    .sm-eq-t { margin: .25em 0; line-height: 1.8; overflow-wrap: anywhere }
+    .sm-eq-gap { height: .8em }
     .sm-time { font-weight: 700; font-size: 1.15rem; color: #0a6b3d }
     .sm-time.low { color: #c62828 }
     .sm-ta { width: 100%; box-sizing: border-box; border: 1px solid #bbb; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 16px; min-height: 76px; background: #fff; color: #111; margin: 6px 0 0 }
@@ -10827,17 +10835,44 @@
       if (sv > 0 && sv < c.items.length) setTimeout(() => smResume(), 0); /* আগের জায়গা থেকে শুরু */
     }
     /* চ্যাপ্টার ভিউ: উত্তর ও 'আমার সমাধান' (ex) বাটনে ক্লিক করলে দেখা যায় */
+    /* সমাধান লেখা: '=' চিহ্ন একই লাইনে সাজানো, ইন্ডেন্ট ধরে রাখা, ফাঁকা লাইনে আলাদা ধাপ */
+    function smEqIdx(t) {
+      let d = 0;
+      for (let i = 0; i < t.length; i++) {
+        if (t.startsWith('{{', i)) { d++; i++; continue; }
+        if (t.startsWith('}}', i)) { d = Math.max(0, d - 1); i++; continue; }
+        if (t[i] === '=' && d === 0) return i;
+      }
+      return -1;
+    }
+    function smMathHtml(txt) {
+      const lines = String(txt == null ? '' : txt).replace(/\r/g, '').split('\n');
+      let out = '', blk = [];
+      const flush = () => { if (blk.length) { out += '<div class="sm-eq">' + blk.join('') + '</div>'; blk = []; } };
+      const indOf = raw => { const m = raw.match(/^[ \t\u00a0\u3000]*/)[0]; let n = 0; for (const ch of m) n += (ch === '\t' ? 4 : 1); return n; };
+      lines.forEach(raw => {
+        const t = raw.trim();
+        if (!t) { flush(); out += '<div class="sm-eq-gap"></div>'; return; }
+        const n = indOf(raw), pad = n ? ` style="padding-left:${(n * 0.45).toFixed(2)}em"` : '';
+        const i = smEqIdx(t);
+        if (i < 0) { flush(); out += `<div class="sm-eq-t"${pad}>${qmFmt(t, false)}</div>`; return; }
+        const l = t.slice(0, i).trim(), r = t.slice(i + 1).trim();
+        blk.push(`<span class="sm-l"${pad}>${l ? qmFmt(l, false) : ''}</span><span class="sm-eqs">=</span><span class="sm-r">${r ? qmFmt(r, false) : ''}</span>`);
+      });
+      flush();
+      return out;
+    }
     function smChBtnsHtml(it, j, done) {
       const h = it.h || [];
       const exTxt = String(it.ex || '').trim();
       const aLbl = h[1] || 'উত্তর', eLbl = h[2] || 'সমাধান';
-      let b = `<div class="sm-btns" data-noshare="1"><button type="button" class="sm-show" id="smAB${j}" onclick="smToggleReveal(${j},'a')">👁️ উত্তর দেখুন</button>`;
+      let b = `<div class="sm-btns qm-gs" data-noshare="1"><button type="button" class="sm-show" id="smAB${j}" onclick="smToggleReveal(${j},'a')">👁️ উত্তর দেখুন</button>`;
       if (exTxt) b += `<button type="button" class="sm-show sm-my" id="smEB${j}" onclick="smToggleReveal(${j},'e')">📝 আমার সমাধান</button>`;
       b += `<button type="button" class="sm-solve" onclick="smToggleSolved(${j})">${done ? '✅ সল্ভ করা হয়েছে' : '☐ সল্ভ করেছি'}</button>`;
       const gq = encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, '')), ga = encodeURIComponent(qmAnsParts(it).join('\n').replace(/\{\{|\}\}/g, ''));
       b += `<button type="button" class="qm-gs-btn qm-gs-gem" style="margin:0" data-q="${gq}" data-a="${ga}" onclick="qmGemOpen(this)">✨ জেমিনি দিয়ে সমাধান</button></div>`;
       b += `<div class="sm-reveal sm-ans" id="smAN${j}"><b>${esc(aLbl)}:</b> ${qmFmt(it.a, false)}</div>`;
-      if (exTxt) b += `<div class="sm-reveal sm-ex" id="smEX${j}"><b>${esc(eLbl)}:</b> ${qmFmt(exTxt, false)}</div>`;
+      if (exTxt) b += `<div class="sm-reveal sm-ex" id="smEX${j}"><div class="sm-rv-l">${esc(eLbl)}:</div>${smMathHtml(exTxt)}</div>`;
       return b;
     }
     function smToggleReveal(j, k) {
