@@ -4338,6 +4338,21 @@
       color: #111 !important
     }
 
+
+    /* ── যেকোনো জায়গায় শেয়ার প্যানেল ── */
+    #qmSharePanel { position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 12px; font-family: SolaimanLipi, sans-serif }
+    #qmSharePanel .qsp-box { background: #fff; color: #111; width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; border-radius: 14px; padding: 14px 16px 18px; box-sizing: border-box }
+    #qmSharePanel .qsp-top { display: flex; justify-content: space-between; align-items: center; font-size: 1.1rem; margin-bottom: 8px }
+    #qmSharePanel .qsp-x { border: 1px solid #ccc; background: #fff; border-radius: 8px; padding: 4px 10px; cursor: pointer; font: inherit }
+    #qmSharePanel .qsp-hint { background: #f3faf6; border: 1px solid #bfe3cf; border-radius: 10px; padding: 10px 12px; line-height: 1.8; font-size: .95rem; margin-bottom: 12px }
+    #qmSharePanel .qsp-row { border: 1px solid #ddd; border-radius: 10px; padding: 8px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px }
+    #qmSharePanel .qsp-row img { width: 100%; height: auto; border: 1px solid #eee; cursor: grab; display: block }
+    #qmSharePanel .qsp-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+    #qmSharePanel .qsp-lb { flex: 1; font-weight: 700 }
+    #qmSharePanel button:not(.qsp-x) { border: 1px solid #1a56db; background: #1a56db; color: #fff; border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer }
+    #qmSharePanel .qsp-chip { border: 2px dashed #999; border-radius: 10px; padding: 14px; text-align: center; cursor: grab; background: #fafafa }
+    @media print { #qmSharePanel { display: none !important } }
+
     /* ── প্রিন্ট: শুধু প্রশ্নপত্রের আলাদা সাদা শিট; অ্যাপের ব্যাকগ্রাউন্ড/হেডার/বর্ডার কিছুই আসবে না ── */
     #qmPrintSheet {
       display: none
@@ -4375,8 +4390,9 @@
         color: #111;
         font-family: SolaimanLipi, sans-serif;
         width: 100%;
+        box-sizing: border-box;
         margin: 0;
-        padding: 0;
+        padding: 0 15px;
         border: 0;
         box-shadow: none
       }
@@ -5908,6 +5924,7 @@
       <div class="qm-fab-menu" id="qmFabMenu">
         <button type="button" id="qmShareImg" onclick="qmShareRun('img')">🖼️ ছবি শেয়ার</button>
         <button type="button" id="qmShare" onclick="qmShareRun('pdf')">📤 PDF শেয়ার</button>
+        <button type="button" id="qmShareAny" onclick="qmShareRun('any')">📋 কপি (যেকোনো জায়গায়)</button>
         <button type="button" id="qmPrint" onclick="qmShareRun('print')">🖨️ প্রিন্ট</button>
       </div>
     </div>
@@ -9404,10 +9421,10 @@
             await navigator.share({ files: [file], title: 'প্রশ্নপত্র' });
           } catch (e) {
             if (e && e.name === 'NotAllowedError') toast('PDF তৈরি — আবার "শেয়ার" চাপুন');
-            else if (!e || e.name !== 'AbortError') { qmDownload(blob); toast('শেয়ার হয়নি — PDF ডাউনলোড হয়েছে'); }
+            else if (!e || e.name !== 'AbortError') { qmShowSharePanel(null, blob); }
           }
         } else {
-          qmDownload(blob); toast('এই ব্রাউজারে সরাসরি শেয়ার নেই — PDF ডাউনলোড হয়েছে');
+          qmShowSharePanel(null, blob);
         }
       } catch (e) {
         toast('PDF বানানো যায়নি', true);
@@ -9444,10 +9461,10 @@
             await navigator.share({ files, title: 'প্রশ্নপত্র' });
           } catch (e) {
             if (e && e.name === 'NotAllowedError') toast('ছবি তৈরি — আবার "ছবি শেয়ার" চাপুন');
-            else if (!e || e.name !== 'AbortError') { qmDownloadFiles(files); toast('শেয়ার হয়নি — ছবি ডাউনলোড হয়েছে'); }
+            else if (!e || e.name !== 'AbortError') { qmShowSharePanel(files); }
           }
         } else {
-          qmDownloadFiles(files); toast('এই ব্রাউজারে সরাসরি শেয়ার নেই — ছবি ডাউনলোড হয়েছে');
+          qmShowSharePanel(files);
         }
       } catch (e) {
         toast('ছবি বানানো যায়নি', true);
@@ -9463,6 +9480,75 @@
       }, i * 400));
     }
 
+
+    /* ── যেকোনো জায়গায় শেয়ার: কপি (Ctrl+V), ড্র্যাগ-ড্রপ, ডাউনলোড — অ্যাপ/শেয়ার-সাপোর্ট ছাড়া ব্রাউজারেও চলে ── */
+    async function qmBuildOneImage() { // ক্লিপবোর্ডে একটাই ছবি রাখা যায়, তাই সব পাতা উপর-নিচে জোড়া হয়
+      const cvs = await qmRenderPages();
+      const w = Math.max(...cvs.map(c => c.width)), h = cvs.reduce((n, c) => n + c.height, 0);
+      const k = Math.min(1, 30000 / h, Math.sqrt(60e6 / (w * h))); // অনেক পাতা হলে ব্রাউজারের সীমার মধ্যে ছোট করা
+      const out = document.createElement('canvas');
+      out.width = Math.round(w * k); out.height = Math.round(h * k);
+      const c = out.getContext('2d'); c.scale(k, k);
+      let y = 0; cvs.forEach(cv => { c.drawImage(cv, 0, y); y += cv.height; });
+      const blob = await new Promise(res => out.toBlob(res, 'image/png'));
+      if (!blob) throw new Error('png');
+      return blob;
+    }
+    async function qmShareAnywhere() {
+      if (qmSharing || !qmPaper.length) return;
+      qmSharing = true; toast('⏳ কপি হচ্ছে…');
+      try {
+        // ছবি তৈরি শেষ হওয়ার আগেই write() ডাকতে হয়, নইলে কিছু ব্রাউজার ক্লিকের অনুমতি হারিয়ে ফেলে
+        const png = qmBuildOneImage();
+        png.catch(() => { });
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        toast('✅ কপি হয়েছে — এবার পেস্ট করুন');
+      } catch (e) {
+        toast('কপি হয়নি — আবার চেষ্টা করুন, অথবা "ছবি শেয়ার" ব্যবহার করুন', true);
+      } finally { qmSharing = false; }
+    }
+    function qmShowSharePanel(files, pdfBlob) {
+      let ov = document.getElementById('qmSharePanel');
+      if (ov) { (ov._urls || []).forEach(u => URL.revokeObjectURL(u)); ov.remove(); }
+      ov = document.createElement('div'); ov.id = 'qmSharePanel'; ov._urls = [];
+      const url = f => { const u = URL.createObjectURL(f); ov._urls.push(u); return u; };
+      const dl = f => { const a = document.createElement('a'); a.href = url(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); };
+      const drag = (el, f) => el.addEventListener('dragstart', e => {
+        try { e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.items.add(f); } catch (x) { }
+        try { e.dataTransfer.setData('DownloadURL', f.type + ':' + f.name + ':' + url(f)); } catch (x) { }
+      });
+      const box = document.createElement('div'); box.className = 'qsp-box';
+      box.innerHTML = '<div class="qsp-top"><b>📤 যেকোনো জায়গায় শেয়ার</b><button type="button" class="qsp-x">✕</button></div>' +
+        '<div class="qsp-hint">১) <b>📋 কপি</b> চেপে WhatsApp Web / Telegram / Facebook-এ গিয়ে <b>Ctrl+V</b> দিন<br>২) অথবা ছবি/PDF <b>ধরে টেনে</b> চ্যাট বক্সে ছেড়ে দিন<br>৩) অথবা ডাউনলোড করে নিন</div><div class="qsp-list"></div>';
+      const list = box.querySelector('.qsp-list');
+      (files || []).forEach((f, i) => {
+        const row = document.createElement('div'); row.className = 'qsp-row';
+        const img = document.createElement('img'); img.src = url(f); img.alt = f.name; img.draggable = true; drag(img, f);
+        const bt = document.createElement('div'); bt.className = 'qsp-btns';
+        const cp = document.createElement('button'); cp.type = 'button'; cp.textContent = '📋 কপি';
+        cp.onclick = async () => {
+          try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': f })]); toast('কপি হয়েছে — এবার Ctrl+V দিন'); }
+          catch (e) { toast('কপি হয়নি — ছবি টেনে ছাড়ুন বা ডাউনলোড করুন', true); }
+        };
+        const d = document.createElement('button'); d.type = 'button'; d.textContent = '⬇ ডাউনলোড'; d.onclick = () => dl(f);
+        const lb = document.createElement('div'); lb.className = 'qsp-lb'; lb.textContent = (files.length > 1 ? 'পাতা ' + (i + 1) : 'প্রশ্নপত্র');
+        bt.append(lb, cp, d); row.append(img, bt); list.appendChild(row);
+      });
+      const addPdf = blob => {
+        const f = new File([blob], 'Question-Paper.pdf', { type: 'application/pdf' });
+        const row = document.createElement('div'); row.className = 'qsp-row qsp-pdf';
+        const chip = document.createElement('div'); chip.className = 'qsp-chip'; chip.draggable = true; chip.textContent = '📄 Question-Paper.pdf (ধরে টানুন)'; drag(chip, f);
+        const d = document.createElement('button'); d.type = 'button'; d.textContent = '⬇ PDF ডাউনলোড'; d.onclick = () => dl(f);
+        row.append(chip, d); list.appendChild(row);
+      };
+      if (pdfBlob) addPdf(pdfBlob);
+      else qmBuildPdf().then(addPdf).catch(() => { });
+      const close = () => { ov._urls.forEach(u => URL.revokeObjectURL(u)); ov.remove(); };
+      box.querySelector('.qsp-x').onclick = close;
+      ov.addEventListener('click', e => { if (e.target === ov) close(); });
+      ov.appendChild(box); document.body.appendChild(ov);
+    }
+
     function qmShareMenu(force) {
       const f = document.getElementById('qmFab'); if (!f) return;
       const open = (typeof force === 'boolean') ? force : !f.classList.contains('open');
@@ -9471,6 +9557,7 @@
     }
     function qmShareRun(kind) {
       if (kind === 'print') { qmShareMenu(false); qmPrint(); return; }
+      if (kind === 'any') { qmShareMenu(false); qmShareAnywhere(); return; }
       const job = (kind === 'pdf') ? qmShare() : qmShareImage();
       Promise.resolve(job).finally(() => qmShareMenu(false));
     }
@@ -9482,18 +9569,35 @@
       const w = document.getElementById('qmMenuWrap'); if (!w) return;
       if (!e.target.closest('#qmMenuWrap') || e.target.closest('#qmMenuWrap .qm-top-btns .qm-btn')) w.classList.remove('open');
     });
-    function qmPrint() {
-      /* শুধু প্রশ্নপত্র প্রিন্ট হবে (উত্তর চালু থাকলে উত্তরসহ) — আলাদা সাদা শিট থেকে, অ্যাপের পেজ থেকে নয় */
-      if (!qmPaper.length) return;
+    async function qmPrint() {
+      /* ছবি শেয়ারের মতো একই সাদা পাতা প্রিন্ট হবে, তাই অ্যাপের থিম/শেডো কিছুই আসবে না */
+      if (!qmPaper.length || qmSharing) return;
+      qmSharing = true; toast('⏳ প্রিন্ট তৈরি হচ্ছে…');
       const root = document.documentElement;
-      let sheet = document.getElementById('qmPrintSheet');
+      let sheet = document.getElementById('qmPrintSheet'), css;
       if (!sheet) { sheet = document.createElement('div'); sheet.id = 'qmPrintSheet'; document.body.appendChild(sheet); }
-      sheet.innerHTML = document.getElementById('qmPaperBody').innerHTML;
-      sheet.querySelectorAll('.qm-ansbar, .qm-gs').forEach(e => e.remove());
-      root.classList.add('qm-printing');
-      const done = () => { root.classList.remove('qm-printing'); sheet.innerHTML = ''; window.removeEventListener('afterprint', done); };
-      window.addEventListener('afterprint', done);
-      setTimeout(() => { try { window.print(); } catch (e) { done(); } }, 50);
+      const done = () => { root.classList.remove('qm-printing'); sheet.innerHTML = ''; if (css) css.remove(); window.removeEventListener('afterprint', done); };
+      try {
+        const cvs = await qmRenderPages();
+        sheet.innerHTML = '';
+        const imgs = cvs.map(cv => { const im = new Image(); im.src = cv.toDataURL('image/png'); sheet.appendChild(im); return im; });
+        await Promise.all(imgs.map(im => im.decode().catch(() => { })));
+        css = document.createElement('style');
+        css.textContent = `@media print {
+          @page { size: A4; margin: 0 }
+          :root { color-scheme: light !important }
+          html.qm-printing, html.qm-printing body { background: #fff !important; box-shadow: none !important; filter: none !important }
+          html.qm-printing::before, html.qm-printing::after, html.qm-printing body::before, html.qm-printing body::after { display: none !important }
+          html.qm-printing #qmPrintSheet { padding: 0 !important }
+          html.qm-printing #qmPrintSheet img { display: block; width: 100%; height: auto; margin: 0; border: 0; box-shadow: none; filter: none; break-inside: avoid }
+          html.qm-printing #qmPrintSheet img:not(:last-child) { break-after: page }
+        }`;
+        document.head.appendChild(css);
+        root.classList.add('qm-printing');
+        window.addEventListener('afterprint', done);
+        window.print();
+      } catch (e) { done(); toast('প্রিন্ট করা যায়নি', true); }
+      finally { qmSharing = false; }
     }
 
     /* ===== গণিত: গুগলে সমাধান দেখুন (শুধু স্ক্রিনে; প্রিন্ট/ইমেজ/পিডিএফে আসে না) ===== */
