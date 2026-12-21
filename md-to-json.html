@@ -113,6 +113,31 @@ ol.steps{margin:8px 0;padding-left:20px;color:var(--mut);font-size:.9rem}ol.step
 #pv{scroll-margin-top:12px}
 td textarea.hit{background:rgba(124,156,255,.14);border-color:rgba(124,156,255,.55)}
 #mv{position:absolute;z-index:50;width:min(340px,94vw);max-height:60vh;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;box-shadow:0 12px 34px rgba(0,0,0,.55)}#mv[hidden]{display:none}#mv h4{margin:2px 4px 6px;font-size:.8rem;color:var(--mut);font-weight:600}#mv button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 8px;border-radius:8px}#mv button:hover{background:var(--card2)}#mv button.nw{color:var(--ac)}#mv span{color:var(--mut);font-size:.82rem}
+
+/* ===== day100.json ৩ কলাম: কার্ড-লেআউট (প্রশ্ন | উত্তর উপরে, সমাধান নিচে পুরো চওড়ায়) ===== */
+table.c3{min-width:0;display:block;border-collapse:separate}
+table.c3 thead,table.c3 tbody{display:block}
+table.c3 thead{padding:10px 12px;border-bottom:1px solid var(--bd);background:var(--card2)}
+table.c3 thead::before{content:"কলামের নাম (প্রতিটি সারির উপরে লেবেল হিসেবে দেখাবে)";display:block;color:var(--mut);font-size:.8rem;margin-bottom:4px}
+table.c3 thead tr{display:flex;gap:8px}
+table.c3 thead th{flex:1;min-width:0;padding:0;border:0;background:transparent}
+table.c3 thead th:first-child,table.c3 thead th:last-child{display:none}
+table.c3 thead th input{border-color:var(--bd);background:var(--bg)}
+table.c3 tbody{padding:12px}
+table.c3 tbody tr{display:grid;grid-template-columns:64px minmax(0,1.6fr) minmax(0,.8fr) max-content;grid-template-areas:"n q a ac" "n ex ex ex";gap:8px 12px;border:1px solid var(--bd);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--card2)}
+table.c3 tbody tr:hover{background:var(--card2);border-color:rgba(124,156,255,.45)}
+table.c3 td{display:block;padding:0;border:0;min-width:0;box-shadow:none!important;animation:none!important}
+table.c3 td.n{grid-area:n;width:auto;min-width:0;padding-top:6px;text-align:left;font-weight:700}
+table.c3 td.f-q{grid-area:q}table.c3 td.f-a{grid-area:a}table.c3 td.f-ex{grid-area:ex}
+table.c3 td.ac{grid-area:ac;width:auto;min-width:0;white-space:nowrap;display:flex;flex-wrap:nowrap;gap:4px;justify-content:flex-end;align-items:flex-start;padding:0}
+table.c3 .lb{display:block;color:var(--mut);font-size:.8rem;font-weight:600;margin:0 0 3px 2px}
+table.c3 td textarea{background:var(--bg);border-color:var(--bd);padding:8px 10px;min-height:46px;line-height:1.75}
+table.c3 td.f-ex textarea{min-height:140px}
+table.c3 td textarea:focus{border-color:var(--ac)}
+table.c3 td textarea.hit{background:rgba(124,156,255,.14);border-color:rgba(124,156,255,.55)}
+table.c3 tr.dtop{box-shadow:0 -3px 0 var(--ac)}table.c3 tr.dbot{box-shadow:0 3px 0 var(--ac)}
+table.c3 tr.flash{animation:fl 1.1s ease-out}
+@media(max-width:760px){table.c3 tbody tr{grid-template-columns:1fr auto;grid-template-areas:"n ac" "q q" "a a" "ex ex"}}
 </style>
 </head>
 <body>
@@ -492,6 +517,8 @@ function dl(r,skip){
   setTimeout(()=>URL.revokeObjectURL(a.href),3000);dirty=false;r.lastDl=JSON.stringify(exportFile(r));renderDrv();
 }
 const fit=el=>{el.style.height='auto';el.style.height=Math.max(36,el.scrollHeight+2)+'px'};
+/* শুধু day100.json-এর ৩ কলামের টপিকে কার্ড-লেআউট (অন্য ফাইলে আগের টেবিলই থাকবে) */
+const isD100=r=>!!r&&(+r.day===100||/(^|[^0-9])0*100\.json$/i.test(r.name||''));
 function render(focusRow,focusField){
   closePicker();if(typeof closeMove==='function')closeMove();
   const r=files[af],has=!!r;
@@ -509,13 +536,13 @@ function render(focusRow,focusField){
   $('#st').textContent=files.length+'টি ফাইল · এই ফাইলে '+r.topics.length+'টি টপিক, মোট '+total+'টি সারি';
   const t=r.topics[at];
   if(!t){$('#pv').innerHTML='<div class="em">এই ফাইলে কোনো টপিক নেই। নিচের বাটনে নতুন টপিক যোগ করুন।</div><div class="ft"><button data-act="addtopic">＋ নতুন টপিক</button></div>';renderIssues();return}
-  const c=t.columns,fl=['q','a','ex'].slice(0,c);
+  const c=t.columns,fl=['q','a','ex'].slice(0,c),card=c===3&&isD100(r);
   $('#pv').innerHTML=`<div class="ph"><div class="l"><button class="ic" data-act="pick" aria-label="আইকন বাছুন" title="আইকন বাছুন">${esc(t.icon)} ▾</button><input class="tt" data-k="ttl" value="${esc(t.title)}" aria-label="টপিকের নাম"></div>
     <div class="r"><span>টপিক ${at+1}/${r.topics.length} · ${t.items.length}টি সারি</span>
     <select data-k="cols" aria-label="কলাম"><option value="2"${c===2?' selected':''}>২ কলাম</option><option value="3"${c===3?' selected':''}>৩ কলাম</option></select>
     <button data-act="tup" title="টপিকটি এক ধাপ আগে নিন"${at===0?' disabled':''}>⬆ টপিক</button><button data-act="tdn" title="টপিকটি এক ধাপ পরে নিন"${at>=r.topics.length-1?' disabled':''}>⬇ টপিক</button><button data-act="addtopic">＋ টপিক</button><button class="d" data-act="deltopic">🗑 টপিক</button></div></div>
-    <div class="tw"><table><thead><tr><th>#</th>${fl.map((_,j)=>`<th><input data-k="h" data-i="${j}" value="${esc(t.headers[j])}"></th>`).join('')}<th></th></tr></thead>
-    <tbody>${t.items.map((it,i)=>`<tr><td class="n hd" data-r="${i}" title="ধরে উপরে-নিচে টানলে সারির ক্রম বদলাবে">⠿ ${i+1}</td>${fl.map(f=>`<td><textarea rows="1" data-r="${i}" data-f="${f}">${esc(it[f])}</textarea></td>`).join('')}<td class="ac"><button data-act="up" data-r="${i}" title="এক ধাপ উপরে"${i===0?' disabled':''}>▲</button> <button data-act="dn" data-r="${i}" title="এক ধাপ নিচে"${i===t.items.length-1?' disabled':''}>▼</button> <button data-act="add" data-r="${i}" title="এই সারির নিচে নতুন সারি">＋</button> <button data-act="move" data-r="${i}" title="এই সারি অন্য টপিকে সরান">↗</button> <button data-act="split" data-r="${i}" title="এই সারির নিচের সব সারি নতুন টপিকে আলাদা করুন"${i===t.items.length-1?' disabled':''}>✂</button> <button class="d" data-act="del" data-r="${i}" title="সারি মুছুন">🗑</button></td></tr>`).join('')}</tbody></table></div>
+    <div class="tw"><table${card?' class="c3"':''}><thead><tr><th>#</th>${fl.map((_,j)=>`<th><input data-k="h" data-i="${j}" value="${esc(t.headers[j])}"></th>`).join('')}<th></th></tr></thead>
+    <tbody>${t.items.map((it,i)=>`<tr><td class="n hd" data-r="${i}" title="ধরে উপরে-নিচে টানলে সারির ক্রম বদলাবে">⠿ ${i+1}</td>${fl.map((f,j)=>`<td class="f-${f}">${card?`<span class="lb" data-i="${j}">${esc(t.headers[j])}</span>`:''}<textarea rows="1" data-r="${i}" data-f="${f}">${esc(it[f])}</textarea></td>`).join('')}<td class="ac"><button data-act="up" data-r="${i}" title="এক ধাপ উপরে"${i===0?' disabled':''}>▲</button> <button data-act="dn" data-r="${i}" title="এক ধাপ নিচে"${i===t.items.length-1?' disabled':''}>▼</button> <button data-act="add" data-r="${i}" title="এই সারির নিচে নতুন সারি">＋</button> <button data-act="move" data-r="${i}" title="এই সারি অন্য টপিকে সরান">↗</button> <button data-act="split" data-r="${i}" title="এই সারির নিচের সব সারি নতুন টপিকে আলাদা করুন"${i===t.items.length-1?' disabled':''}>✂</button> <button class="d" data-act="del" data-r="${i}" title="সারি মুছুন">🗑</button></td></tr>`).join('')}</tbody></table></div>
     <div class="ft"><button data-act="addend">＋ নতুন সারি (শেষে)</button><span>বদলানো লেখা সাথে সাথে ধরা থাকে · ⠿ ধরে টেনে ক্রম বদলান · ফাইল পেতে ⬇️ চাপুন</span></div>
     <div class="nt"><label>নোট/ব্যাখ্যা (প্রতি লাইনে একটি; বর্তমান অ্যাপে দেখা যাবে না)</label><textarea data-k="notes" rows="2">${esc((t.notes||[]).join('\n'))}</textarea></div>`;
   document.querySelectorAll('#pv td textarea,#pv .nt textarea').forEach(fit);
@@ -527,7 +554,7 @@ $('#pv').addEventListener('input',e=>{
   if(el.dataset.f!==undefined){t.items[+el.dataset.r][el.dataset.f]=el.value;fit(el);markRow(+el.dataset.r)}
   else if(el.dataset.k==='icon')t.icon=el.value;
   else if(el.dataset.k==='ttl'){t.title=el.value;const o=$('#ts').options[at];if(o)o.textContent=t.icon+' '+t.title+' ('+t.items.length+')'}
-  else if(el.dataset.k==='h')t.headers[+el.dataset.i]=el.value;
+  else if(el.dataset.k==='h'){t.headers[+el.dataset.i]=el.value;document.querySelectorAll('#pv .lb[data-i="'+el.dataset.i+'"]').forEach(x=>x.textContent=el.value)}
   else if(el.dataset.k==='notes'){t.notes=el.value.split('\n').filter(x=>x.trim());if(!t.notes.length)delete t.notes;fit(el)}
   renderIssues();
 });
