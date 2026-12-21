@@ -4293,6 +4293,16 @@
     .sm-q.sm-done { border-color: #0a6b3d; background: #f3faf6 }
     .sm-solve { margin: 6px 0 0 28px; border: 1px solid #0a6b3d; background: #fff; color: #0a6b3d; border-radius: 8px; padding: 7px 12px; font: inherit; font-size: .9rem; cursor: pointer }
     .sm-q.sm-done .sm-solve { background: #0a6b3d; color: #fff }
+    .sm-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 0 28px }
+    .sm-btns .sm-solve, .sm-btns .sm-show { margin: 0 }
+    .sm-show { border: 1px solid #1a56db; background: #fff; color: #1a56db; border-radius: 8px; padding: 7px 12px; font: inherit; font-size: .9rem; cursor: pointer }
+    .sm-show.sm-on { background: #1a56db; color: #fff }
+    .sm-show.sm-my { border-color: #b45309; color: #b45309 }
+    .sm-show.sm-my.sm-on { background: #b45309; color: #fff }
+    .sm-reveal { display: none; margin: 8px 0 0 28px; padding: 10px 12px; border-radius: 8px; line-height: 1.75; overflow-wrap: anywhere }
+    .sm-reveal.sm-open { display: block }
+    .sm-reveal.sm-ans { background: #eef4ff; border: 1px solid #c7d8fb }
+    .sm-reveal.sm-ex { background: #fff7ed; border: 1px solid #f3d3a6 }
     .sm-time { font-weight: 700; font-size: 1.15rem; color: #0a6b3d }
     .sm-time.low { color: #c62828 }
     .sm-ta { width: 100%; box-sizing: border-box; border: 1px solid #bbb; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 16px; min-height: 76px; background: #fff; color: #111; margin: 6px 0 0 }
@@ -10809,12 +10819,33 @@
         + `<div class="sm-prog"><div class="sm-track"><div class="sm-fill" id="smProgFill"></div></div><div class="sm-prog-row"><span id="smProgTxt"></span><span class="sm-acts"><button type="button" class="qm-btn" onclick="smResume()">▶ যেখানে ছিলাম</button><button type="button" class="qm-btn" onclick="smProgReset()">↺ রিসেট</button></span></div></div></div>`;
       c.items.forEach((it, j) => {
         const done = smIsSolved(c, it, P);
-        h += `<div class="sm-q${done ? ' sm-done' : ''}" id="smQ${j}">${smQuestionHtml(it, j + 1)}${smAnsHtml(it)}<button type="button" class="sm-solve" onclick="smToggleSolved(${j})">${done ? '✅ সল্ভ করা হয়েছে' : '☐ সল্ভ করেছি'}</button>${smGemHtml(it)}</div>`;
+        h += `<div class="sm-q${done ? ' sm-done' : ''}" id="smQ${j}">${smQuestionHtml(it, j + 1)}${smChBtnsHtml(it, j, done)}</div>`;
       });
       body.innerHTML = h;
       smUpdateProg(c);
       const sv = smSolvedCount(c);
       if (sv > 0 && sv < c.items.length) setTimeout(() => smResume(), 0); /* আগের জায়গা থেকে শুরু */
+    }
+    /* চ্যাপ্টার ভিউ: উত্তর ও 'আমার সমাধান' (ex) বাটনে ক্লিক করলে দেখা যায় */
+    function smChBtnsHtml(it, j, done) {
+      const h = it.h || [];
+      const exTxt = String(it.ex || '').trim();
+      const aLbl = h[1] || 'উত্তর', eLbl = h[2] || 'সমাধান';
+      let b = `<div class="sm-btns" data-noshare="1"><button type="button" class="sm-show" id="smAB${j}" onclick="smToggleReveal(${j},'a')">👁️ উত্তর দেখুন</button>`;
+      if (exTxt) b += `<button type="button" class="sm-show sm-my" id="smEB${j}" onclick="smToggleReveal(${j},'e')">📝 আমার সমাধান</button>`;
+      b += `<button type="button" class="sm-solve" onclick="smToggleSolved(${j})">${done ? '✅ সল্ভ করা হয়েছে' : '☐ সল্ভ করেছি'}</button>`;
+      const gq = encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, '')), ga = encodeURIComponent(qmAnsParts(it).join('\n').replace(/\{\{|\}\}/g, ''));
+      b += `<button type="button" class="qm-gs-btn qm-gs-gem" style="margin:0" data-q="${gq}" data-a="${ga}" onclick="qmGemOpen(this)">✨ জেমিনি দিয়ে সমাধান</button></div>`;
+      b += `<div class="sm-reveal sm-ans" id="smAN${j}"><b>${esc(aLbl)}:</b> ${qmFmt(it.a, false)}</div>`;
+      if (exTxt) b += `<div class="sm-reveal sm-ex" id="smEX${j}"><b>${esc(eLbl)}:</b> ${qmFmt(exTxt, false)}</div>`;
+      return b;
+    }
+    function smToggleReveal(j, k) {
+      const box = document.getElementById(k === 'a' ? 'smAN' + j : 'smEX' + j), btn = document.getElementById(k === 'a' ? 'smAB' + j : 'smEB' + j);
+      if (!box || !btn) return;
+      const on = box.classList.toggle('sm-open');
+      btn.classList.toggle('sm-on', on);
+      btn.textContent = k === 'a' ? (on ? '🙈 উত্তর লুকান' : '👁️ উত্তর দেখুন') : (on ? '🙈 সমাধান লুকান' : '📝 আমার সমাধান');
     }
     function smUpdateProg(c) {
       c = c || smChapters()[SM.ch]; if (!c) return;
