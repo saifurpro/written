@@ -3408,6 +3408,25 @@
       }
     }
 
+    /* এক কলামের প্রশ্নপত্র: ক, খ, গ... পাশাপাশি; জায়গা না হলে পরের লাইনে */
+    .qm-cols.qm-one {
+      column-count: 1;
+      column-rule: none
+    }
+
+    .qm-row-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      column-gap: 32px;
+      margin-left: 20px
+    }
+
+    .qm-row-items .qm-item { max-width: 100%; min-width: 0 }
+    .qm-row-items .qm-q { margin-left: 0 }
+    .qm-row-items .qm-a { margin-left: 28px }
+    .qm-row-items .qm-gs, .qm-row-items .qm-item .qm-myex { margin-left: 28px }
+
     .qm-item {
       break-inside: avoid;
       page-break-inside: avoid
@@ -9163,6 +9182,9 @@
       qmRender();
     }
 
+    /* কলাম সংখ্যা প্রশ্নপত্রের সাথেই সেভ থাকে (হিস্টোরি থেকে খুললেও একই থাকে); পুরনো প্রশ্নপত্রে ২ কলাম */
+    function qmOneCol() { return !!(qmPaper[0] && qmPaper[0].cols === 1); }
+
     function qmRender() {
       const body = document.getElementById('qmBody');
       { const _n = qmHistPrune().length, _t = _n ? '(' + bn(_n) + ')' : ''; document.getElementById('qmHistCnt').textContent = _t; const _p = document.getElementById('qmHistCntP'); if (_p) _p.textContent = _t; }
@@ -9171,9 +9193,9 @@
         qmSyncAnsBtn();
         const pb = document.getElementById('qmPaperBody'); pb.scrollTop = 0;
         if (!qmPaper.length) { pb.innerHTML = '<div class="qm-empty">কোনো প্রশ্ন তৈরি করা যায়নি।</div>'; return; }
-        pb.innerHTML = `<div class="qm-head"><div class="qm-inst">${esc(QM_INSTITUTE)}</div><div class="qm-time">${esc(qmTimeText())}</div></div><div class="qm-cols">` + qmPaper.map((sec, i) => {
+        pb.innerHTML = `<div class="qm-head"><div class="qm-inst">${esc(QM_INSTITUTE)}</div><div class="qm-time">${esc(qmTimeText())}</div></div><div class="qm-cols${qmOneCol() ? ' qm-one' : ''}">` + qmPaper.map((sec, i) => {
           const [tl, tr] = qmSplitTitle(sec.title);
-          return `<div class="qm-t qm-th"><span>${bn(i + 1)}) ${esc(tl)}</span>${tr ? `<span class="qm-mk">${esc(tr)}</span>` : ''}</div>` + sec.items.map((it, j) => `<div class="qm-item"><div class="qm-q"><span class="qm-ql">${QM_LETTERS[j] || bn(j + 1)})</span><span class="qm-qt">${qmFmt(it.q, kbOnIt(it, sec.title))}</span></div>` + (qmShowAns ? (qmHasMyEx(it) ? qmAnsParts(it).slice(0, 1) : qmAnsParts(it)).map(p => `<div class="qm-a">${qmFmt(p, kbOnIt(it, sec.title))}</div>`).join('') : '') + (qmShowAns && it.tid === 'math' ? `<div class="qm-gs" data-noshare="1">${qmHasMyEx(it) ? '<button type="button" class="sm-show sm-my qm-mybtn" onclick="qmToggleMyEx(this)">📝 আমার সমাধান</button>' : ''}<button type="button" class="qm-gs-btn qm-gs-gem" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" data-a="${encodeURIComponent(qmAnsParts(it).join('\n').replace(/\{\{|\}\}/g, ''))}" onclick="qmGemOpen(this)">✨ জেমিনি দিয়ে সমাধান</button><button type="button" class="qm-gs-btn" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" onclick="qmGoogle(this)">🔍 গুগলে সমাধান দেখুন</button></div>` : '') + (qmShowAns && qmHasMyEx(it) ? `<div class="sm-reveal sm-ex qm-myex"><div class="sm-rv-l">${esc((it.h || [])[2] || 'সমাধান')}:</div>${smMathHtml(it.ex)}</div>` : '') + `</div>`).join('');
+          return `<div class="qm-t qm-th"><span>${bn(i + 1)}) ${esc(tl)}</span>${tr ? `<span class="qm-mk">${esc(tr)}</span>` : ''}</div>` + (qmOneCol() ? '<div class="qm-row-items">' : '') + sec.items.map((it, j) => `<div class="qm-item"><div class="qm-q"><span class="qm-ql">${QM_LETTERS[j] || bn(j + 1)})</span><span class="qm-qt">${qmFmt(it.q, kbOnIt(it, sec.title))}</span></div>` + (qmShowAns ? (qmHasMyEx(it) ? qmAnsParts(it).slice(0, 1) : qmAnsParts(it)).map(p => `<div class="qm-a">${qmFmt(p, kbOnIt(it, sec.title))}</div>`).join('') : '') + (qmShowAns && it.tid === 'math' ? `<div class="qm-gs" data-noshare="1">${qmHasMyEx(it) ? '<button type="button" class="sm-show sm-my qm-mybtn" onclick="qmToggleMyEx(this)">📝 আমার সমাধান</button>' : ''}<button type="button" class="qm-gs-btn qm-gs-gem" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" data-a="${encodeURIComponent(qmAnsParts(it).join('\n').replace(/\{\{|\}\}/g, ''))}" onclick="qmGemOpen(this)">✨ জেমিনি দিয়ে সমাধান</button><button type="button" class="qm-gs-btn" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" onclick="qmGoogle(this)">🔍 গুগলে সমাধান দেখুন</button></div>` : '') + (qmShowAns && qmHasMyEx(it) ? `<div class="sm-reveal sm-ex qm-myex"><div class="sm-rv-l">${esc((it.h || [])[2] || 'সমাধান')}:</div>${smMathHtml(it.ex)}</div>` : '') + `</div>`).join('') + (qmOneCol() ? '</div>' : '');
         }).join('') + `</div>`;
         return;
       }
@@ -9228,7 +9250,8 @@
 
     async function qmRenderPages() {
       const W = 1588, H = 2246, M = 100, GAP = 70, LH = 1.6;
-      const CW = (W - 2 * M - GAP) / 2; // এক কলামের প্রস্থ
+      const one = qmOneCol(), IGAP = 64; // IGAP: এক লাইনের দুই প্রশ্নের মাঝের ফাঁক
+      const CW = one ? W - 2 * M : (W - 2 * M - GAP) / 2; // কলামের প্রস্থ
       const family = getComputedStyle(document.getElementById('qmPaperBody')).fontFamily || 'sans-serif';
       try { await document.fonts.load('34px ' + family, 'অআকখ'); await document.fonts.load('bold 38px ' + family, 'অআকখ'); await document.fonts.ready; } catch (e) { }
       const pages = []; let cv, ctx, y, col, top;
@@ -9239,7 +9262,7 @@
         ctx.textBaseline = 'alphabetic'; pages.push({ cv, two: false });
         y = M; top = M; col = 0;
       };
-      const nextCol = () => { if (col === 0) { col = 1; y = top; pages[pages.length - 1].two = true; } else newPage(); };
+      const nextCol = () => { if (!one && col === 0) { col = 1; y = top; pages[pages.length - 1].two = true; } else newPage(); };
       const colX = () => M + col * (CW + GAP);
       const need = h => { if (y + h > H - M && y > top) nextCol(); };
       const boldOf = f => 'bold ' + String(f).replace(/^bold\s+/, '');
@@ -9349,22 +9372,47 @@
         ctx.font = tF; const rW = tr ? Math.ceil(ctx.measureText(tr).width) + 24 : 0;
         const tLines = wrap(`${bn(i + 1)}) ${tl}`, tF, CW - rW);
         const qLW = Math.ceil(meas('ঝ)', qF)) + 16; /* লেবেলের প্রস্থ: প্রশ্নের সব লাইন একই সোজায় রাখতে */
-        const firstQ = wrap(kbMark(sec.items[0].q, kbOnIt(sec.items[0], sec.title), true), qF, CW - 30 - qLW);
+        // প্রতিটি প্রশ্নের লাইন, উচ্চতা ও প্রস্থ
+        const cells = sec.items.map((it, j) => {
+          const kb = kbOnIt(it, sec.title);
+          const qL = wrap(kbMark(it.q, kb, true), qF, CW - 30 - qLW);
+          const aParts = qmShowAns ? qmAnsParts(it).map(p => wrap(kbMark(p, kb, true), aF, CW - 60)) : [];
+          const h = sumH(qL, 34) + aParts.reduce((s, a) => s + sumH(a, 32), 0) + 8;
+          let w = CW - 30;
+          // ভগ্নাংশওয়ালা প্রশ্ন আলাদা লাইনে থাকে, যাতে পাশের লেখার সাথে উঁচু-নিচু না হয়
+          if (one && !qL.concat(...aParts).some(qmHasFx)) {
+            w = Math.min(w, Math.ceil(qLW + Math.max(...qL.map(l => meas(l, qF)), ...aParts.flat().map(l => meas(l, aF)))) + 2);
+          }
+          return { j, qL, aParts, h, w };
+        });
+        // ২ কলামে প্রতি লাইনে একটি প্রশ্ন; ১ কলামে যতগুলো ধরে ততগুলো
+        const rows = []; let used = 0;
+        cells.forEach(c => {
+          const row = rows[rows.length - 1];
+          if (one && row && used + IGAP + c.w <= CW - 30) {
+            c.x = used + IGAP; used = c.x + c.w; row.cells.push(c); row.h = Math.max(row.h, c.h);
+          } else {
+            c.x = 0; used = c.w; rows.push({ cells: [c], h: c.h });
+          }
+        });
         const gap = (y > top) ? 26 : 0;
-        // শিরোনাম + প্রথম প্রশ্ন একসাথে না ধরলে পরের কলামে
-        need(gap + sumH(tLines, 38) + sumH(firstQ, 34));
+        // শিরোনাম + প্রথম লাইন একসাথে না ধরলে পরের কলাম/পাতায়
+        need(gap + sumH(tLines, 38) + 8 + (rows.length ? rows[0].h : 0));
         if (y > top) y += gap;
         const ty = y; draw(tLines, tF, '#111', 0, 38); y += 8;
         if (tr) { ctx.font = tF; ctx.fillStyle = '#111'; ctx.textAlign = 'right'; ctx.fillText(tr, colX() + CW, ty + 38); ctx.textAlign = 'left'; }
-        sec.items.forEach((it, j) => {
-          const qL = wrap(kbMark(it.q, kbOnIt(it, sec.title), true), qF, CW - 30 - qLW);
-          const aParts = qmShowAns ? qmAnsParts(it).map(p => wrap(kbMark(p, kbOnIt(it, sec.title), true), aF, CW - 60)) : [];
-          const h = sumH(qL, 34) + aParts.reduce((s, a) => s + sumH(a, 32), 0) + 8;
-          need(h); // একটা প্রশ্ন (উত্তরসহ) দুই কলামে ভাঙবে না
-          { const fx0 = qL.length && qmHasFx(qL[0]); drawRich(`${QM_LETTERS[j] || bn(j + 1)})`, qF, '#111', colX() + 30, y + 34 + (fx0 ? Math.round(34 * 0.35) : 0), 34); }
-          draw(qL, qF, '#111', 30 + qLW, 34);
-          aParts.forEach(a => draw(a, aF, '#0a6b3d', 60, 32));
-          y += 8;
+        rows.forEach(row => {
+          need(row.h); // একটা লাইন (উত্তরসহ) দুই কলাম/পাতায় ভাঙবে না
+          const rowY = y; let endY = y;
+          row.cells.forEach(c => {
+            y = rowY;
+            const fx0 = c.qL.length && qmHasFx(c.qL[0]);
+            drawRich(`${QM_LETTERS[c.j] || bn(c.j + 1)})`, qF, '#111', colX() + 30 + c.x, y + 34 + (fx0 ? Math.round(34 * 0.35) : 0), 34);
+            draw(c.qL, qF, '#111', 30 + c.x + qLW, 34);
+            c.aParts.forEach(a => draw(a, aF, '#0a6b3d', 30 + c.x + (one ? qLW : 30), 32));
+            endY = row.cells.length > 1 ? Math.max(endY, y) : y;
+          });
+          y = endY + 8;
         });
       });
       // কলামের মাঝে হালকা দাগ
@@ -9403,7 +9451,7 @@
     }
 
     async function qmBuildPdf() {
-      const key = JSON.stringify(qmPaper.map(s => [s.title, s.items.map(i => i.q)])) + '|' + qmShowAns;
+      const key = JSON.stringify(qmPaper.map(s => [s.title, s.items.map(i => i.q)])) + '|' + qmShowAns + '|' + qmOneCol();
       if (qmPdfCache.key === key && qmPdfCache.blob) return qmPdfCache.blob;
       const cvs = await qmRenderPages();
       const jpegs = cvs.map(cv => {
@@ -9452,7 +9500,7 @@
     /* ── ছবি (PNG) আকারে শেয়ার: প্রতি পাতা একটা ছবি, একসাথে সব ছবি শেয়ার হয় ── */
     let qmImgCache = { key: '', files: null };
     async function qmBuildImages() {
-      const key = JSON.stringify(qmPaper.map(s => [s.title, s.items.map(i => i.q)])) + '|' + qmShowAns;
+      const key = JSON.stringify(qmPaper.map(s => [s.title, s.items.map(i => i.q)])) + '|' + qmShowAns + '|' + qmOneCol();
       if (qmImgCache.key === key && qmImgCache.files) return qmImgCache.files;
       const cvs = await qmRenderPages();
       const files = [];
@@ -10047,6 +10095,7 @@
     }
     function qmFinish(paper, expected) {
       if (!paper.length) { toast('কোনো প্রশ্ন পাওয়া যায়নি', true); return false; }
+      paper[0].cols = Math.random() < 0.5 ? 1 : 2; /* প্রতিবার র‍্যান্ডমভাবে ১ বা ২ কলাম */
       qmPaper = paper; qmView = 'paper'; qmShowAns = false; qmFromHist = false; qmHistAdd(paper, qmMode); qmRender();
       if (expected) {
         const got = paper.reduce((n, p) => n + p.items.length * (p.marks || 1), 0);
