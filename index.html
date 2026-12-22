@@ -11699,7 +11699,7 @@ function openOv(){
   clearInterval(ovT);ovT=setInterval(()=>{pomoAdvance();ovUpdate()},250);
   try{
     const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;
-    if(!document.fullscreenElement&&rf){const p=rf.call(de);if(p&&p.then)p.then(()=>{nativeFs=true}).catch(()=>{})}
+    if(!document.fullscreenElement&&rf&&!isKiosk()){const p=rf.call(de);if(p&&p.then)p.then(()=>{nativeFs=true}).catch(()=>{})}
   }catch(e){}
 }
 function closeOv(){
@@ -11717,7 +11717,19 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pomoAdvance();scheduleChimes();ovUpdate()}});
 try{pomoAdvance(true)}catch(e){console.error('pomo catch-up',e)}
 
+/* 📝 নোট: কিয়স্ক মোডে পড়ার অ্যাপ চালানোর নিয়ম (Windows, বর্তমানে এটা ব্যবহার করছি)
+   শর্টকাটের Target:
+   "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk "https://saifurpro.github.io/written/"
+
+   - শর্টকাট বানানো: ডেস্কটপে রাইট-ক্লিক → New → Shortcut → উপরের লাইন পেস্ট
+   - রিপোজিটরি: https://github.com/saifurpro/written (অ্যাপ চলে উপরের github.io ঠিকানায়, GitHub Pages চালু থাকলে)
+   - চালু করার আগে সব Chrome উইন্ডো বন্ধ করতে হবে, নইলে কিয়স্ক মোড চালু হয় না
+   - বের হতে: Alt+F4
+   - এরপর টাইমারে "🔒 লক মোড" টিক দিয়ে চালু করতে হবে
+*/
 /* ── 🔒 ফোকাস লক ── */
+/* কিয়স্ক মোডে উইন্ডো আগে থেকেই পুরো স্ক্রিনে থাকে, তাই আলাদা ফুল স্ক্রিন চাইলে Esc ও ক্লোজ আইকন চলে আসে */
+function isKiosk(){return !document.fullscreenElement&&window.innerHeight>=screen.height-2&&window.innerWidth>=screen.width-2}
 (function(){
   const FREE_SEC=50*60; /* স্টপওয়াচে লক থাকবে ৫০ মিনিট */
   const opt=document.createElement('label');
@@ -11730,12 +11742,13 @@ try{pomoAdvance(true)}catch(e){console.error('pomo catch-up',e)}
   L.innerHTML='<div style="font-size:22px">🔒 ফোকাস লক চলছে। পড়ায় মন দিন।</div><div style="font-size:min(24vw,32vh);font-variant-numeric:tabular-nums;line-height:1"></div><div style="font-size:17px;color:#fbbf24"></div><button style="font:inherit;font-size:18px;padding:14px 26px;border:0;border-radius:14px;background:#34d399;color:#06140f;cursor:pointer">⛶ ফুল স্ক্রিনে ফিরুন</button>';
   M.appendChild(L);
   const [,tm,msg,fsb]=L.children;
-  let on=false,away=0,nag=null;
+  let on=false,away=0;
   const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
   const grab=()=>{try{if(fsEl()&&navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock().catch(()=>{})}catch(e){}};
   function goFs(){
     const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
     if(fsEl()){grab();return}
+    if(isKiosk())return;
     try{const p=f&&f.call(d);if(p&&p.then)p.then(grab).catch(()=>{})}catch(e){}
   }
   fsb.onclick=goFs;
@@ -11751,11 +11764,10 @@ try{pomoAdvance(true)}catch(e){console.error('pomo catch-up',e)}
     if(s>0){
       if(!on){on=true;away=0;msg.textContent='';L.style.display='flex';goFs()}
       tm.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-      fsb.style.display=fsEl()?'none':'block';
+      fsb.style.display=fsEl()||isKiosk()?'none':'block';
     }else if(on){
-      on=false;L.style.display='none';clearInterval(nag);
+      on=false;L.style.display='none';
       try{navigator.keyboard&&navigator.keyboard.unlock&&navigator.keyboard.unlock()}catch(e){}
-      beep();
       /* ৫০/১০ হলে ব্রেক স্ক্রিন ফুল স্ক্রিনেই থাকবে */
       if(!(S.run&&S.run.ph)&&fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
     }
@@ -11764,10 +11776,10 @@ try{pomoAdvance(true)}catch(e){console.error('pomo catch-up',e)}
   $('main').addEventListener('click',()=>setTimeout(sync,0));
   setInterval(sync,500);
   document.addEventListener('fullscreenchange',sync);
-  /* অন্য ট্যাব/অ্যাপে গেলে ফিরে না আসা পর্যন্ত অ্যালার্ম */
+  /* অন্য ট্যাব/অ্যাপে কতবার গেলেন তার হিসাব */
   document.addEventListener('visibilitychange',()=>{
-    clearInterval(nag);if(!on)return;
-    if(document.hidden){away++;beep();nag=setInterval(beep,3000)}
+    if(!on)return;
+    if(document.hidden)away++;
     else if(away)msg.textContent='আপনি '+bn(away)+' বার পড়া ছেড়ে বের হয়েছিলেন।';
   });
   window.addEventListener('keydown',e=>{if(on){e.preventDefault();e.stopImmediatePropagation()}},true);
