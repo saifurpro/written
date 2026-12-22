@@ -12668,6 +12668,50 @@ window.StudyTimer={open(){render();stats();page(curPage)},habit(){curPage='habit
       window.openTopicChart = function () { switchTab('topicchart'); };
     })();
   </script>
+<script>
+/* ── রিফ্রেশ দিলে আগের জায়গায় থাকা (এই ট্যাবের জন্য sessionStorage-এ) ── */
+(function () {
+  const KEY = 'ds_refresh_pos';
+  const isOpen = id => { const e = document.getElementById(id); return !!(e && e.classList.contains('show')); };
+  const timerRoot = () => { const h = document.getElementById('stmHost'); return h && h.shadowRoot; };
+
+  window.addEventListener('pagehide', () => {
+    try {
+      const panel = document.querySelector('.view-panel.active');
+      const nav = timerRoot() && timerRoot().querySelector('[id^="nv-"].on');
+      const st = { tab: panel ? panel.id.replace('view-', '') : 'dashboard', mode: studyMode, y: window.scrollY, timer: nav ? nav.id : '' };
+      if (isOpen('smOv')) st.sm = { view: SM.view, ch: SM.ch, from: SM.from };
+      if (isOpen('qmOv') || isOpen('qmPaperOv')) st.qm = { view: qmView, paper: qmPaper, ans: qmShowAns, mode: qmMode };
+      sessionStorage.setItem(KEY, JSON.stringify(st));
+    } catch (e) { console.error('position save failed', e); }
+  });
+
+  function restore() {
+    try {
+      const st = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (!st) return;
+      if (st.mode) setStudyViewMode(st.mode);
+      if (st.tab && st.tab !== 'dashboard' && document.getElementById('view-' + st.tab)) window.switchTab(st.tab);
+      if (st.tab === 'timer' && st.timer) { const b = timerRoot() && timerRoot().getElementById(st.timer); if (b) b.click(); }
+      if (st.sm) {
+        smOpen();
+        /* চলমান পরীক্ষা ফেরানো যায় না — যে অধ্যায়/হোম থেকে শুরু, সেখানে ফেরে */
+        const toChapter = st.sm.view === 'chapter' || st.sm.from === 'chapter';
+        if (toChapter && st.sm.ch !== null && smChapters()[st.sm.ch]) smOpenChapter(st.sm.ch);
+      }
+      if (st.qm) {
+        openQM();
+        if (st.qm.view === 'paper' && st.qm.paper && st.qm.paper.length) {
+          qmPaper = st.qm.paper; qmShowAns = !!st.qm.ans; qmMode = st.qm.mode || qmMode; qmView = 'paper'; qmRender();
+        }
+      }
+      if (st.y) setTimeout(() => window.scrollTo({ top: st.y, behavior: 'instant' }), 60);
+    } catch (e) { console.error('position restore failed', e); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(restore, 0));
+  else setTimeout(restore, 0);
+})();
+</script>
 </body>
 
 </html>
