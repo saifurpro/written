@@ -351,7 +351,10 @@ const strip=s=>norm((s||'').replace(/\(.*?\)/g,' '));
 const lookup=n=>DICT.find(d=>d.keys.includes(norm(n)));
 const lookupTitle=t=>DICT.some(d=>d.title===t);
 const bn2en=s=>s.replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c));
-const cells=l=>l.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(clean);
+/* ইটালিক/বোল্ড লেখায় অস্থায়ী চিহ্ন; কারক ও বিভক্তি টপিকে { } হবে, অন্য টপিকে মুছে যাবে */
+const mark=s=>s.replace(/(?<![\\*A-Za-z0-9])(\*{1,3})(?![*\s])([^*\n]+?)(?<![\\*\s])\1(?!\*)/g,'\uE000$2\uE001');
+const unmark=s=>s.replace(/[\uE000\uE001]/g,'');
+const cells=l=>l.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(x=>clean(mark(x)));
 const isDelim=l=>/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(l.trim());
 const NUM=/^[\d০-৯]+[.)]?$/,ANS=['উত্তর','answer'].map(N),HWQ=['প্রশ্ন','question'].map(N);
 
@@ -392,7 +395,7 @@ function convert(md,fname){
     if(k.t==='note'){if(cur)cur.notes.push(k.text);continue}
     const n=Math.max(...k.rows.map(r=>r.length));
     if(n===1){
-      const txt=k.rows.map(r=>r[0]).filter(Boolean).join(' ');
+      const txt=unmark(k.rows.map(r=>r[0]).filter(Boolean).join(' '));
       if(k.rows.length===1&&k.center&&txt&&txt.length<=60){banner=txt;cur=null}
       else if(txt){if(cur)cur.notes.push(txt);else warns.push('নামহীন লেখা বাদ গেছে: “'+txt.slice(0,40)+'…”')}
       continue;
@@ -449,6 +452,10 @@ function build(t,fold){
       else add(row.slice(0,kk));
     }
   });
+  const br=/কারক|বিভক্তি/.test(t.name.normalize('NFC'));
+  const fin=s=>br?s.replace(/\uE000/g,'{').replace(/\uE001/g,'}'):unmark(s);
+  items.forEach(o=>{for(const f in o)o[f]=fin(o[f])});
+  if(hdrs)hdrs=hdrs.map(x=>unmark(x||''));
   const mk=Math.max(2,...ks);
   const em=items.filter(o=>!o.a).length;if(em)w.push(em+'টি সারিতে উত্তর ফাঁকা — মূল ফাইলের টেবিল দেখে নিন');
   if(mk===3)items.forEach(o=>{if(o.ex===undefined)o.ex=''});
