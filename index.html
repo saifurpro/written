@@ -3463,6 +3463,10 @@
     @media print { .qm-gs { display:none !important } }
     .qm-gs-btn { margin:0 6px 6px 0 }
     .qm-gs-gem { background:#1a73e8; color:#fff }
+    .qm-gs .qm-mybtn { margin:0 6px 6px 0 }
+    .qm-item .qm-myex { color:#111; margin:0 0 10px 48px }
+    html.qm-printing .qm-item .qm-myex { display:block }
+    @media print { .qm-item .qm-myex { display:block } }
     .qm-gs-u { font-size:.85rem; color:#555; margin:6px 0 4px; padding-left:4px }
     .qm-gs-s { white-space:pre-wrap; word-break:break-word }
     .qm-gs-err { border:1px solid #f3b4b4; background:#fff4f4; color:#a11; border-radius:8px; padding:8px 10px; margin-bottom:8px; font-size:.9rem; line-height:1.6 }
@@ -5859,13 +5863,6 @@
   </nav>
 
   <!-- গ্লোবাল ব্যাক বাটন -->
-  <button type="button" class="nav-back-fab" id="navBackFab" onclick="navBack()" aria-label="পিছনে যান"
-    title="পিছনে যান">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
-      stroke-linejoin="round">
-      <polyline points="15 5 8 12 15 19"></polyline>
-    </svg>
-  </button>
 
   <!-- Toast Container -->
   <div id="toastContainer"></div>
@@ -9158,7 +9155,7 @@
         if (!qmPaper.length) { pb.innerHTML = '<div class="qm-empty">কোনো প্রশ্ন তৈরি করা যায়নি।</div>'; return; }
         pb.innerHTML = `<div class="qm-head"><div class="qm-inst">${esc(QM_INSTITUTE)}</div><div class="qm-time">${esc(qmTimeText())}</div></div><div class="qm-cols">` + qmPaper.map((sec, i) => {
           const [tl, tr] = qmSplitTitle(sec.title);
-          return `<div class="qm-t qm-th"><span>${bn(i + 1)}) ${esc(tl)}</span>${tr ? `<span class="qm-mk">${esc(tr)}</span>` : ''}</div>` + sec.items.map((it, j) => `<div class="qm-item"><div class="qm-q"><span class="qm-ql">${QM_LETTERS[j] || bn(j + 1)})</span><span class="qm-qt">${qmFmt(it.q, kbOnIt(it, sec.title))}</span></div>` + (qmShowAns ? qmAnsParts(it).map(p => `<div class="qm-a">${qmFmt(p, kbOnIt(it, sec.title))}</div>`).join('') : '') + (qmShowAns && it.tid === 'math' ? `<div class="qm-gs" data-noshare="1"><button type="button" class="qm-gs-btn qm-gs-gem" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" data-a="${encodeURIComponent(qmAnsParts(it).join('\n').replace(/\{\{|\}\}/g, ''))}" onclick="qmGemOpen(this)">✨ জেমিনি দিয়ে সমাধান</button><button type="button" class="qm-gs-btn" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" onclick="qmGoogle(this)">🔍 গুগলে সমাধান দেখুন</button></div>` : '') + `</div>`).join('');
+          return `<div class="qm-t qm-th"><span>${bn(i + 1)}) ${esc(tl)}</span>${tr ? `<span class="qm-mk">${esc(tr)}</span>` : ''}</div>` + sec.items.map((it, j) => `<div class="qm-item"><div class="qm-q"><span class="qm-ql">${QM_LETTERS[j] || bn(j + 1)})</span><span class="qm-qt">${qmFmt(it.q, kbOnIt(it, sec.title))}</span></div>` + (qmShowAns ? (qmHasMyEx(it) ? qmAnsParts(it).slice(0, 1) : qmAnsParts(it)).map(p => `<div class="qm-a">${qmFmt(p, kbOnIt(it, sec.title))}</div>`).join('') : '') + (qmShowAns && it.tid === 'math' ? `<div class="qm-gs" data-noshare="1">${qmHasMyEx(it) ? '<button type="button" class="sm-show sm-my qm-mybtn" onclick="qmToggleMyEx(this)">📝 আমার সমাধান</button>' : ''}<button type="button" class="qm-gs-btn qm-gs-gem" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" data-a="${encodeURIComponent(qmAnsParts(it).join('\n').replace(/\{\{|\}\}/g, ''))}" onclick="qmGemOpen(this)">✨ জেমিনি দিয়ে সমাধান</button><button type="button" class="qm-gs-btn" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" onclick="qmGoogle(this)">🔍 গুগলে সমাধান দেখুন</button></div>` : '') + (qmShowAns && qmHasMyEx(it) ? `<div class="sm-reveal sm-ex qm-myex"><div class="sm-rv-l">${esc((it.h || [])[2] || 'সমাধান')}:</div>${smMathHtml(it.ex)}</div>` : '') + `</div>`).join('');
         }).join('') + `</div>`;
         return;
       }
@@ -9871,6 +9868,14 @@
       b.querySelector('span').textContent = qmShowAns ? '🙈' : '👁️';
       b.setAttribute('aria-label', qmShowAns ? 'উত্তর লুকান' : 'উত্তর দেখুন');
       b.title = qmShowAns ? 'উত্তর লুকান' : 'উত্তর দেখুন';
+    }
+    /* গণিত: 'আমার সমাধান' (ex) বাটনে ক্লিক করলে দেখা যায় */
+    function qmHasMyEx(it) { return it.tid === 'math' && !!String(it.ex || '').trim(); }
+    function qmToggleMyEx(btn) {
+      const box = btn.closest('.qm-item').querySelector('.qm-myex'); if (!box) return;
+      const on = box.classList.toggle('sm-open');
+      btn.classList.toggle('sm-on', on);
+      btn.textContent = on ? '🙈 সমাধান লুকান' : '📝 আমার সমাধান';
     }
     function qmToggleAns() {
       const body = document.getElementById('qmPaperBody'); const st = body.scrollTop;
