@@ -11717,6 +11717,66 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pomoAdvance();scheduleChimes();ovUpdate()}});
 try{pomoAdvance(true)}catch(e){console.error('pomo catch-up',e)}
 
+/* ── 🔒 ফোকাস লক ── */
+(function(){
+  const FREE_SEC=50*60; /* স্টপওয়াচে লক থাকবে ৫০ মিনিট */
+  const opt=document.createElement('label');
+  opt.style.cssText='display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0;cursor:pointer;font-weight:600';
+  opt.innerHTML='<input type="checkbox" style="width:20px;height:20px"> 🔒 লক মোড (সময় শেষের আগে খোলা যাবে না)';
+  const box=opt.firstChild;box.checked=!!S.lock;
+  $('main').parentNode.insertBefore(opt,$('main'));
+  const L=document.createElement('div');
+  L.style.cssText='position:fixed;inset:0;z-index:2147483647;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:24px;text-align:center;background:#06140f;color:#e8fff5;font-family:\'Hind Siliguri\',system-ui,sans-serif;user-select:none;touch-action:none';
+  L.innerHTML='<div style="font-size:22px">🔒 ফোকাস লক চলছে। পড়ায় মন দিন।</div><div style="font-size:min(24vw,32vh);font-variant-numeric:tabular-nums;line-height:1"></div><div style="font-size:17px;color:#fbbf24"></div><button style="font:inherit;font-size:18px;padding:14px 26px;border:0;border-radius:14px;background:#34d399;color:#06140f;cursor:pointer">⛶ ফুল স্ক্রিনে ফিরুন</button>';
+  M.appendChild(L);
+  const [,tm,msg,fsb]=L.children;
+  let on=false,away=0,nag=null;
+  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  const grab=()=>{try{if(fsEl()&&navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock().catch(()=>{})}catch(e){}};
+  function goFs(){
+    const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
+    if(fsEl()){grab();return}
+    try{const p=f&&f.call(d);if(p&&p.then)p.then(grab).catch(()=>{})}catch(e){}
+  }
+  fsb.onclick=goFs;
+  function left(){
+    const r=S.run;if(!r||!r.lock||r.paused)return 0;
+    if(r.ph)return r.ph.k==='f'?pomoLeft():0;
+    return Math.max(0,Math.ceil((mode().g||FREE_SEC)-el()));
+  }
+  function sync(){
+    const r=S.run;
+    if(r&&r.lock===undefined){r.lock=box.checked;save()}
+    const s=left();
+    if(s>0){
+      if(!on){on=true;away=0;msg.textContent='';L.style.display='flex';goFs()}
+      tm.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+      fsb.style.display=fsEl()?'none':'block';
+    }else if(on){
+      on=false;L.style.display='none';clearInterval(nag);
+      try{navigator.keyboard&&navigator.keyboard.unlock&&navigator.keyboard.unlock()}catch(e){}
+      beep();
+      /* ৫০/১০ হলে ব্রেক স্ক্রিন ফুল স্ক্রিনেই থাকবে */
+      if(!(S.run&&S.run.ph)&&fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+    }
+  }
+  box.onchange=()=>{S.lock=box.checked;if(S.run){S.run.lock=box.checked}save();sync()};
+  $('main').addEventListener('click',()=>setTimeout(sync,0));
+  setInterval(sync,500);
+  document.addEventListener('fullscreenchange',sync);
+  /* অন্য ট্যাব/অ্যাপে গেলে ফিরে না আসা পর্যন্ত অ্যালার্ম */
+  document.addEventListener('visibilitychange',()=>{
+    clearInterval(nag);if(!on)return;
+    if(document.hidden){away++;beep();nag=setInterval(beep,3000)}
+    else if(away)msg.textContent='আপনি '+bn(away)+' বার পড়া ছেড়ে বের হয়েছিলেন।';
+  });
+  window.addEventListener('keydown',e=>{if(on){e.preventDefault();e.stopImmediatePropagation()}},true);
+  window.addEventListener('contextmenu',e=>{if(on){e.preventDefault();e.stopImmediatePropagation()}},true);
+  window.addEventListener('beforeunload',e=>{if(on){e.preventDefault();e.returnValue=''}});
+  /* রিলোড করলেও লক থাকবে; প্রথম ট্যাপে ফুল স্ক্রিন */
+  L.addEventListener('click',goFs);
+})();
+
 function streak(){const mk=dk().slice(0,7);let n=0,d=new Date();if((S.days[dk(d)]||0)<900)d.setDate(d.getDate()-1);while(dk(d).slice(0,7)===mk&&(S.days[dk(d)]||0)>=900){n++;d.setDate(d.getDate()-1)}return n}
 
 function render(){
