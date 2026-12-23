@@ -4352,8 +4352,8 @@
     .sm-reveal.sm-ans { background: #eef4ff; border: 1px solid #c7d8fb }
     .sm-reveal.sm-ex { background: #fff7ed; border: 1px solid #f3d3a6 }
     .sm-rv-l { font-weight: 700; margin: 0 0 6px }
-    .sm-eq { display: grid; grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr); column-gap: .5em; row-gap: .4em; align-items: center; margin: .15em 0 }
-    .sm-eq .sm-l { overflow-wrap: anywhere }
+    .sm-eq { display: grid; grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr); column-gap: .5em; row-gap: .4em; align-items: center; justify-content: start; margin: .15em 0 }
+    .sm-eq .sm-l { overflow-wrap: anywhere; text-align: right; justify-self: end }
     .sm-eq .sm-eqs { text-align: center; font-weight: 600 }
     .sm-eq .sm-r { overflow-wrap: anywhere }
     .sm-eq-t { margin: .25em 0; line-height: 1.8; overflow-wrap: anywhere }
@@ -11197,7 +11197,7 @@
         const i = smEqIdx(t);
         if (i < 0) { flush(); out += `<div class="sm-eq-t"${pad}>${qmFmt(t, false)}</div>`; return; }
         const l = t.slice(0, i).trim(), r = t.slice(i + 1).trim();
-        blk.push(`<span class="sm-l"${pad}>${l ? qmFmt(l, false) : ''}</span><span class="sm-eqs">=</span><span class="sm-r">${r ? qmFmt(r, false) : ''}</span>`);
+        blk.push(`<span class="sm-l">${l ? qmFmt(l, false) : ''}</span><span class="sm-eqs">=</span><span class="sm-r">${r ? qmFmt(r, false) : ''}</span>`);
       });
       flush();
       return out;
