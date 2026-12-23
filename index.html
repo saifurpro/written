@@ -10056,7 +10056,7 @@
     const QM_EN_11 = ['phrase', 'prep', 'voice', 'transl', 'transf', 'correct', 'fill', 'article', 'narr', 'gender', 'number'];
     const QM_EN_12 = QM_EN_11.concat(['wmeaning']);
     const QM_PRESETS = {
-      40: { time: 60, bn: { from: QM_BN_8, pick: 2 }, en: { from: QM_EN_5, pick: 2 }, math: { count: 2, marks: 5 }, gk: [['gkbd', 5], ['gkint', 5], ['purno', 0], ['ict', 0]] },
+      40: { time: 60, per: 2, bn: { from: QM_BN_8, pick: 5 }, en: { from: QM_EN_5, pick: 5 }, math: { count: 2, marks: 5 }, gk: [['gkbd', 5], ['gkint', 5], ['purno', 0], ['ict', 0]] },
       70: { time: 90, bn: { from: QM_BN_8, pick: 4 }, en: { from: QM_EN_11, pick: 4 }, math: { count: 3, marks: 5 }, gk: [['gkbd', 5], ['gkint', 5], ['purno', 3], ['ict', 2]] },
       90: { time: 90, bn: { from: QM_BN_11, pick: 5 }, en: { from: QM_EN_12, pick: 5 }, math: { count: 5, marks: 4 }, gk: [['gkbd', 8], ['gkint', 8], ['purno', 2], ['ict', 2]] }
     };
@@ -10077,7 +10077,7 @@
       const out = [];
       cand.slice(0, k).forEach(id => {
         const picked = qmTakeFrom(id, per, used);
-        if (picked.length) out.push({ title: qmTitleOf(qmTopicById(id).label, picked.length, 1), items: picked, sec: picked.length * (QM_SEC_PER_Q[sid] || 60), marks: 1 });
+        if (picked.length) out.push({ title: qmTitleOf(qmTopicById(id).label, picked.length, 1), items: picked, sec: picked.length * (QM_SEC_PER_Q[sid] || 60), marks: 1, tid: id, sid });
       });
       return out;
     }
@@ -10219,26 +10219,60 @@
         used += p.sec;
       });
     }
+    /* প্রশ্ন কম পড়লে বাকি মার্ক অন্য বাংলা/ইংরেজি টপিক, তারপর সাধারণ জ্ঞান থেকে র‍্যান্ডম প্রশ্ন দিয়ে পূরণ */
+    function qmTopUp(paper, P, target, used) {
+      let need = target - paper.reduce((n, p) => n + p.items.length * (p.marks || 1), 0);
+      const add = sec => {
+        const x = qmTakeFrom(sec.tid, 1, used)[0]; if (!x) return false;
+        sec.items.push(x); sec.sec += QM_SEC_PER_Q[sec.sid] || 60;
+        sec.title = qmTitleOf(qmTopicById(sec.tid).label, sec.items.length, 1); need--; return true;
+      };
+      /* আগে থেকে থাকা টপিকে একটি করে ঘুরে ঘুরে */
+      let grew = true;
+      while (need > 0 && grew) {
+        grew = false;
+        qmShuf(paper.filter(p => p.tid)).forEach(sec => { if (need > 0 && add(sec)) grew = true; });
+      }
+      /* তাতেও না হলে নতুন টপিক */
+      [['bn', P.bn.from], ['en', P.en.from]].forEach(([sid, ids]) => ids.forEach(id => {
+        if (need <= 0 || paper.some(p => p.tid === id)) return;
+        const sec = { title: '', items: [], sec: 0, marks: 1, tid: id, sid };
+        while (need > 0 && add(sec)) { }
+        if (sec.items.length) paper.splice(sid === 'bn' ? paper.filter(p => p.sid === 'bn').length : paper.filter(p => p.sid).length, 0, sec);
+      }));
+      /* শেষ ভরসা: সাধারণ জ্ঞান */
+      if (need > 0) {
+        const extra = [];
+        P.gk.forEach(([id]) => { const x = qmTakeFrom(id, need - extra.length, used); extra.push(...x); });
+        if (!extra.length) return;
+        let g = paper.find(p => p.gk);
+        if (!g) { g = { items: [], sec: 0, marks: 1, gk: true }; paper.push(g); }
+        g.items.push(...extra); g.sec = g.items.length * QM_SEC_PER_Q.gk;
+        g.title = qmTitleOf('সাধারণ জ্ঞান', g.items.length, 1);
+      }
+    }
     function qmRunPreset(marks) {
       marks = Number(marks); /* নতুন প্রশ্ন চাপলে qmMode স্ট্রিং আসে; সংখ্যায় না আনলে ভুল সতর্কবার্তা আসত */
       const P = QM_PRESETS[marks]; if (!P) return;
       qmMode = String(marks); qmOrigin = qmDayFilter ? 'days' : 'home';
       const noMath = !!qmDayFilter && !qmMathSel.size;
       const used = new Set(); const paper = [];
-      paper.push(...qmPickTopicSections(P.bn.from, P.bn.pick, QM_PER_TOPIC, 'bn', used));
-      paper.push(...qmPickTopicSections(P.en.from, P.en.pick, QM_PER_TOPIC, 'en', used));
+      paper.push(...qmPickTopicSections(P.bn.from, P.bn.pick, P.per || QM_PER_TOPIC, 'bn', used));
+      paper.push(...qmPickTopicSections(P.en.from, P.en.pick, P.per || QM_PER_TOPIC, 'en', used));
       const m = qmPickMath(P.math.count, P.math.marks, used, true); if (m) paper.push(m);
       const gk = []; P.gk.forEach(([id, n]) => { if (n > 0) gk.push(...qmTakeFrom(id, n, used)); });
-      if (gk.length) paper.push({ title: qmTitleOf('সাধারণ জ্ঞান', gk.length, 1), items: gk, sec: gk.length * QM_SEC_PER_Q.gk, marks: 1 });
+      if (gk.length) paper.push({ title: qmTitleOf('সাধারণ জ্ঞান', gk.length, 1), items: gk, sec: gk.length * QM_SEC_PER_Q.gk, marks: 1, gk: true });
+      const target = noMath ? marks - P.math.count * P.math.marks : marks;
+      qmTopUp(paper, P, target, used);
       qmFixTime(paper, P.time);
-      qmFinish(paper, noMath ? 0 : marks);
+      qmFinish(paper, target);
     }
     function qmRegenerate() { if (qmMode === 'custom') qmGenerate(true); else qmRunPreset(qmMode); }
     function qmHomeHtml() {
       if (!Object.keys(allDays).length) return '<div class="qm-empty">কোনো পড়া লোড হয়নি।<br>আগে সেটিংস থেকে Drive বা JSON লোড করুন।</div>';
       const card = (cls, ico, title, sub, fn) => `<button type="button" class="qm-preset ${cls}" onclick="${fn}"><span class="qm-pre-ico">${ico}</span><span class="qm-pre-txt"><b>${title}</b><small>${sub}</small></span><span class="qm-pre-go">›</span></button>`;
       return `<div class="qm-home-sub">কোন ধরনের প্রশ্নপত্র বানাতে চান?</div><div class="qm-home">`
-        + card('p40', '📝', '৪০ মার্কের প্রশ্ন তৈরি করুন', 'বাংলা ২ টপিক · ইংরেজি ২ টপিক · গণিত ২টি · সাধারণ জ্ঞান ১০টি', 'qmRunPreset(40)')
+        + card('p40', '📝', '৪০ মার্কের প্রশ্ন তৈরি করুন', 'বাংলা ৫ টপিক · ইংরেজি ৫ টপিক (প্রতিটিতে ২টি) · গণিত ২টি · সাধারণ জ্ঞান ১০টি', 'qmRunPreset(40)')
         + card('p70', '📘', '৭০ মার্কের প্রশ্ন তৈরি করুন', 'বাংলা ৪ টপিক · ইংরেজি ৪ টপিক · গণিত ৩টি · সাধারণ জ্ঞান ১৫টি', 'qmRunPreset(70)')
         + card('p90', '📗', '৯০ মার্কের প্রশ্ন তৈরি করুন', 'বাংলা ৫ টপিক · ইংরেজি ৫ টপিক · গণিত ৫টি · সাধারণ জ্ঞান ২০টি', 'qmRunPreset(90)')
         + card('pdy', '📅', 'দিন সিলেক্ট করে পরীক্ষা দিন', 'নিজের পছন্দের এক বা একাধিক দিন বেছে শুধু সেই দিনগুলোর পড়া থেকে প্রশ্ন', 'qmGoDays()')
