@@ -4300,7 +4300,13 @@
 
     /* ════════ সলিড ম্যাথ ════════ */
     #smOv { z-index: 305; background: #fff !important; color: #111 !important }
-    #smOv .qm-body { max-width: 820px; margin: 0 auto; width: 100% }
+    /* সলিড ম্যাথ ও প্রশ্ন মেকার: স্ক্রল-অংশ পুরো প্রস্থ, কন্টেন্ট প্রস্থ আগের মতো */
+    #smOv .qm-body, #qmOv .qm-body, #qmPaperOv .qm-body { max-width: none; width: 100%; margin: 0; --qm-w: 1000px;
+      padding-left: max(16px, calc((100% - var(--qm-w)) / 2 + 16px)); padding-right: max(16px, calc((100% - var(--qm-w)) / 2 + 16px)) }
+    #smOv .qm-body { --qm-w: 820px }
+    html:has(#smOv.show, #qmOv.show, #qmPaperOv.show),
+    html:has(#smOv.show, #qmOv.show, #qmPaperOv.show) body { overflow: hidden }
+    html.qm-printing, html.qm-printing body { overflow: visible !important }
     .sm-note { background: #f3faf6; border: 1px solid #cfe3d8; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; line-height: 1.7; font-size: .95rem; color: #124d33 }
     .sm-rand { border: 2px solid #0a6b3d; background: #f3faf6; border-radius: 12px; padding: 14px; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between }
     .sm-rand b { font-size: 1.05rem; display: block }
