@@ -5945,6 +5945,7 @@
       <b id="smTitle">🧮 সলিড ম্যাথ</b>
       <div class="qm-top-btns">
         <button type="button" class="qm-btn" id="smBackBtn" onclick="smBack()">← পিছনে</button>
+        <button type="button" class="qm-btn" id="smRefreshBtn" onclick="smRefresh()">🔄 আপডেট</button>
         <button type="button" class="qm-btn" onclick="smClose()">✕ বন্ধ</button>
       </div>
     </div>
@@ -8103,13 +8104,13 @@
       return m ? m[1] : null;
     }
 
-    /* সেটিংস-সিংক শুধু দিনের ফাইল (day1.json ...) আনে। রুটিন ও ভাইভা ফাইল নিজ নিজ পেইজের আপডেট বাটন থেকে আসে */
+    /* সেটিংস-সিংক শুধু দিনের ফাইল (day1.json ...) আনে। গণিত (day100), সূত্র (day101), রুটিন ও ভাইভা ফাইল নিজ নিজ পেইজের আপডেট বাটন থেকে আসে */
     function driveDayFiles(list) {
       if (!Array.isArray(list)) return list;
       /* নামে routine বা viva থাকলেই বাদ (viva (1).json, Routine_Short, এক্সটেনশন ছাড়া নামও ধরা পড়বে) */
-      const isOther = f => /routine|viva/i.test((f && f.name) || '');
+      const isOther = f => /routine|viva/i.test((f && f.name) || '') || /^\s*day0*10[01](\s*\(\d+\))?(\.json)?\s*$/i.test((f && f.name) || '');
       const out = list.filter(f => !isOther(f));
-      try { console.info('ড্রাইভ সিংক — দিন/গণিত ফাইল:', out.map(f => f && f.name), '| বাদ:', list.filter(isOther).map(f => f && f.name)); } catch (e) { }
+      try { console.info('ড্রাইভ সিংক — দিনের ফাইল:', out.map(f => f && f.name), '| বাদ:', list.filter(isOther).map(f => f && f.name)); } catch (e) { }
       return out;
     }
 
@@ -8140,7 +8141,7 @@
 
         const toFetch = files.filter(f => !f.modifiedTime || fileModTimeCache[f.id] !== f.modifiedTime);
         if (toFetch.length === 0) {
-          if (status) status.textContent = `✅ কোনো পরিবর্তন নেই — সব আপ-টু-ডেট (${toBengaliNumber(files.length)}টি ফাইল)`;
+          if (status) status.textContent = `✅ কোনো পরিবর্তন নেই — সব আপ-টু-ডেট (${toBengaliNumber(files.length)}টি ডে)`;
           if (pendingEl) pendingEl.textContent = '০টি (সব আপ-টু-ডেট)';
           toast('✅ কোনো পরিবর্তন নেই — সকল পড়া আপ-টু-ডেট!');
         } else {
@@ -8197,6 +8198,8 @@
         try { fileDayMap = JSON.parse(localStorage.getItem('ds_filemap') || 'null'); } catch (e) { fileDayMap = null; }
         const needRebuild = !fileDayMap || typeof fileDayMap !== 'object';
         if (needRebuild) fileDayMap = {};
+        /* day100 এখন নিজের আপডেট বাটন থেকে আসে: ম্যাপ থেকে সরানো হয়, ক্যাশের ডেটা থেকে যায় */
+        Object.keys(fileDayMap).forEach(k => { if (Number(fileDayMap[k]) === QM_MATH.day) delete fileDayMap[k]; });
         const fullFetch = forceAll || needRebuild;
 
         /* ড্রাইভ থেকে মুছে ফেলা ফাইলের দিনগুলো ক্যাশ থেকেও সরানো */
@@ -8238,7 +8241,7 @@
 
         // If no changes
         if (toFetch.length === 0) {
-          if (status) status.textContent = `✅ সব ফাইল আপ-টু-ডেট (${toBengaliNumber(files.length)}টি ফাইল, কোনো পরিবর্তন বাকি নেই)`;
+          if (status) status.textContent = `✅ সব ডে আপ-টু-ডেট (${toBengaliNumber(files.length)}টি ডে, কোনো পরিবর্তন বাকি নেই)`;
           if (pendingEl) pendingEl.textContent = '০টি (সব আপ-টু-ডেট)';
           if (!isBackground) toast('✅ কোনো পরিবর্তন নেই — সব পড়া আপ-টু-ডেট!');
           localStorage.setItem('ds_folder', url);
@@ -8278,6 +8281,7 @@
 
         /* পূর্ণ রিবিল্ডে সব ফাইল সফলভাবে এলে ক্যাশ = শুধু ড্রাইভের বর্তমান দিনগুলো */
         if (fullFetch && failed === 0) {
+          if (allDays[QM_MATH.day]) rebuiltDays[QM_MATH.day] = allDays[QM_MATH.day];
           allDays = rebuiltDays;
           const keys = studyDayKeys();
           if (keys.length && (!allDays[currentActiveDay] || STUDY_HIDDEN_DAYS.indexOf(Number(currentActiveDay)) >= 0)) currentActiveDay = keys[0];
@@ -9257,7 +9261,7 @@
       body.innerHTML = (qmDayFilter ? `<div class="qm-pickdays">📅 বাছাই করা দিন: ${esc(qmDaysText([...qmDayFilter]))}</div>` : '') + `<div class="qm-tabs">${tabs}</div>
     <div class="qm-sub-head"><span>টপিক বেছে নিন · ডানের ঘরে প্রশ্ন সংখ্যা</span><button type="button" class="qm-btn" onclick="qmSelectAll()">সব সিলেক্ট / বাদ</button></div>
     ${rows}
-    <div class="qm-hnote" style="margin-top:12px">📐 গণিত: প্রতিবার যেকোনো অধ্যায় থেকে র‍্যান্ডম ${bn(QM_MATH.count)}টি প্রশ্ন নিজে থেকেই যুক্ত হবে (প্রতিটি প্রশ্নের জন্য ${bn(QM_MATH.marks)} নম্বর ।)${qmAvail(QM_MATH.id) ? '' : ' এখনো কোনো গণিত প্রশ্ন পাওয়া যায়নি (day100.json লোড করুন)।'}${qmDayFilter ? (qmMathSel.size ? ' (দিন-বাছাইয়ে গণিত: বাছাই করা ' + bn(qmMathSel.size) + 'টি অধ্যায় থেকে)' : ' (দিন-বাছাইয়ে গণিত যুক্ত নেই)') : ''}</div>
+    <div class="qm-hnote" style="margin-top:12px">📐 গণিত: প্রতিবার যেকোনো অধ্যায় থেকে র‍্যান্ডম ${bn(QM_MATH.count)}টি প্রশ্ন নিজে থেকেই যুক্ত হবে (প্রতিটি প্রশ্নের জন্য ${bn(QM_MATH.marks)} নম্বর ।)${qmAvail(QM_MATH.id) ? '' : ' এখনো কোনো গণিত প্রশ্ন পাওয়া যায়নি (সলিড ম্যাথ পেইজে 🔄 আপডেট চাপুন)।'}${qmDayFilter ? (qmMathSel.size ? ' (দিন-বাছাইয়ে গণিত: বাছাই করা ' + bn(qmMathSel.size) + 'টি অধ্যায় থেকে)' : ' (দিন-বাছাইয়ে গণিত যুক্ত নেই)') : ''}</div>
     <div class="qm-foot"><div class="qm-sum" id="qmSum"></div><button type="button" class="qm-btn main" id="qmGo" onclick="qmGenerate()">প্রশ্ন তৈরি করুন</button></div>`;
       qmUpdateSummary();
     }
@@ -10191,7 +10195,7 @@
     }
     function qmMathChapHtml() {
       const ch = qmMathChapters();
-      if (!ch.length) return '<div class="qm-hnote">এখনো কোনো গণিত অধ্যায় পাওয়া যায়নি (day100.json লোড করুন)।</div>';
+      if (!ch.length) return '<div class="qm-hnote">এখনো কোনো গণিত অধ্যায় পাওয়া যায়নি (সলিড ম্যাথ পেইজে 🔄 আপডেট চাপুন)।</div>';
       qmMathSel = new Set([...qmMathSel].filter(n => ch.some(c => c.name === n)));
       return ch.map((c, i) => `<label class="qm-dmath"><input type="checkbox" data-mi="${i}" ${qmMathSel.has(c.name) ? 'checked' : ''} onchange="qmMathToggle(${i},this.checked)"><span>${esc(c.name)}</span><small>${bn(c.n)}টি</small></label>`).join('');
     }
@@ -10972,6 +10976,7 @@
     function smOpen() {
       SM.view = 'home'; SM.ch = null; SM.test = null; SM.q = ''; SM.chq = ''; smStopTimer();
       showAppOverlay('smOv'); smRender();
+      if (!smChapters().length) smRefresh(); /* প্রথমবার নিজে থেকেই আনবে */
     }
     function smClose() { smStopTimer(); closeAppOverlay('smOv'); }
     function smBack() {
@@ -11006,8 +11011,61 @@
     function smHistSave(l) { try { localStorage.setItem(SM_HIST_KEY, JSON.stringify(l.slice(0, 20))); } catch (e) { } }
     function smHistClear() { if (!confirm('সব ম্যাথ টেস্টের ফলাফল মুছে ফেলবেন?')) return; smHistSave([]); smRender(); }
 
+    /* হেডারের আপডেট বাটন: ড্রাইভ থেকে শুধু day100.json এনে গণিত হালনাগাদ করে */
+    async function smRefresh() {
+      const btn = document.getElementById('smRefreshBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ আনা হচ্ছে...'; }
+      try {
+        const inp = document.getElementById('driveFolderUrl');
+        const folderId = extractFolderId((inp ? inp.value.trim() : '') || localStorage.getItem('ds_folder') || '');
+        if (!folderId) throw new Error('nofolder');
+        const lr = await fetch(`${APPS_SCRIPT_URL}?folderId=${folderId}`);
+        if (!lr.ok) throw new Error('list');
+        const files = await lr.json();
+        const re = new RegExp('^day0*' + QM_MATH.day + '(\\.json)?$', 'i');
+        const f = Array.isArray(files) ? files.find(x => re.test(String((x && x.name) || '').trim())) : null;
+        if (!f) throw new Error('nofile');
+        const r = await fetch(`${APPS_SCRIPT_URL}?fileId=${f.id}`);
+        if (!r.ok) throw new Error('file');
+        const data = await r.json();
+        if (!data || !Array.isArray(data.topics)) throw new Error('badformat');
+
+        const oldName = SM.ch != null ? (smChapters()[SM.ch] || {}).name : null;
+        data.day = QM_MATH.day;
+        allDays[QM_MATH.day] = data;
+        _cachedSearchIndex = null;
+        try {
+          localStorage.setItem('ds_d', JSON.stringify(allDays));
+          if (f.modifiedTime) {
+            fileModTimeCache = JSON.parse(localStorage.getItem('ds_modtime') || '{}') || {};
+            fileModTimeCache[f.id] = f.modifiedTime;
+            localStorage.setItem('ds_modtime', JSON.stringify(fileModTimeCache));
+          }
+        } catch (e) { console.error(e); }
+
+        const chs = smChapters();
+        if (SM.ch != null) {
+          const i = chs.findIndex(c => c.name === oldName);
+          SM.ch = i >= 0 ? i : null;
+          if (i < 0 && SM.view === 'chapter') SM.view = 'home';
+        }
+        if (SM.view !== 'test') smRender();
+        toast(toBengaliNumber(chs.reduce((n, c) => n + c.items.length, 0)) + 'টি ম্যাথ আপডেট হয়েছে');
+      } catch (e) {
+        const m = {
+          nofolder: 'গুগল ড্রাইভ ফোল্ডারের সঠিক লিংক দিন (সিংক সেটিংসে)',
+          nofile: 'ড্রাইভ ফোল্ডারে day100.json ফাইল পাওয়া যায়নি',
+          badformat: 'day100.json-এর ফরম্যাট ঠিক নেই — topics থাকতে হবে'
+        }[e && e.message] || 'ম্যাথ আনতে সমস্যা হয়েছে! ইন্টারনেট চেক করুন।';
+        toast(m, true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 আপডেট'; }
+      }
+    }
+
     function smRender() {
       const body = document.getElementById('smBody'), title = document.getElementById('smTitle'), back = document.getElementById('smBackBtn');
+      document.getElementById('smRefreshBtn').style.display = SM.view === 'test' ? 'none' : '';
       body.scrollTop = 0;
       body.classList.toggle('sm-ch-view', SM.view === 'chapter');
       back.style.display = SM.view === 'home' ? 'none' : '';
@@ -11017,7 +11075,7 @@
       title.textContent = '🧮 সলিড ম্যাথ';
       const chs = smChapters();
       if (!chs.length) {
-        body.innerHTML = `<div class="sm-empty">📭 গণিতের প্রশ্ন পাওয়া যায়নি।<br>সেটিংস থেকে ডেটা লোড করুন (গণিতের প্রশ্ন <b>দিন ${bn(QM_MATH.day)}</b>-এ থাকতে হবে)।</div>`;
+        body.innerHTML = `<div class="sm-empty">📭 গণিতের প্রশ্ন পাওয়া যায়নি।<br>উপরের <b>🔄 আপডেট</b> চাপুন (ড্রাইভে <b>day${QM_MATH.day}.json</b> থাকতে হবে)।</div>`;
         return;
       }
       const total = chs.reduce((s, c) => s + c.items.length, 0);
