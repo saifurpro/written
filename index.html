@@ -5433,7 +5433,7 @@
           <span class="dash-section-hint">— ঘুম ভাঙানো ও টাইপিং অনুশীলন</span>
         </div>
         <div class="study-shortcuts-grid cols-2">
-          <div class="shortcut-card" onclick="window.open('https://saifurpro.github.io/alarm/','_blank','noopener')">
+          <div class="shortcut-card" onclick="hsAlarmOpen()">
             <div class="shortcut-header">
               <div class="shortcut-card-icon" style="background:var(--primary-soft);color:var(--primary);">⏰</div>
               <span style="font-size:1rem;color:var(--text-muted)">অ্যালার্ম</span>
@@ -12941,6 +12941,669 @@ window.StudyTimer={open(){render();stats();page(curPage)},habit(){curPage='habit
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(restore, 0));
   else setTimeout(restore, 0);
+})();
+</script>
+<!-- ══ ঘুম ভাঙানো অ্যালার্ম ও নামাজের সময়সূচি (আগের sleep.html, এখন এই ফাইলের ভেতরেই) ══ -->
+<div id="hsAlarm" role="dialog" aria-modal="true" aria-label="ঘুম ভাঙানো অ্যালার্ম">
+  <div class="hsa-bar"><button type="button" onclick="hsAlarmClose()">← ফিরে যান</button><span>⏰ ঘুম ভাঙানো অ্যালার্ম</span></div>
+  <iframe id="hsAlarmFrame" title="ঘুম ভাঙানো অ্যালার্ম ও নামাজের সময়সূচি" allow="screen-wake-lock; autoplay"></iframe>
+</div>
+<style>
+  #hsAlarm{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;background:var(--bg-base);color:var(--text-main);visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  #hsAlarm.on{visibility:visible;pointer-events:auto}
+  html.hsa-open,html.hsa-open body{overflow:hidden!important;scrollbar-gutter:auto!important}
+  #hsAlarm .hsa-bar{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--border);font-weight:700}
+  #hsAlarm .hsa-bar button{font:inherit;cursor:pointer;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:var(--bg-surface);color:var(--text-main)}
+  #hsAlarm iframe{flex:1;width:100%;min-height:0;border:0}
+</style>
+<script type="text/plain" id="hsAlarmSrc">
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ঘুম ভাঙানো অ্যালার্ম ও নামাজের সময়সূচি</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@500;600;700;800&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef2f9;--card:#fff;--ink:#16213a;--mute:#66758f;--line:#e1e8f2;--sun:#f5b400;--sun2:#ff8a3d;--red:#d64545;--ok:#2f9e6b;--field:#f4f7fb;
+--shadow:0 1px 2px rgba(22,33,58,.04),0 8px 24px rgba(22,33,58,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#18213a;--ink:#eef3fb;--mute:#93a5c6;--line:#2a3757;--field:#111a30;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}}
+*,*:before,*:after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,sans-serif;line-height:1.5}
+main{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+
+/* ---------- ঘড়ি (হিরো কার্ড) ---------- */
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:22px 22px 20px;margin-bottom:18px;color:#fff;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,138,61,.55) 0%,rgba(255,138,61,0) 55%),
+             radial-gradient(90% 80% at 0% 100%,rgba(99,102,241,.55) 0%,rgba(99,102,241,0) 60%),
+             linear-gradient(160deg,#1b2a52 0%,#121b38 100%);
+  box-shadow:0 18px 40px rgba(18,27,56,.35)}
+.hero:before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,214,102,.55),rgba(255,214,102,0) 70%);pointer-events:none}
+.greet{--g1:#f6b93b;--g2:#e58e26;--gs:rgba(246,185,59,.45);display:inline-flex;align-self:flex-start;width:fit-content;max-width:100%;align-items:center;gap:9px;font-size:1rem;font-weight:700;padding:5px 16px 5px 6px;border-radius:999px;color:#fff;
+  background:linear-gradient(135deg,var(--g1),var(--g2));border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 6px 18px var(--gs),inset 0 1px 0 rgba(255,255,255,.4);text-shadow:0 1px 2px rgba(0,0,0,.28);position:relative;z-index:1}
+.greet .gi{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:1.05rem;line-height:1;font-style:normal;text-shadow:none;
+  background:rgba(255,255,255,.32);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.greet[data-t="dawn"]{--g1:#ff7e5f;--g2:#e8567a;--gs:rgba(255,126,95,.45)}
+.greet[data-t="morning"]{--g1:#f6b93b;--g2:#e58e26;--gs:rgba(246,185,59,.45)}
+.greet[data-t="noon"]{--g1:#38b6ff;--g2:#2f6fe0;--gs:rgba(56,182,255,.45)}
+.greet[data-t="afternoon"]{--g1:#ff9a44;--g2:#e4572e;--gs:rgba(255,154,68,.45)}
+.greet[data-t="evening"]{--g1:#b05fd0;--g2:#e0568a;--gs:rgba(176,95,208,.45)}
+.greet[data-t="night"]{--g1:#5b6cf0;--g2:#2d3482;--gs:rgba(91,108,240,.45)}
+.clock{display:flex;align-items:flex-end;gap:10px;margin:14px 0 2px;font-family:"Inter","Hind Siliguri",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#hm{font-size:4.4rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.side{display:flex;flex-direction:column;gap:4px;padding-bottom:6px}
+#sec{font-size:1.5rem;font-weight:700;color:#ffd166;line-height:1}
+#ap{font-size:.8rem;font-weight:700;letter-spacing:.08em;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.18);align-self:flex-start}
+#date{font-size:1rem;opacity:.85}
+.next{display:flex;align-items:center;gap:10px;margin-top:16px;padding:11px 14px;border-radius:16px;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.12);font-size:.95rem}
+.next svg{flex:none;width:20px;height:20px;stroke:#ffd166}
+.next b{font-weight:700}
+@media (max-width:360px){#hm{font-size:3.6rem}}
+
+/* ---------- কার্ড ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h2{display:flex;align-items:center;gap:8px;font-size:1.05rem;margin:0 0 6px;font-weight:700}
+.card h2 svg{width:18px;height:18px;stroke:var(--sun2)}
+label{display:block;font-weight:600;font-size:.92rem;color:var(--mute);margin:12px 0 6px}
+input[type=time],input[type=text]{width:100%;font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink)}
+input[type=time]{font-size:1.8rem;font-weight:700;font-family:"Inter",system-ui,sans-serif}
+.row{display:flex;align-items:center;gap:8px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:500;color:var(--ink);font-size:1rem}
+.chk input{width:20px;height:20px;accent-color:var(--sun2)}
+button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:13px 16px;cursor:pointer;
+  background:linear-gradient(135deg,var(--sun),var(--sun2));color:#2a1a00;transition:transform .08s ease,filter .15s}
+button:active{transform:scale(.98)}
+button:hover{filter:brightness(1.05)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px}
+button.del{background:transparent;color:var(--red);padding:8px 10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun2);outline-offset:2px}
+.full{width:100%;margin-top:16px;font-size:1.05rem}
+.al{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.al:first-of-type{border-top:0}
+.al b{font-size:1.7rem;font-family:"Inter",system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+.al small{color:var(--mute);display:block}
+.empty{color:var(--mute);margin:0}
+button.test{background:var(--field);color:var(--ink);border:1px dashed var(--line);margin-top:0}
+
+/* ---------- এক উইন্ডোতে সব — পেজ স্ক্রল নেই ---------- */
+html,body{height:100%;overflow:hidden}
+main{height:100dvh;max-width:1000px;margin:0 auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.hero{margin-bottom:0;padding:16px 18px 14px;border-radius:24px;flex:none}
+.clock{margin:8px 0 0}
+#hm{font-size:clamp(2.8rem,9.5vh,4.4rem)}
+#sec{font-size:clamp(1.2rem,3.6vh,1.5rem)}
+.next{margin-top:10px;padding:8px 12px}
+.col{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.card{margin-bottom:0;padding:14px 16px;border-radius:20px}
+.formc{flex:none}
+.listc{flex:1;min-height:0;display:flex;flex-direction:column}
+#list{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+#list::-webkit-scrollbar{display:none}
+.frow{display:flex;gap:10px}
+.tp{display:flex;align-items:center;gap:6px;user-select:none;-webkit-user-select:none}
+.unit{display:flex;flex-direction:row;align-items:center;gap:4px}
+.stk{display:flex;flex-direction:column;gap:4px}
+button.st{width:34px;height:30px;padding:0;display:grid;place-items:center;border-radius:10px;background:var(--field);color:var(--mute);border:1px solid var(--line);font-size:.7rem;line-height:1.5;touch-action:manipulation}
+button.st:hover{filter:none;color:var(--ink)}
+.unit input[type=text]{width:56px;min-width:0;box-sizing:border-box;text-align:center;font-family:"Inter",system-ui,sans-serif;font-size:2rem;font-weight:700;padding:0;border:0;background:transparent;line-height:1.2}
+.colon{font-size:1.8rem;font-weight:700;color:var(--mute);padding-bottom:2px}
+.apm{display:flex;flex-direction:column;gap:6px;margin-left:10px}
+button.ap{padding:8px 16px;border-radius:12px;background:var(--field);color:var(--mute);border:1px solid var(--line);font-size:.9rem;font-weight:700}
+button.ap.on{background:linear-gradient(135deg,var(--sun),var(--sun2));color:#2a1a00;border-color:transparent}
+button.ap:hover{filter:none}
+label{margin:6px 0 4px}
+.chk{margin-top:10px}
+input[type=time]{font-size:1.4rem;padding:8px 12px}
+input[type=text]{padding:12px 14px}
+.btns{display:flex;gap:10px;margin-top:12px}
+.btns .full{margin-top:0;padding:11px 14px;width:auto}
+.btns #add{flex:1}
+.btns .test{flex:0 0 auto}
+.al{padding:8px 0}
+.al b{font-size:1.4rem}
+.al small{font-size:.85rem}
+@media (min-width:820px){
+  main{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px;align-items:stretch}
+  .hero{display:flex;flex-direction:column;justify-content:center;padding:28px;border-radius:32px}
+  .hero:before{width:240px;height:240px}
+  #hm{font-size:clamp(4.4rem,13vh,7rem)}
+  #sec{font-size:clamp(1.6rem,4vh,2.2rem)}
+  #date{font-size:1.15rem}
+  .next{font-size:1.05rem;padding:13px 16px;margin-top:22px}
+  .col{gap:16px}
+  .card{padding:18px 20px}
+}
+@media (max-height:600px){
+  .hero{padding:12px 16px 10px}
+  .greet{font-size:.85rem;padding:3px 12px 3px 4px}
+  .greet .gi{width:24px;height:24px;font-size:.9rem}
+  #date{font-size:.9rem}
+  .next{margin-top:8px;font-size:.85rem}
+  .card{padding:10px 14px}
+  .card h2{margin-bottom:0;font-size:.95rem}
+  .chk{margin-top:6px}
+  .unit input{font-size:1.6rem}
+  button.st{line-height:1.2}
+  button.ap{padding:5px 14px}
+}
+
+/* ---------- রিং স্ক্রিন ---------- */
+#ring{position:fixed;inset:0;background:var(--red);color:#fff;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;z-index:9}
+#ring.on{display:flex;animation:flash .6s steps(2) infinite}
+@keyframes flash{50%{background:#a82a2a}}
+@media (prefers-reduced-motion:reduce){#ring.on{animation:none}}
+#ring h2{font-size:2rem;margin:0 0 6px}
+#q{font-size:3rem;font-weight:700;margin:14px 0}
+#ans{max-width:240px;text-align:center;font-size:2rem;}
+#prog{margin:10px 0;font-size:1.1rem}
+#ring button{background:#fff;color:#a82a2a;margin-top:14px;font-size:1.2rem}
+
+/* ---------- নামাজের সময়সূচি ---------- */
+.tabs2{display:flex;gap:8px;flex:none}
+.tabs2 button{flex:1;background:var(--field);color:var(--mute);border:1px solid var(--line);padding:9px;border-radius:14px}
+.tabs2 button.on{background:linear-gradient(135deg,var(--sun),var(--sun2));color:#2a1a00;border-color:transparent}
+.pc{display:none;flex:1;min-height:0;flex-direction:column}
+.col.pv .formc,.col.pv .listc{display:none}
+.col.pv .pc{display:flex}
+.cities{display:flex;gap:8px;margin:2px 0 8px}
+.cities button{padding:6px 14px;border-radius:999px;background:var(--field);color:var(--mute);border:1px solid var(--line);font-size:.9rem}
+.cities button.on{background:var(--ok);color:#fff;border-color:transparent}
+#plist{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+#plist::-webkit-scrollbar{display:none}
+.pr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 6px;border-top:1px solid var(--line);border-radius:10px}
+.pr:first-child{border-top:0}
+.pr .nm{font-weight:700;font-size:1.05rem}
+.pr .tm{font-family:"Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:.92rem;color:var(--mute)}
+.pr .tm b{color:var(--ink);font-weight:700}
+.pr.cur{background:rgba(47,158,107,.14)}
+.pr.cur .nm{color:var(--ok)}
+.pr button.ghost{padding:6px 10px;font-size:.8rem;white-space:nowrap}
+.pnote{margin:8px 2px 0;font-size:.76rem;color:var(--mute)}
+.pr.fb .nm{color:var(--red);font-size:.95rem}
+.fbh{margin:12px 6px 2px;font-weight:700;font-size:.95rem;color:var(--red)}
+.pr button.ghost.set{color:var(--ok);border-color:var(--ok)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:8;display:none;max-width:90%;padding:12px 18px;border-radius:16px;background:#1b2a52;color:#fff;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer}
+#toast.on{display:block}
+.col{overflow-y:auto;scrollbar-width:none}
+.col::-webkit-scrollbar{display:none}
+.listc{min-height:190px}
+#list{scrollbar-width:thin;scrollbar-color:var(--line) transparent;-ms-overflow-style:auto;padding-right:4px}
+#list::-webkit-scrollbar{display:block;width:4px}
+#list::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.pwc{margin-top:10px;padding:12px 16px 14px;border-radius:18px;color:#fff;background:linear-gradient(135deg,rgba(47,158,107,.38),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.pwc .pt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:1.05rem;font-weight:600;opacity:1}
+.pwc .tag{padding:3px 12px;border-radius:999px;background:rgba(47,158,107,.55);font-weight:700;font-size:.95rem}
+.pwc .tag.nx{background:rgba(245,180,0,.4)}
+.pwc .pm{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:6px}
+.pwc .pn{font-size:clamp(1.5rem,5vh,2.1rem);font-weight:700;line-height:1.15}
+.pwc .pq{text-align:right;line-height:1.25}
+.pwc .pq b{display:block;white-space:nowrap;font-size:1.3rem;color:#ffd166}
+.pwc .pq small{font-size:1.05rem;font-weight:600;opacity:1}
+.pbar{height:6px;margin-top:10px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2f9e6b,#ffd166)}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#18213a;--ink:#eef3fb;--mute:#93a5c6;--line:#2a3757;--field:#111a30;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
+:root[data-theme="light"]{--bg:#eef2f9;--card:#fff;--ink:#16213a;--mute:#66758f;--line:#e1e8f2;--field:#f4f7fb;--shadow:0 1px 2px rgba(22,33,58,.04),0 8px 24px rgba(22,33,58,.07)}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero" aria-label="বর্তমান সময়">
+    <span class="greet" id="greet">☀️ শুভ দিন</span>
+    <div class="clock">
+      <span id="hm">--:--</span>
+      <span class="side"><span id="sec">--</span><span id="ap">--</span></span>
+    </div>
+    <div id="date">&nbsp;</div>
+    <div class="pwc" id="pw" aria-live="polite">🕌 নামাজের সময় হিসাব হচ্ছে…</div>
+    <div class="pwc" id="myal" aria-live="polite"><div class="pt"><span class="tag nx">⏰ আমার অ্যালার্ম</span></div><div class="pm"><div class="pn" style="font-size:1.1rem">কোনো অ্যালার্ম চালু নেই</div></div></div>
+  </section>
+
+  <div class="col" id="col">
+    <div class="tabs2" role="tablist">
+      <button type="button" id="tabA" class="on">⏰ অ্যালার্ম</button>
+      <button type="button" id="tabP">🕌 নামাজের সময়সূচি</button>
+    </div>
+    <div class="card formc">
+      <label id="tl">সময়</label>
+      <div class="tp" role="group" aria-labelledby="tl">
+        <div class="unit">
+          <input id="hh" type="text" inputmode="numeric" maxlength="2" aria-label="ঘণ্টা" value="6">
+          <div class="stk">
+            <button type="button" class="st" data-k="h" data-d="1" aria-label="ঘণ্টা বাড়াও">▲</button>
+            <button type="button" class="st" data-k="h" data-d="-1" aria-label="ঘণ্টা কমাও">▼</button>
+          </div>
+        </div>
+        <span class="colon">:</span>
+        <div class="unit">
+          <input id="mm" type="text" inputmode="numeric" maxlength="2" aria-label="মিনিট" value="00">
+          <div class="stk">
+            <button type="button" class="st" data-k="m" data-d="1" aria-label="মিনিট বাড়াও">▲</button>
+            <button type="button" class="st" data-k="m" data-d="-1" aria-label="মিনিট কমাও">▼</button>
+          </div>
+        </div>
+        <div class="apm" role="group" aria-label="AM বা PM">
+          <button type="button" id="am" class="ap on">AM</button>
+          <button type="button" id="pm" class="ap">PM</button>
+        </div>
+      </div>
+      <label for="n">নাম</label>
+      <input id="n" type="text" placeholder="যেমন: ফজর / অফিস" maxlength="30">
+      <label class="chk"><input id="daily" type="checkbox" checked> প্রতিদিন বাজবে</label>
+      <label class="chk"><input id="math" type="checkbox" checked> 🧮 ম্যাথ সল্ভ করে বন্ধ করতে হবে</label>
+      <div class="btns">
+        <button class="full" id="add">অ্যালার্ম সেট করো</button>
+        <button class="full test" id="test">টেস্ট</button>
+      </div>
+    </div>
+
+    <div class="card listc">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/></svg>আমার অ্যালার্ম</h2>
+      <div id="list"></div>
+    </div>
+
+    <div class="card pc">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>আজকের নামাজের সময়</h2>
+      <div class="cities"><button type="button" data-c="dhaka" class="on">ঢাকা</button><button type="button" data-c="cumilla">কুমিল্লা</button></div>
+      <div id="plist"></div>
+    </div>
+  </div>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="ring" role="alertdialog" aria-live="assertive">
+  <h2 id="rname">ওঠো!</h2>
+  <div id="rhint">বন্ধ করতে ৩টি অঙ্ক পরপর ঠিক করো</div>
+  <div id="q"></div>
+  <input id="ans" type="text" inputmode="numeric" autocomplete="off" aria-label="উত্তর">
+  <div id="prog"></div>
+  <button id="go">জমা দাও</button>
+  <button id="plain" style="display:none">⏹ অ্যালার্ম বন্ধ করো</button>
+</div>
+
+<script>
+(function(){
+  var alarms=[], fired={}, ringing=null, ctx=null, beepTimer=null, startAt=0, solved=0, ans=0, wake=null;
+  var $=function(i){return document.getElementById(i)};
+  try{alarms=JSON.parse(localStorage.getItem("hs_alarms")||"[]")}catch(e){alarms=[]}
+  function save(){try{localStorage.setItem("hs_alarms",JSON.stringify(alarms))}catch(e){}}
+  function pad(n){return (n<10?"0":"")+n}
+  function bn(s){return String(s).replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[d]})}
+  function fmt(t){var p=t.split(":"),h=+p[0],ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+p[1]+" "+ap}
+
+  function render(){
+    var l=$("list"),own=alarms.filter(function(a){return !a.p});
+    if(!own.length){l.innerHTML='<p class="empty">কোনো অ্যালার্ম নেই। উপরে সময় দিয়ে সেট করুন।</p>';updateNext();return}
+    l.innerHTML="";
+    own.forEach(function(a){
+      var d=document.createElement("div");d.className="al";
+      d.innerHTML='<div><b></b><small></small></div><div class="row"><button class="ghost mt"></button><button class="ghost tg"></button><button class="del">মুছুন</button></div>';
+      d.querySelector("b").textContent=fmt(a.t);
+      d.querySelector("small").textContent=(a.n||"অ্যালার্ম")+" · "+(a.d?"প্রতিদিন":"একবার")+" · "+(a.m===false?"ম্যাথ ছাড়া":"ম্যাথ সহ");
+      var mt=d.querySelector(".mt");mt.textContent=a.m===false?"🧮 বন্ধ":"🧮 চালু";mt.style.color=a.m===false?"var(--mute)":"var(--ok)";
+      mt.setAttribute("aria-label","ম্যাথ সল্ভ চালু/বন্ধ করুন");
+      mt.onclick=function(){a.m=(a.m===false);save();render()};
+      var tg=d.querySelector(".tg");tg.textContent=a.on?"চালু":"বন্ধ";tg.style.color=a.on?"var(--ok)":"var(--mute)";
+      tg.onclick=function(){a.on=!a.on;save();render()};
+      d.querySelector(".del").onclick=function(){alarms=alarms.filter(function(x){return x.id!==a.id});save();render()};
+      l.appendChild(d);
+    });
+    updateNext();
+  }
+
+  function host(fn,x){try{if(window.parent!==window&&window.parent[fn])window.parent[fn](x)}catch(e){}}
+  window.hsUnlock=function(){audio()};
+  function audio(){
+    if(!ctx){var C=window.AudioContext||window.webkitAudioContext;if(C)ctx=new C()}
+    if(ctx&&ctx.state==="suspended")ctx.resume();
+  }
+  async function keepAwake(){
+    try{if(navigator.wakeLock&&!wake)wake=await navigator.wakeLock.request("screen")}catch(e){}
+  }
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&alarms.some(function(a){return a.on})){wake=null;keepAwake()}});
+
+  // ---------- কাস্টম সময় বাছাই (স্টেপার + AM/PM) ----------
+  var P={h:6,m:0,p:"AM"};
+  function drawP(){
+    $("hh").value=P.h;$("mm").value=pad(P.m);
+    $("am").classList.toggle("on",P.p==="AM");$("pm").classList.toggle("on",P.p==="PM");
+  }
+  function bump(k,d){
+    if(k==="h")P.h=((P.h-1+d+12)%12)+1;else P.m=(P.m+d+60)%60;
+    drawP();
+  }
+  function t24(){var h=P.h%12;if(P.p==="PM")h+=12;return pad(h)+":"+pad(P.m)}
+  Array.prototype.forEach.call(document.querySelectorAll("button.st"),function(b){
+    var to=null,iv=null;
+    function clr(){clearTimeout(to);clearInterval(iv)}
+    b.addEventListener("pointerdown",function(e){
+      e.preventDefault();clr();
+      var k=b.dataset.k,d=+b.dataset.d;bump(k,d);
+      to=setTimeout(function(){iv=setInterval(function(){bump(k,d)},110)},400);
+    });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){b.addEventListener(ev,clr)});
+    b.addEventListener("contextmenu",function(e){e.preventDefault()});
+    b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();bump(b.dataset.k,+b.dataset.d)}});
+  });
+  $("am").onclick=function(){P.p="AM";drawP()};
+  $("pm").onclick=function(){P.p="PM";drawP()};
+  ["hh","mm"].forEach(function(id){
+    var el=$(id);
+    el.addEventListener("focus",function(){el.select()});
+    el.addEventListener("input",function(){el.value=el.value.replace(/\D/g,"")});
+    el.addEventListener("change",function(){
+      var v=parseInt(el.value,10);
+      if(!isNaN(v)){
+        if(id==="hh"&&v>=1&&v<=12)P.h=v;
+        if(id==="mm"&&v>=0&&v<=59)P.m=v;
+      }
+      drawP();
+    });
+    el.addEventListener("keydown",function(e){
+      if(e.key==="ArrowUp"){e.preventDefault();bump(id==="hh"?"h":"m",1)}
+      if(e.key==="ArrowDown"){e.preventDefault();bump(id==="hh"?"h":"m",-1)}
+    });
+  });
+  drawP();
+
+  $("add").onclick=function(){
+    audio();keepAwake();
+    var t=t24();
+    alarms.push({id:Date.now(),t:t,n:$("n").value.trim(),d:$("daily").checked,m:$("math").checked,on:true});
+    alarms.sort(function(a,b){return a.t<b.t?-1:1});
+    $("n").value="";save();render();
+  };
+  $("test").onclick=function(){audio();keepAwake();ring("টেস্ট",0,!$("math").checked)};
+
+  function newQ(){
+    var r=function(lo,hi){return lo+Math.floor(Math.random()*(hi-lo+1))};
+    var a,b,op;
+    if(Math.random()<0.5){a=r(10,50);b=r(2,9);op="+";ans=a+b}
+    else{a=r(15,50);b=r(2,9);op="−";ans=a-b}
+    $("q").textContent=a+" "+op+" "+b+" = ?";$("ans").value="";$("ans").focus();
+  }
+  function beep(){
+    audio();
+    if(!ctx)return;
+    var secs=(Date.now()-startAt)/1000;
+    var vol=Math.min(1,0.1+secs/45*0.9); // ৪৫ সেকেন্ডে পূর্ণ ভলিউম
+    var now=ctx.currentTime;
+    [880,660,880].forEach(function(f,i){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type="square";o.frequency.value=f;
+      g.gain.setValueAtTime(vol*0.5,now+i*0.16);
+      g.gain.setValueAtTime(0.0001,now+i*0.16+0.12);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(now+i*0.16);o.stop(now+i*0.16+0.13);
+    });
+    if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  }
+  function ring(name,resumeStart,noMath){
+    if(ringing)return;
+    host("hsAlarmRing");
+    ringing=true;solved=0;startAt=resumeStart||Date.now();
+    try{localStorage.setItem("hs_ring",JSON.stringify({n:name||"",s:startAt,nm:!!noMath}))}catch(e){}
+    $("rname").textContent=(name||"ওঠো!")+" — ওঠো!";
+    $("prog").textContent="সঠিক: ০/৩";
+    var mv=noMath?"none":"";
+    ["rhint","q","ans","prog","go"].forEach(function(i){$(i).style.display=mv});
+    $("plain").style.display=noMath?"":"none";
+    $("ring").classList.add("on");
+    if(noMath){$("plain").focus()}else{newQ();setTimeout(function(){$("ans").focus()},80)}
+    beep();beepTimer=setInterval(beep,900);
+  }
+  function stop(){
+    try{localStorage.removeItem("hs_ring")}catch(e){}
+    clearInterval(beepTimer);ringing=null;
+    if(navigator.vibrate)navigator.vibrate(0);
+    $("ring").classList.remove("on");
+  }
+  function submit(){
+    if(!ringing)return;
+    if(parseInt($("ans").value,10)===ans){
+      solved++;$("prog").textContent="সঠিক: "+bn(solved)+"/৩";
+      if(solved>=3){stop();return}
+    }else{
+      solved=0;$("prog").textContent="ভুল! আবার প্রথম থেকে। সঠিক: ০/৩";
+    }
+    newQ();
+  }
+  $("go").onclick=submit;
+  $("plain").onclick=function(){if(ringing)stop()};
+  $("ans").addEventListener("keydown",function(e){if(e.key==="Enter")submit()});
+
+  function greeting(h){
+    if(h>=4&&h<6)return "🌅 ভোর";
+    if(h>=6&&h<12)return "☀️ সুপ্রভাত";
+    if(h>=12&&h<16)return "🌤️ শুভ দুপুর";
+    if(h>=16&&h<18)return "🌇 শুভ বিকেল";
+    if(h>=18&&h<20)return "🌆 শুভ সন্ধ্যা";
+    return "🌙 শুভ রাত্রি";
+  }
+  function dateText(d){
+    try{return d.toLocaleDateString("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+    catch(e){return d.toDateString()}
+  }
+  function updateNext(){
+    var now=new Date(),best=null,al=null,el=$("myal");
+    if(!el)return;
+    alarms.forEach(function(a){
+      if(!a.on||a.p)return;
+      var p=a.t.split(":"),t=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0],+p[1],0,0);
+      if(t<=now)t=new Date(t.getTime()+86400000);
+      if(!best||t<best){best=t;al=a}
+    });
+    var head='<div class="pt"><span class="tag nx">⏰ আমার অ্যালার্ম</span>';
+    if(!best){el.innerHTML=head+'</div><div class="pm"><div class="pn" style="font-size:1.1rem">কোনো অ্যালার্ম চালু নেই</div></div>';return}
+    var m=Math.max(1,Math.round((best-now)/60000)),h=Math.floor(m/60);m=m%60;
+    var txt=(h?bn(h)+" ঘণ্টা ":"")+(m?bn(m)+" মিনিট":"");
+    var d=document.createElement("div");d.textContent=al.n||"অ্যালার্ম";
+    var tm=fmt(pad(best.getHours())+":"+pad(best.getMinutes()));
+    el.innerHTML=head+'<span>'+tm+'</span></div><div class="pm"><div class="pn">'+d.innerHTML+'</div><div class="pq"><b>'+txt+' বাকি</b><small>'+(al.d?"প্রতিদিন":"একবার")+'</small></div></div>';
+  }
+
+  var lastMin=-1,lastSec=-1;
+
+  // উইন্ডো বন্ধ থাকা অবস্থায় অ্যালার্মের সময় পেরিয়ে গেলে, আবার খুললেই বাজবে
+  function checkMissed(){
+    var seen=0;try{seen=+localStorage.getItem("hs_seen")||0}catch(e){}
+    var now=Date.now();
+    if(!seen||now-seen>6*3600e3)return;
+    var n=new Date(),missed=null;
+    alarms.forEach(function(a){
+      if(!a.on)return;
+      var p=a.t.split(":"),o=new Date(n.getFullYear(),n.getMonth(),n.getDate(),+p[0],+p[1],0,0);
+      if(o>n)o=new Date(o.getTime()-86400000);
+      var key=o.toDateString()+pad(o.getHours())+":"+pad(o.getMinutes());
+      if(o.getTime()>seen&&now-o.getTime()<3*3600e3&&fired[a.id]!==key){
+        fired[a.id]=key;
+        if(!a.d){a.on=false}
+        missed=a;
+      }
+    });
+    if(missed){
+      try{localStorage.setItem("hs_fired",JSON.stringify(fired))}catch(e){}
+      save();render();if(missed.p)chime(missed.n);else ring(missed.n,0,missed.m===false);
+    }
+  }
+  // বাজার সময় ট্যাব/উইন্ডো বন্ধ করতে গেলে ব্রাউজার সতর্ক করবে
+  window.addEventListener("beforeunload",function(e){
+    if(ringing){e.preventDefault();e.returnValue="";return ""}
+  });
+  function tick(){
+    var d=new Date(),hm=pad(d.getHours())+":"+pad(d.getMinutes());
+    var h12=d.getHours()%12||12;
+    $("hm").textContent=h12+":"+pad(d.getMinutes());
+    $("sec").textContent=pad(d.getSeconds());
+    $("ap").textContent=d.getHours()>=12?"PM":"AM";
+    if(d.getMinutes()!==lastMin){
+      lastMin=d.getMinutes();
+      (function(){var hh=d.getHours(),g=greeting(hh),sp=g.indexOf(" "),el=$("greet"),
+        t=hh>=4&&hh<6?"dawn":hh>=6&&hh<12?"morning":hh>=12&&hh<16?"noon":hh>=16&&hh<18?"afternoon":hh>=18&&hh<20?"evening":"night";
+        if(el.getAttribute("data-t")!==t||!el.firstChild||el.firstChild.nodeType!==1){el.setAttribute("data-t",t);el.innerHTML='<i class="gi">'+g.slice(0,sp)+'</i><span>'+g.slice(sp+1)+'</span>'}})();
+      $("date").textContent=dateText(d);
+      var chg=false;
+      alarms.forEach(function(a){if(a.p){var nt=pStart(a.p,a.c);if(nt!==a.t){a.t=nt;chg=true}}});
+      if(chg){alarms.sort(function(x,z){return x.t<z.t?-1:1});save();render()}
+      updateNext();
+      prayRender();
+    }
+    if(d.getSeconds()!==lastSec){lastSec=d.getSeconds();try{localStorage.setItem("hs_seen",String(Date.now()))}catch(e){}}
+    var day=d.toDateString();
+    alarms.forEach(function(a){
+      if(a.on&&a.t===hm&&fired[a.id]!==day+hm){
+        fired[a.id]=day+hm;
+        try{localStorage.setItem("hs_fired",JSON.stringify(fired))}catch(e){}
+        if(!a.d){a.on=false;save();render()}
+        if(a.p)chime(a.n);else ring(a.n,0,a.m===false);
+      }
+    });
+  }
+  try{fired=JSON.parse(localStorage.getItem("hs_fired")||"{}")}catch(e){fired={}}
+  // রিলোডের পর শব্দ চালু করতে প্রথম ট্যাপ/কী-প্রেসেই অডিও আনলক হবে
+  ["pointerdown","keydown","touchstart"].forEach(function(ev){document.addEventListener(ev,audio,{passive:true})});
+  render();
+  // রিলোড দিলেও আগের অ্যালার্ম চলতে থাকবে — ম্যাথ সল্ভ না করা পর্যন্ত বন্ধ হবে না
+  try{
+    var pr=JSON.parse(localStorage.getItem("hs_ring")||"null");
+    if(pr&&pr.s)ring(pr.n,pr.s,pr.nm);
+  }catch(e){}
+
+  // ---------- নামাজের সময়সূচি ----------
+  var CITY={dhaka:{n:"ঢাকা",lat:23.8103,lon:90.4125},cumilla:{n:"কুমিল্লা",lat:23.4607,lon:91.1809}},city="dhaka",RD=Math.PI/180,MG=3/60;
+  try{var sc=localStorage.getItem("hs_city");if(CITY[sc])city=sc}catch(e){}
+  function sunPos(y,m,d){
+    var D=Date.UTC(y,m,d,12)/864e5+2440587.5-2451545,g=(357.529+0.98560028*D)%360,q=(280.459+0.98564736*D)%360,
+    L=q+1.915*Math.sin(g*RD)+0.02*Math.sin(2*g*RD),e=23.439-4e-7*D,
+    ra=Math.atan2(Math.cos(e*RD)*Math.sin(L*RD),Math.cos(L*RD))/RD/15;ra=((ra%24)+24)%24;
+    var eq=q/15-ra;eq=((eq+12)%24+24)%24-12;
+    return{dec:Math.asin(Math.sin(e*RD)*Math.sin(L*RD)),eq:eq};
+  }
+  function raw(c,y,m,d){
+    var s=sunPos(y,m,d),lat=c.lat*RD,noon=12-s.eq-c.lon/15+6;
+    function h(v){v=(v-Math.sin(lat)*Math.sin(s.dec))/(Math.cos(lat)*Math.cos(s.dec));return Math.acos(Math.max(-1,Math.min(1,v)))/RD/15}
+    var sr=h(-Math.sin(0.833*RD)),aa=Math.atan(1/(2+Math.tan(Math.abs(lat-s.dec))));
+    return{fajr:noon-h(-Math.sin(18*RD)),sunrise:noon-sr,noon:noon,asr:noon+h(Math.sin(aa)),sunset:noon+sr,isha:noon+h(-Math.sin(18*RD))};
+  }
+  // শুরুতে +৩ মিনিট, শেষে −৩ মিনিট (সতর্কতা)
+  function win(c,y,m,d){
+    var t=raw(c,y,m,d),nf=raw(c,y,m,d+1).fajr+24,ds=t.noon+2/60+MG,ms=t.sunset+2/60+MG,
+        mid=(t.sunset+nf)/2; // মাগরিব থেকে সুবহে সাদিক পর্যন্ত রাতের মধ্যভাগ
+    return{
+      fajr:[t.fajr+MG,t.sunrise-MG],dhuhr:[ds,t.asr-MG],asr:[t.asr+MG,t.sunset-MG],
+      maghrib:[ms,t.isha-MG],isha:[t.isha,nf-MG],tahajjud:[mid+MG,nf-MG]};
+  }
+  function curOf(c,n){
+    var w=win(c,n.y,n.m,n.d),wp=win(c,n.y,n.m,n.d-1),now=n.h,out=[];
+    PN.forEach(function(p){var k=p[0],r=w[k];
+      if(now>=r[0]&&now<r[1])out.push({k:k,s:r[0],e:r[1]});
+      if(k==="isha"||k==="tahajjud"){var q=wp[k];if(now>=q[0]-24&&now<q[1]-24)out.push({k:k,s:q[0]-24,e:q[1]-24})}});
+    return{w:w,now:now,cur:out};
+  }
+  function bdDate(){var n=new Date(Date.now()+6*36e5);return{y:n.getUTCFullYear(),m:n.getUTCMonth(),d:n.getUTCDate(),h:n.getUTCHours()+n.getUTCMinutes()/60}}
+  function hmStr(t){var m=Math.round(((t%24)+24)%24*60);return pad(Math.floor(m/60)%24)+":"+pad(m%60)}
+  function pStart(key,cn){var n=bdDate();return hmStr(win(CITY[cn],n.y,n.m,n.d)[key][0])}
+  var PN=[["fajr","ফজর"],["dhuhr","যোহর"],["asr","আসর"],["maghrib","মাগরিব"],["isha","এশা"],["tahajjud","তাহাজ্জুদ"]];
+  function chime(name){
+    audio();
+    if(ctx){var now=ctx.currentTime;
+      [523.25,659.25,783.99,1046.5].forEach(function(f,i){
+        var o=ctx.createOscillator(),g=ctx.createGain(),t0=now+i*0.45;o.type="sine";o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.35,t0+0.05);g.gain.exponentialRampToValueAtTime(0.0001,t0+1.4);
+        o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+1.5);
+      });}
+    if(navigator.vibrate)navigator.vibrate(300);
+    var tt=$("toast");tt.textContent="🕌 "+(name||"নামাজ")+" নামাজের সময় হয়েছে";tt.classList.add("on");
+    host("hsAlarmNotice",tt.textContent);
+    clearTimeout(tt._h);tt._h=setTimeout(function(){tt.classList.remove("on")},12000);
+  }
+  $("toast").onclick=function(){$("toast").classList.remove("on")};
+  function durTxt(h){var m=Math.max(0,Math.round(h*60)),hh=Math.floor(m/60),mm=m%60;return m<1?"১ মিনিটেরও কম":(hh?bn(hh)+" ঘণ্টা ":"")+(mm?bn(mm)+" মিনিট":"")}
+  function pwUpdate(cur,w,now){
+    var el=$("pw");if(!el)return;
+    var nameOf=function(k){return PN.filter(function(p){return p[0]===k})[0][1]};
+    if(cur.length){
+      var nm=cur.map(function(x){return nameOf(x.k)}).join(" ও "),
+          st=Math.min.apply(null,cur.map(function(x){return x.s})),e=Math.min.apply(null,cur.map(function(x){return x.e})),
+          pc=Math.max(0,Math.min(100,(now-st)/(e-st)*100));
+      el.innerHTML='<div class="pt"><span class="tag">🕌 এখন চলছে</span><span>শুরু '+fmt(hmStr(st))+'</span></div>'+
+        '<div class="pm"><div class="pn">'+nm+'</div><div class="pq"><b>'+durTxt(e-now)+' বাকি</b><small>শেষ '+fmt(hmStr(e))+'</small></div></div>'+
+        '<div class="pbar"><i style="width:'+pc.toFixed(1)+'%"></i></div>'+
+        (function(){var nk=null;PN.forEach(function(p){if(!nk&&w[p[0]][0]>now)nk=p[0]});
+          return nk?'<div style="margin-top:8px;font-size:1rem;opacity:.95">⏳ পরবর্তী: <b>'+nameOf(nk)+'</b> · শুরু '+fmt(hmStr(w[nk][0]))+' ('+durTxt(w[nk][0]-now)+' পরে)</div>':''})();
+      return}
+    var nx=null;PN.forEach(function(p){if(!nx&&w[p[0]][0]>now)nx=p[0]});
+    el.innerHTML=nx?'<div class="pt"><span class="tag nx">⏳ পরবর্তী ওয়াক্ত</span><span>শুরু '+fmt(hmStr(w[nx][0]))+'</span></div>'+
+      '<div class="pm"><div class="pn">'+nameOf(nx)+'</div><div class="pq"><b>'+durTxt(w[nx][0]-now)+' পরে</b><small>শুরু হবে</small></div></div>':'🕌 নামাজের সময়সূচি';
+  }
+  function prayRender(){
+    var n=bdDate(),o=curOf(CITY[city],n),w=o.w,now=n.h,curs=o.cur.map(function(x){return x.k});
+    pwUpdate(o.cur,w,now);
+    var box=$("plist");box.innerHTML="";
+    PN.forEach(function(p,i){
+      var r=w[p[0]],row=document.createElement("div");row.className="pr"+(curs.indexOf(p[0])>=0?" cur":"");
+      var a=document.createElement("div"),nm=document.createElement("div"),tm=document.createElement("div");
+      nm.className="nm";nm.textContent=p[1]+(curs.indexOf(p[0])>=0?" · এখন":"");
+      tm.className="tm";tm.innerHTML="শুরু <b>"+fmt(hmStr(r[0]))+"</b> · শেষ <b>"+fmt(hmStr(r[1]))+"</b>";
+      a.appendChild(nm);a.appendChild(tm);
+      var ex=alarms.filter(function(x){return x.p===p[0]&&x.c===city})[0];
+      var b=document.createElement("button");b.className="ghost"+(ex?" set":"");b.textContent=ex?"✓ অ্যালার্ম সেট":"⏰ অ্যালার্ম";
+      b.setAttribute("aria-label",p[1]+" নামাজের অ্যালার্ম");
+      b.onclick=function(){
+        audio();keepAwake();
+        if(ex){alarms=alarms.filter(function(x){return x!==ex})}
+        else{alarms.push({id:Date.now()+i,t:hmStr(r[0]),n:p[1],d:true,on:true,p:p[0],c:city});alarms.sort(function(x,z){return x.t<z.t?-1:1})}
+        save();render();prayRender();
+      };
+      row.appendChild(a);row.appendChild(b);box.appendChild(row);
+    });
+  }
+  function setTab(p){
+    $("col").classList.toggle("pv",p);$("tabP").classList.toggle("on",p);$("tabA").classList.toggle("on",!p);
+    if(p)prayRender();
+  }
+  $("tabA").onclick=function(){setTab(false)};
+  $("tabP").onclick=function(){setTab(true)};
+  Array.prototype.forEach.call(document.querySelectorAll(".cities button"),function(b){
+    b.onclick=function(){city=b.dataset.c;try{localStorage.setItem("hs_city",city)}catch(e){}
+      Array.prototype.forEach.call(document.querySelectorAll(".cities button"),function(x){x.classList.toggle("on",x.dataset.c===city)});prayRender()};
+    b.classList.toggle("on",b.dataset.c===city);
+  });
+  prayRender();
+  checkMissed();
+  tick();setInterval(tick,250);
+})();
+<\/script>
+</body>
+</html>
+</script>
+<script>
+(function(){
+  const box=document.getElementById('hsAlarm'),fr=document.getElementById('hsAlarmFrame'),root=document.documentElement;
+  function theme(){
+    const d=fr.contentDocument;if(!d||!d.documentElement)return;
+    d.documentElement.setAttribute('data-theme',/light|sepia/.test(root.getAttribute('data-theme')||'')?'light':'dark');
+  }
+  window.hsAlarmOpen=function(){theme();box.classList.add('on');root.classList.add('hsa-open')};
+  window.hsAlarmClose=function(){box.classList.remove('on');root.classList.remove('hsa-open')};
+  window.hsAlarmRing=function(){
+    if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
+    hsAlarmOpen();
+  };
+  window.hsAlarmNotice=function(m){if(!box.classList.contains('on')&&typeof toast==='function')toast(m)};
+  /* মূল পেজে প্রথম ট্যাপ/কী-প্রেসেই অ্যালার্মের শব্দ চালু হয়ে থাকবে */
+  ['pointerdown','keydown','touchstart'].forEach(function(ev){
+    document.addEventListener(ev,function(){const w=fr.contentWindow;if(w&&w.hsUnlock)w.hsUnlock()},{passive:true,capture:true});
+  });
+  new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  fr.addEventListener('load',theme);
+  /* পেজ খোলার সাথে সাথেই অ্যালার্ম চালু থাকে, বক্স বন্ধ থাকলেও বাজবে */
+  fr.srcdoc=document.getElementById('hsAlarmSrc').textContent.split('<\\/script').join('<\/script');
 })();
 </script>
 </body>
