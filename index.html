@@ -4352,14 +4352,14 @@
     .sm-eq .sm-r { overflow-wrap: anywhere }
     .sm-eq-t { margin: .25em 0; line-height: 1.8; overflow-wrap: anywhere }
     .sm-eq-gap { height: .8em }
-    /* মোবাইল: বাম অংশ পুরো লাইনে, তার নিচে '= ডান অংশ' — ডান দিক চেপে গিয়ে অক্ষর ভাঙবে না */
+    /* মোবাইল: লাইন না ভেঙে পাশাপাশি থাকবে; চওড়া হলে শুধু সমাধান বক্সটি ডানে-বামে স্ক্রল হবে */
     @media (max-width: 600px) {
-      .sm-eq { grid-template-columns: auto minmax(0, 1fr); row-gap: .25em; align-items: center }
-      .sm-eq .sm-l { grid-column: 1 / -1; padding-left: 0 !important; margin-top: .5em; overflow-wrap: break-word }
-      .sm-eq .sm-l:empty { display: none }
-      .sm-eq .sm-eqs { grid-column: 1; padding-left: .6em }
-      .sm-eq .sm-r { grid-column: 2; overflow-wrap: break-word }
-      .sm-eq-t { padding-left: 0 !important }
+      .sm-q, .sm-reveal { min-width: 0; max-width: 100% }
+      .sm-reveal.sm-ex { margin-left: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; padding-bottom: 10px }
+      .sm-reveal.sm-ex .sm-eq { grid-template-columns: max-content auto max-content; width: max-content; min-width: 100% }
+      .sm-reveal.sm-ex .sm-l, .sm-reveal.sm-ex .sm-r { white-space: nowrap; overflow-wrap: normal }
+      .sm-reveal.sm-ex::-webkit-scrollbar { height: 6px }
+      .sm-reveal.sm-ex::-webkit-scrollbar-thumb { background: #9aa3ad; border-radius: 6px }
     }
     .sm-time { font-weight: 700; font-size: 1.15rem; color: #0a6b3d }
     .sm-time.low { color: #c62828 }
