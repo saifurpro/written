@@ -11766,6 +11766,8 @@ function pomoAdvance(silent){
 const PMO_CSS=`
 .pmo{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:row;font-family:'Hind Siliguri','SolaimanLipi',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:#0D1117;overflow:hidden}
 .pmo[hidden]{display:none}
+.pmo[data-one="1"] .pb,.pmo[data-one="1"] #pmoSk{display:none}
+.pmo[data-one="1"] .pf{padding-bottom:64px}
 .pmo *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .pp{flex:1 1 50%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.8vh;padding:0 0 64px;background:#0D1117;color:color-mix(in srgb,var(--primary,#34d399) 38%,#0D1117);transition:background .7s,color .7s;min-width:0;min-height:0}
 .pp.on{background:var(--bg-surface,#0b2e29);color:var(--text-main,#fff)}
@@ -11850,19 +11852,29 @@ function setT(elm,sec){
 }
 function ovUpdate(){
   if(!ov||ov.hidden)return;
-  const r=S.run;if(!r||!r.ph){closeOv();return}
-  const ph=r.ph,f=ph.k==='f',left=pomoLeft(),lim=(f?PF:PB)*60;
+  const r=S.run;if(!r){closeOv();return}
+  ov.dataset.one=r.ph?'0':'1';
+  const pz=oq('#pmoPz'),ic=r.paused?'▶':'⏸';if(pz.textContent!==ic)pz.textContent=ic;
   ov.dataset.pz=r.paused?'1':'0';
+  if(r.paused)ov.classList.add('show');
+  if(!r.ph){
+    /* ৫০/১০ ছাড়া অন্য মোড: নির্দিষ্ট সময় থাকলে বাকি সময়, স্টপওয়াচে গত সময় */
+    const g=mode().g,e=Math.floor(el()),left=g?Math.max(0,g-e):e;
+    oq('.pf').classList.add('on');
+    setT(oq('#pmoTF'),left);
+    oq('#pmoFgF').style.strokeDashoffset=g?(PC*(1-left/g)).toFixed(1):0;
+    oq('#pmoIn').textContent=mode().t+' · আজ '+hm((S.days[dk()]||0)+el());
+    return;
+  }
+  const ph=r.ph,f=ph.k==='f',left=pomoLeft(),lim=(f?PF:PB)*60;
   oq('.pf').classList.toggle('on',f);oq('.pb').classList.toggle('on',!f);
   setT(oq('#pmoTF'),f?left:PF*60);setT(oq('#pmoTB'),f?PB*60:left);
   oq('#pmoFgF').style.strokeDashoffset=f?(PC*(1-left/lim)).toFixed(1):0;
   oq('#pmoFgB').style.strokeDashoffset=f?0:(PC*(1-left/lim)).toFixed(1);
   oq('#pmoIn').textContent='রাউন্ড '+bn(ph.n||1)+' · আজ '+hm((S.days[dk()]||0)+el());
-  const pz=oq('#pmoPz'),ic=r.paused?'▶':'⏸';if(pz.textContent!==ic)pz.textContent=ic;
-  if(r.paused)ov.classList.add('show');
 }
 function openOv(){
-  if(!S.run||!S.run.ph)return;
+  if(!S.run)return;
   buildOv();ov.hidden=false;ovUpdate();showCtl();
   clearInterval(ovT);ovT=setInterval(()=>{pomoAdvance();ovUpdate()},250);
   try{
@@ -11937,7 +11949,7 @@ function isKiosk(){return !document.fullscreenElement&&window.innerHeight>=scree
       on=false;L.style.display='none';
       try{navigator.keyboard&&navigator.keyboard.unlock&&navigator.keyboard.unlock()}catch(e){}
       /* ৫০/১০ হলে ব্রেক স্ক্রিন ফুল স্ক্রিনেই থাকবে */
-      if(!(S.run&&S.run.ph)&&fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+      if(!(S.run&&(S.run.ph||(ov&&!ov.hidden)))&&fsEl()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
     }
   }
   box.onchange=()=>{S.lock=box.checked;if(S.run){S.run.lock=box.checked}save();sync()};
@@ -11977,7 +11989,7 @@ function render(){
   $('tgtv').textContent=hm(tgtSec);$('tgt').setAttribute('aria-valuetext',hm(tgtSec));$('tgt').style.setProperty('--range-progress',((S.target-1)/11*100)+'%');
   $('main').textContent=!S.run?'▶ শুরু':S.run.paused?'▶ চালু করুন':'⏸ বিরতি';
   $('main').className='b '+(!S.run||S.run.paused?'go':'pause');
-  $('stop').style.display=S.run?'block':'none';$('pmoOpen').style.display=S.run&&S.run.ph?'block':'none';
+  $('stop').style.display=S.run?'block':'none';$('pmoOpen').style.display=S.run?'block':'none';
   $('modes').innerHTML=MODES.map(x=>`<button class="chip${x.k===S.mode?' on':''}" data-k="${x.k}" ${S.run?'disabled':''}>${x.t}</button>`).join('');
 
   const hk=Math.min(12,Math.floor(todaySec/3600));if(stk!==hk){stk=hk;$('stages').innerHTML=TS.map((x,i)=>'<div class="'+(i<Math.max(1,hk)?'u':'')+'"><span>'+treeSVG(i+1)+'</span></div>').join('')}
@@ -12083,7 +12095,7 @@ $('main').onclick=()=>{if(S.sub&&$('tpc').value.trim()!==(S.topic||''))setTopic(
   else{if(!(S.run.ph&&S.run.ph.k==='b'))S.run.acc+=nw-S.run.start;if(S.run.ph)S.run.ph.acc+=nw-S.run.ph.t0;S.run.paused=true}
   if(S.run.paused)releaseScreenWakeLock();else requestScreenWakeLock();
   save();render();armDoneTimer();scheduleChimes();
-  if(starting&&S.run&&S.run.ph)openOv();
+  if(starting&&S.run)openOv();
   ovUpdate()};
 $('pmoOpen').onclick=()=>openOv();
 function ask(msg,cb){$('cf_m').textContent=msg;$('cf').classList.add('on');$('cf_y').onclick=()=>{$('cf').classList.remove('on');cb()};$('cf_n').onclick=()=>$('cf').classList.remove('on')}
