@@ -12630,7 +12630,7 @@ function jobRender(){
            :'<button type="button" class="jb-btn" id="job-add" '+(fin?'disabled':'')+'>🕌 '+bn(JOB_STEP)+' রাকাত পড়লাম</button>')+
      '<div class="jb-row"><button type="button" class="jb-sec" id="job-undo" '+(cnt?'':'disabled')+'>↩ '+bn(JOB_STEP)+' রাকাত ফিরিয়ে নিন</button>'+
        (cnt>0&&!fin?'<button type="button" class="jb-sec" id="job-more">➕ আরও '+bn(JOB_STEP)+' রাকাত</button>':'')+'</div>'+
-     (cnt>0?'<div class="jb-note ok">মাশাআল্লাহ — এই দিনের ইবাদত লেখা হয়ে গেছে</div>':'')+'</div>'+
+     (cnt>0?'<div class="jb-note ok">মাশাআল্লাহ — '+(jobOff===0?'আজকে':ttl)+' '+bn(cnt*JOB_STEP)+' রাকাত নফল নামাজ পড়া হয়েছে</div>':'')+'</div>'+
    '<div class="card jb-mapc"><div class="row"><b>🟩 ১০০০ রাকাতের মানচিত্র</b><span class="pill">'+bn(sets)+'/'+bn(JOB_SETS)+'</span></div><div class="mut">প্রতিটি ঘর = ২ রাকাত · সবুজ ঘর পূর্ণ হয়েছে</div><div class="jb-map" aria-hidden="true">'+map+'</div></div>'+
    '</div>';
 }
