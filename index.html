@@ -2317,9 +2317,12 @@
     }
 
     .toast-msg.error {
-      border-color: var(--danger);
-      background: var(--danger-soft);
-      color: var(--danger);
+      border: 2px solid var(--danger);
+      /* পেছনের লেখা যাতে দেখা না যায়, তাই পুরো অস্বচ্ছ রং */
+      background: color-mix(in srgb, var(--danger) 14%, var(--bg-surface));
+      color: var(--text-main);
+      line-height: 1.6;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
 
     @keyframes toastIn {
@@ -2445,7 +2448,9 @@
 
       #toastContainer {
         bottom: 104px;
+        left: 12px;
         right: 12px;
+        align-items: center;
       }
 
       .main-wrapper {
@@ -5519,7 +5524,7 @@
           <div class="study-reveal-row">
             <button class="action-btn-sm" onclick="revealAllVisible()">👁 সব দেখাও</button>
             <button class="action-btn-sm" onclick="resetAllVisible()">↺ সব লুকাও</button>
-            <button type="button" class="action-btn-sm" id="favLockBtn" onclick="toggleFavLock()" aria-pressed="true" title="লক থাকলে রিভিশন থেকে প্রশ্ন সরানো যাবে না" style="display:none;flex:0 0 auto;">🔒 লক</button>
+            <button type="button" class="action-btn-sm" id="favLockBtn" onclick="toggleFavLock()" aria-pressed="true" title="লক থাকলে রিভিশন থেকে প্রশ্ন সরানো যাবে না" aria-label="রিভিশন লক" style="display:none;flex:0 0 auto;font-size:1.2rem;">🔒</button>
           </div>
         </div>
 
@@ -7258,7 +7263,13 @@
       const b = document.getElementById('favLockBtn');
       if (!b) return;
       b.style.display = studyMode === 'fav' ? '' : 'none';
-      b.textContent = favLocked ? '🔒 লক' : '🔓 আনলক';
+      // বন্ধ তালা: ভরাট, হলুদ। খোলা তালা: কড়া পাশে সরে খোলা, সবুজ।
+      const shackle = favLocked ? 'M7 11V7a5 5 0 0 1 10 0v4' : 'M13 11V7a5 5 0 0 1 10 0v3';
+      const x = favLocked ? 4 : 1;
+      b.innerHTML = '<svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="display:block">' +
+        '<path d="' + shackle + '"/><rect x="' + x + '" y="11" width="16" height="11" rx="2.5" fill="currentColor"/></svg>';
+      b.style.color = b.style.borderColor = favLocked ? '#f59e0b' : '#22c55e';
+      b.setAttribute('aria-label', favLocked ? 'লক করা আছে' : 'আনলক করা আছে');
       b.setAttribute('aria-pressed', String(favLocked));
     }
     function toggleFavLock() {
@@ -8503,7 +8514,7 @@
       if (!container) return;
       const el = document.createElement('div');
       el.className = 'toast-msg' + (isErr ? ' error' : '');
-      el.innerHTML = (isErr ? '⚠️ ' : '✅ ') + msg;
+      el.innerHTML = (msg.startsWith('🔒') ? '' : isErr ? '⚠️ ' : '✅ ') + msg;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
