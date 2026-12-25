@@ -5519,6 +5519,7 @@
           <div class="study-reveal-row">
             <button class="action-btn-sm" onclick="revealAllVisible()">👁 সব উত্তর দেখাও</button>
             <button class="action-btn-sm" onclick="resetAllVisible()">↺ সব লুকাও</button>
+            <button type="button" class="action-btn-sm" id="favLockBtn" onclick="toggleFavLock()" aria-pressed="true" title="লক থাকলে রিভিশন থেকে প্রশ্ন সরানো যাবে না" style="display:none;flex:0 0 auto;">🔒 লক</button>
           </div>
         </div>
 
@@ -6240,6 +6241,7 @@
         favWrap.style.display = 'flex';
       }
 
+      updateFavLockBtn();
       renderStudySelectors();
       renderStudyContent();
     }
@@ -7250,10 +7252,29 @@
     window.addEventListener('pagehide', flushFav);
     document.addEventListener('visibilitychange', () => { if (document.hidden) flushFav(); });
 
+    /* 🔒 রিভিশন লক: ডিফল্ট লক; লক থাকলে স্টার দেওয়া যাবে, সরানো যাবে না (অ্যাপ নতুন করে খুললে আবার লক) */
+    let favLocked = true;
+    function updateFavLockBtn() {
+      const b = document.getElementById('favLockBtn');
+      if (!b) return;
+      b.style.display = studyMode === 'fav' ? '' : 'none';
+      b.textContent = favLocked ? '🔒 লক' : '🔓 আনলক';
+      b.setAttribute('aria-pressed', String(favLocked));
+    }
+    function toggleFavLock() {
+      favLocked = !favLocked;
+      updateFavLockBtn();
+      toast(favLocked ? '🔒 লক হয়েছে, প্রশ্ন সরানো যাবে না' : '🔓 আনলক হয়েছে, এখন ★ চেপে প্রশ্ন সরানো যাবে');
+    }
+
     function toggleFav(itemKey, topicTitle, question, answer, btn) {
       const k = favKey(topicTitle, question);
       const baseK = String(itemKey).replace(/^TP_/, '');
       const was = !!(favoriteItems[k] || favoriteItems[itemKey] || favoriteItems[baseK] || favoriteItems[question]);
+      if (was && favLocked) {
+        toast('🔒 লক করা আছে। সরাতে রিভিশন ট্যাবে গিয়ে আনলক করুন।', true);
+        return;
+      }
       if (was) {
         delete favoriteItems[k];
         delete favoriteItems[itemKey];
