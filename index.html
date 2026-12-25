@@ -5763,6 +5763,7 @@
     ════════════════════════════════════════════════ -->
     <section class="view-panel" id="view-settings">
       <div class="settings-container">
+        <button type="button" id="hsyncBtn" class="btn-primary" style="width:100%;margin-bottom:14px">☁️ ল্যাপটপ ও মোবাইলের হিস্টোরি সিঙ্ক করুন</button>
         <div class="theme-acc" id="themeAcc">
           <button type="button" class="theme-acc-head" onclick="toggleThemeAcc()" aria-expanded="false"
             id="themeAccHead">
@@ -10062,8 +10063,8 @@
     function qmHistDel(id) {
       qmHistSave(qmHistPrune().filter(x => x.id !== id)); qmRender();
     }
-    function qmHistClear() {
-      if (!confirm('সব হিস্টোরি মুছে ফেলবেন?')) return;
+    async function qmHistClear() {
+      if (!await showAppConfirm('সব হিস্টোরি মুছে ফেলবেন?')) return;
       qmHistSave([]); qmRender();
     }
     setInterval(() => {
@@ -10744,7 +10745,7 @@
     }
 
     /* অ্যাপের নিজস্ব সুন্দর কনফার্ম বক্স (ব্রাউজারের ডিফল্ট নয়) */
-    function showAppConfirm(message) {
+    function showAppConfirm(message, opt) {
       return new Promise(resolve => {
         const old = document.getElementById('appConfirmOv');
         if (old) old.remove();
@@ -10753,13 +10754,17 @@
         ov.className = 'app-confirm-ov';
         ov.innerHTML = `
       <div class="app-confirm-box" role="dialog" aria-modal="true">
+        <div class="app-confirm-title">📚 লিখিত প্রস্তুতি</div>
         <div class="app-confirm-msg">${esc(message).replace(/\n/g, '<br>')}</div>
+        ${opt && opt.input ? '<input type="password" class="app-confirm-input" autocomplete="off">' : ''}
         <div class="app-confirm-actions">
           <button type="button" class="app-confirm-btn cancel">বাতিল</button>
           <button type="button" class="app-confirm-btn ok">হ্যাঁ, নিশ্চিত</button>
         </div>
       </div>`;
-        const finish = v => { ov.remove(); resolve(v); };
+        const inp = ov.querySelector('.app-confirm-input');
+        const finish = v => { ov.remove(); resolve(inp ? (v ? inp.value : null) : v); };
+        if (inp) { inp.onkeydown = e => { if (e.key === 'Enter') finish(true); }; setTimeout(() => inp.focus(), 30); }
         ov.querySelector('.cancel').onclick = () => finish(false);
         ov.querySelector('.ok').onclick = () => finish(true);
         ov.addEventListener('click', e => { if (e.target === ov) finish(false); });
@@ -10985,9 +10990,9 @@
       if (!smChapters().length) smRefresh(); /* প্রথমবার নিজে থেকেই আনবে */
     }
     function smClose() { smStopTimer(); closeAppOverlay('smOv'); }
-    function smBack() {
+    async function smBack() {
       if (SM.view === 'test') {
-        if (!confirm('চলমান পরীক্ষা বাতিল করে বের হবেন?')) return;
+        if (!await showAppConfirm('চলমান পরীক্ষা বাতিল করে বের হবেন?')) return;
         smStopTimer(); SM.test = null; SM.view = SM.from === 'chapter' ? 'chapter' : 'home'; smRender(); return;
       }
       if (SM.view === 'review') { SM.test = null; SM.view = SM.from === 'chapter' ? 'chapter' : 'home'; smRender(); return; }
@@ -11015,7 +11020,7 @@
     /* ── হিস্টোরি (শুধু এই ডিভাইসে, সর্বশেষ ২০টি) ── */
     function smHistLoad() { try { const v = JSON.parse(localStorage.getItem(SM_HIST_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
     function smHistSave(l) { try { localStorage.setItem(SM_HIST_KEY, JSON.stringify(l.slice(0, 20))); } catch (e) { } }
-    function smHistClear() { if (!confirm('সব ম্যাথ টেস্টের ফলাফল মুছে ফেলবেন?')) return; smHistSave([]); smRender(); }
+    async function smHistClear() { if (!await showAppConfirm('সব ম্যাথ টেস্টের ফলাফল মুছে ফেলবেন?')) return; smHistSave([]); smRender(); }
 
     /* হেডারের আপডেট বাটন: ড্রাইভ থেকে শুধু day100.json এনে গণিত হালনাগাদ করে */
     async function smRefresh() {
@@ -11267,9 +11272,9 @@
       document.getElementById('smBody').scrollTop = top;
       toast('↺ সব অধ্যায়ের অগ্রগতি রিসেট হয়েছে');
     }
-    function smProgReset() {
+    async function smProgReset() {
       const c = smChapters()[SM.ch]; if (!c) return;
-      if (!confirm('এই চ্যাপ্টারের সল্ভ-প্রগ্রেস মুছে নতুন করে শুরু করবেন?')) return;
+      if (!await showAppConfirm('এই চ্যাপ্টারের সল্ভ-প্রগ্রেস মুছে নতুন করে শুরু করবেন?')) return;
       const P = smProgLoad(); delete P[c.name]; smProgSave(P); smRender();
     }
 
@@ -11305,11 +11310,11 @@
       h += `<div style="text-align:center;margin:16px 0 30px"><button type="button" class="qm-btn main" onclick="smSubmit(false)">✅ উত্তর জমা দিন</button></div>`;
       body.innerHTML = h;
     }
-    function smSubmit(auto) {
+    async function smSubmit(auto) {
       const t = SM.test; if (!t || SM.view !== 'test') return;
       if (auto !== true) {
         const blank = t.ans.filter(a => !String(a).trim()).length;
-        if (blank && !confirm(bn(blank) + 'টি প্রশ্নে উত্তর লেখা হয়নি। তবুও জমা দেবেন?')) return;
+        if (blank && (!await showAppConfirm(bn(blank) + 'টি প্রশ্নে উত্তর লেখা হয়নি। তবুও জমা দেবেন?') || SM.test !== t || SM.view !== 'test')) return;
       }
       smStopTimer();
       t.marks = t.qs.map((it, j) => smAutoCheck(it, t.ans[j]));
@@ -13801,7 +13806,7 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 #smOv #smBody.sm-test-view .sm-bar{top:0;margin:0 -16px 12px;padding:12px 16px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 </style>
 <style>.sm-mark{align-items:center;gap:12px!important}</style>
-<button type="button" id="hsyncBtn" title="ল্যাপটপ ও মোবাইলের হিস্টোরি সিঙ্ক" style="position:fixed;left:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:300;border:1px solid var(--border);border-radius:999px;background:var(--bg-surface);color:var(--text-main);padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer">☁️ সিঙ্ক</button>
+
 <script>
 /* ── হিস্টোরি সিঙ্ক: Drive-এর study-history.txt ── */
 (function () {
@@ -13835,7 +13840,11 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
   }
   async function call(data) {
     const r = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ password: ls.getItem('hsync_pass'), folderId: extractFolderId(ls.getItem('ds_folder') || ''), data }) });
-    const j = await r.json();
+    const text = await r.text();
+    let j;
+    try { j = JSON.parse(text); } catch (e) {
+      throw new Error(/doPost/.test(text) ? 'Apps Script-এর নতুন ভার্সন Deploy হয়নি (doPost পাওয়া যায়নি)' : /authori|permission|অনুমতি/i.test(text) ? 'Apps Script-এ অনুমতি দেওয়া হয়নি, authorize রান করুন' : 'Apps Script থেকে ভুল উত্তর: ' + text.replace(/<style[\s\S]*?<\/style>|<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140));
+    }
     if (j.error) throw new Error(j.error);
     return j.data;
   }
@@ -13865,17 +13874,23 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
       if (changed) setTimeout(() => location.reload(), 600);
     } catch (e) {
       if (e.message === 'password') { del.call(ls, 'hsync_pass'); toast('সিঙ্ক পাসওয়ার্ড ভুল', true); }
-      else if (manual) toast('সিঙ্ক হয়নি — ইন্টারনেট, ফোল্ডার লিংক ও Apps Script দেখুন', true);
+      else if (manual) toast('সিঙ্ক হয়নি: ' + (!extractFolderId(ls.getItem('ds_folder') || '') ? 'সেটিংসে ড্রাইভ ফোল্ডারের লিংক নেই' : e.message), true);
     } finally { busy = false; }
   }
-  document.getElementById('hsyncBtn').onclick = () => {
-    if (!ls.getItem('hsync_pass')) { const p = prompt('সিঙ্ক পাসওয়ার্ড দিন'); if (!p) return; set.call(ls, 'hsync_pass', p.trim()); }
+  document.getElementById('hsyncBtn').onclick = async () => {
+    if (!ls.getItem('hsync_pass')) { const p = await showAppConfirm('সিঙ্ক পাসওয়ার্ড দিন', { input: true }); if (!p) return; set.call(ls, 'hsync_pass', p.trim()); }
     sync(true);
   };
   window.addEventListener('load', () => sync(false));
   document.addEventListener('visibilitychange', () => sync(false));
 })();
 </script>
+<style id="app-dialog-style">
+.app-confirm-ov{z-index:2147483646!important;backdrop-filter:blur(4px)}
+.app-confirm-box{width:min(100%,380px);border-radius:18px!important;box-shadow:0 20px 50px rgba(0,0,0,.35)!important}
+.app-confirm-title{font-weight:800;color:var(--primary);margin-bottom:10px}
+.app-confirm-input{width:100%;box-sizing:border-box;margin:0 0 14px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-base);color:var(--text-main);font:inherit}
+</style>
 </body>
 
 </html>
