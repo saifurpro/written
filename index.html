@@ -13810,21 +13810,24 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 <script>
 /* ── হিস্টোরি সিঙ্ক: Drive-এর study-history.txt ── */
 (function () {
-  const KEYS = ['sm_prog_v1', 'sm_hist_v1', 'ds_progress', 'ds_fav', 'qm_history_v1', 'ds_tracker', 'ds_tracker_short'];
+  /* অ্যাপের সব ডেটা সিঙ্ক হবে; বাদ: ডিভাইস-নির্ভর সেটিংস, ড্রাইভ থেকে আসা ক্যাশ ও গোপন API key */
+  const OWN = /^(ds_|qm_|sm_|stm|hs_|study|dainik_)/;
+  const SKIP = /^(ds_(d|filemap|modtime|formula|viva|folder|auto_last|refresh_pos|wake|audio_cfg|audio_vol)|qm_gem_key|hs_(fired|ring|seen)|dainik_(pwa_snooze|layout_mode))$/;
+  const synced = k => OWN.test(k) && !SKIP.test(k);
   const ls = localStorage, set = Storage.prototype.setItem, del = Storage.prototype.removeItem;
   const meta = () => { try { return JSON.parse(ls.getItem('hsync_meta')) || {}; } catch (e) { return {}; } };
   const saveMeta = m => set.call(ls, 'hsync_meta', JSON.stringify(m));
   let timer, busy = false;
   function touched(k) {
     const m = meta(); m[k] = Date.now(); saveMeta(m);
-    clearTimeout(timer); timer = setTimeout(() => sync(false), 4000);
+    if (!timer) timer = setTimeout(() => { timer = 0; sync(false); }, 8000);
   }
   Storage.prototype.setItem = function (k, v) {
-    const diff = this === ls && KEYS.includes(k) && this.getItem(k) !== String(v);
+    const diff = this === ls && synced(k) && this.getItem(k) !== String(v);
     set.call(this, k, v); if (diff) touched(k);
   };
   Storage.prototype.removeItem = function (k) {
-    const had = this === ls && KEYS.includes(k) && this.getItem(k) !== null;
+    const had = this === ls && synced(k) && this.getItem(k) !== null;
     del.call(this, k); if (had) touched(k);
   };
   /* প্রথমবার: দুই ডিভাইসের পুরোনো হিস্টোরি জোড়া লাগানো */
@@ -13852,12 +13855,13 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
     if (busy || !ls.getItem('hsync_pass') || (typeof SM !== 'undefined' && SM.view === 'test')) return;
     busy = true;
     try {
-      const remote = await call({}), m = meta(), first = !ls.getItem('hsync_done'), send = {};
+      const remote = await call({}), m = meta(), first = !ls.getItem('hsync_all'), send = {};
       let changed = false;
-      for (const k of KEYS) {
+      for (const k of new Set(Object.keys(ls).concat(Object.keys(remote), Object.keys(m)).filter(synced))) {
         const L = ls.getItem(k), R = remote[k];
         if (first && R && R.v !== null && L !== null && L !== R.v) {
-          let v = union(JSON.parse(L), JSON.parse(R.v));
+          let v;
+          try { v = union(JSON.parse(L), JSON.parse(R.v)); } catch (e) { set.call(ls, k, R.v); m[k] = R.t; changed = true; continue; }
           if (k === 'sm_hist_v1') v = v.slice(0, 20);
           v = JSON.stringify(v); set.call(ls, k, v); m[k] = Date.now(); send[k] = { v, t: m[k] }; changed = true;
         } else if (R && (first || R.t > (m[k] || 0))) {
@@ -13869,7 +13873,7 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
       }
       saveMeta(m);
       if (Object.keys(send).length) await call(send);
-      set.call(ls, 'hsync_done', '1');
+      set.call(ls, 'hsync_all', '1');
       if (manual) toast('☁️ সিঙ্ক হয়েছে');
       if (changed) setTimeout(() => location.reload(), 600);
     } catch (e) {
