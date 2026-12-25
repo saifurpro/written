@@ -12960,6 +12960,7 @@ window.addEventListener('storage',e=>{if(e.key===JOB_KEY){jobLoad();if(curPage==
 setInterval(()=>{if(curPage==='job'&&jobDay(0)!==jobShownDay){jobShownDay=jobDay(0);jobOff=0;jobRender()}},20000);
 let jobShownDay=jobDay(0);
 
+window.stmApply=o=>{Object.keys(o).forEach(k=>{if(!['run','pending','mode','sub','topic','lock'].includes(k))S[k]=o[k]});save();render();stats();subOpts();curUI()};
 window.StudyTimer={open(){render();stats();page(curPage)},habit(){curPage='habit';if(typeof window.switchTab==='function')window.switchTab('timer');else page('habit')},routine(){curPage='routine';if(typeof window.switchTab==='function')window.switchTab('timer');else page('routine')},job(){curPage='job';if(typeof window.switchTab==='function')window.switchTab('timer');else page('job')}};
 })();
 </script>
@@ -14069,13 +14070,53 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
     if (j.error) throw new Error(j.error);
     return j.data;
   }
+  /* ── স্টাডি টাইমার: চলন্ত টাইমার ডিভাইসেই থাকবে, শুধু ফলাফল সিঙ্ক হবে ── */
+  const TKEY = 'studyTimerDash_v1', TBASE = 'hsync_timer_base';
+  const TLOCAL = ['run', 'pending', 'mode', 'sub', 'topic', 'lock'];
+  const ADD = ['days', 'sessions', 'st', 'tp'];
+  const parse = v => { try { return JSON.parse(v) || {}; } catch (e) { return {}; } };
+  const shared = o => { const c = Object.assign({}, o); TLOCAL.forEach(k => delete c[k]); return c; };
+  const same = (a, b) => a === b || (a && b && typeof a === 'object' && typeof b === 'object' &&
+    Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => same(a[k], b[k])));
+  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  /* b = আগের সিঙ্কের অবস্থা, l = এই ডিভাইস, r = ড্রাইভ। first = আগের অবস্থা জানা নেই */
+  function merge(b, l, r, add, first) {
+    if (same(l, r)) return r;
+    if (l === undefined) return !first && same(r, b) ? undefined : r;
+    if (r === undefined) return !first && same(l, b) ? undefined : l;
+    if (isObj(l) && isObj(r)) {
+      const o = {};
+      for (const k of new Set(Object.keys(r).concat(Object.keys(l)))) {
+        const v = merge(isObj(b) ? b[k] : undefined, l[k], r[k], add || ADD.includes(k), first);
+        if (v !== undefined) o[k] = v;
+      }
+      return o;
+    }
+    if (Array.isArray(l) && Array.isArray(r)) {
+      const key = x => JSON.stringify(x), B = new Set((Array.isArray(b) ? b : []).map(key)), L = new Set(l.map(key)), R = new Set(r.map(key));
+      return r.filter(x => !B.has(key(x)) || L.has(key(x))).concat(l.filter(x => !B.has(key(x)) && !R.has(key(x))));
+    }
+    if (add && typeof l === 'number' && typeof r === 'number') return first ? Math.max(l, r) : Math.max(0, r + l - (b || 0));
+    return !first && same(l, b) ? r : l;
+  }
+  async function syncTimer(remote) {
+    const L = shared(parse(ls.getItem(TKEY))), R = remote[TKEY], RV = R && R.v ? shared(parse(R.v)) : {};
+    const B = ls.getItem(TBASE), M = merge(B ? parse(B) : {}, L, RV, false, !B);
+    if (!R || !R.v || !same(parse(R.v), M)) await call({ [TKEY]: { v: JSON.stringify(M), t: Math.max(Date.now(), ((R && R.t) || 0) + 1) } });
+    /* আপলোডের ফাঁকে এই ডিভাইসে নতুন সময় যোগ হলে সেটাও রাখা */
+    const cur = parse(ls.getItem(TKEY)), out = merge(L, shared(cur), M, false, false);
+    TLOCAL.forEach(k => { if (k in cur) out[k] = cur[k]; });
+    set.call(ls, TBASE, JSON.stringify(M));
+    set.call(ls, TKEY, JSON.stringify(out));
+    if (window.stmApply) window.stmApply(out);
+  }
   async function sync(manual) {
     if (busy || !ls.getItem('hsync_pass') || (typeof SM !== 'undefined' && SM.view === 'test')) return;
     busy = true;
     try {
       const remote = await call({}), m = meta(), first = !ls.getItem('hsync_all'), send = {};
       let changed = false;
-      for (const k of new Set(Object.keys(ls).concat(Object.keys(remote), Object.keys(m)).filter(synced))) {
+      for (const k of new Set(Object.keys(ls).concat(Object.keys(remote), Object.keys(m)).filter(k => synced(k) && k !== TKEY))) {
         const L = ls.getItem(k), R = remote[k];
         if (first && R && R.v !== null && L !== null && L !== R.v) {
           let v;
@@ -14091,9 +14132,10 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
       }
       saveMeta(m);
       if (Object.keys(send).length) await call(send);
+      await syncTimer(remote);
       set.call(ls, 'hsync_all', '1');
       if (manual) toast('☁️ সিঙ্ক হয়েছে');
-      if (changed) setTimeout(() => location.reload(), 600);
+      if (changed && !parse(ls.getItem(TKEY)).run) setTimeout(() => location.reload(), 600);
     } catch (e) {
       if (e.message === 'password') { del.call(ls, 'hsync_pass'); toast('সিঙ্ক পাসওয়ার্ড ভুল', true); }
       else if (manual) toast('সিঙ্ক হয়নি: ' + (!extractFolderId(ls.getItem('ds_folder') || '') ? 'সেটিংসে ড্রাইভ ফোল্ডারের লিংক নেই' : e.message), true);
