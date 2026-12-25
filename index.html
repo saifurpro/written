@@ -11003,7 +11003,7 @@
       return `<div class="qm-q"><span class="qm-ql">${bn(n)})</span><span class="qm-qt">${qmFmt(it.q, false)}</span></div>`;
     }
     function smAnsHtml(it) {
-      return qmAnsParts(it).map(p => `<div class="qm-a">${qmFmt(p, false)}</div>`).join('');
+      return qmAnsParts(it).slice(0, 1).map(p => `<div class="qm-a">${qmFmt(p, false)}</div>`).join(''); /* সমাধান শুধু বাটনে চাপলে */
     }
     /* প্রশ্নমেকারের মতোই জেমিনি বাটন (qmGemOpen ব্যবহার করে) */
     function smGemHtml(it) {
@@ -11073,7 +11073,7 @@
       const body = document.getElementById('smBody'), title = document.getElementById('smTitle'), back = document.getElementById('smBackBtn');
       document.getElementById('smRefreshBtn').style.display = SM.view === 'test' ? 'none' : '';
       body.scrollTop = 0;
-      body.classList.toggle('sm-ch-view', SM.view === 'chapter');
+      body.classList.toggle('sm-ch-view', SM.view === 'chapter'); body.classList.toggle('sm-test-view', SM.view === 'test');
       back.style.display = SM.view === 'home' ? 'none' : '';
       if (SM.view === 'chapter') return smRenderChapter(body, title);
       if (SM.view === 'test') return smRenderTest(body, title);
@@ -11085,15 +11085,17 @@
         return;
       }
       const total = chs.reduce((s, c) => s + c.items.length, 0);
-      let h = `<div class="sm-note">📐 মোট <b>${bn(chs.length)}টি চ্যাপ্টার</b>, <b>${bn(total)}টি প্রশ্ন</b>। চ্যাপ্টার খুলে প্রশ্ন-উত্তর ও জেমিনি সমাধান দেখুন, অথবা মডেল টেস্ট দিন।</div>`;
+      let h = `<div class="dashboard-hero sm-hero"><div class="smh-title">📐 সলিড ম্যাথ অনুশীলন</div><div class="hero-quote">মোট ${bn(chs.length)}টি চ্যাপ্টার, ${bn(total)}টি প্রশ্ন</div><p class="smh-sub">চ্যাপ্টার খুলে প্রশ্ন-উত্তর ও জেমিনি সমাধান দেখুন, অথবা মডেল টেস্ট দিন।</p>`;
       h += `<input type="search" class="sm-search" placeholder="🔍 সব চ্যাপ্টারে প্রশ্ন বা উত্তর খুঁজুন..." value="${esc(SM.q).replace(/"/g, '&quot;')}" oninput="smHomeSearch(this.value)" autocomplete="off">`;
+      h += `<div class="smh-test"><div><b>🎲 র‍্যান্ডম মডেল টেস্ট</b><small>যেকোনো চ্যাপ্টার থেকে ${bn(Math.min(SM_PER_TEST, total))}টি প্রশ্ন · ${bn(SM_TEST_MIN)} মিনিট</small></div><button type="button" class="qm-btn main" onclick="smStartTest(null)">মডেল টেস্ট দাও</button></div></div>`;
       h += `<div class="sm-found" id="smFound"></div><div id="smHits"></div><div id="smHomeList">`;
-      h += `<div class="sm-rand"><div><b>🎲 র‍্যান্ডম মডেল টেস্ট</b><small>যেকোনো চ্যাপ্টার থেকে ${bn(Math.min(SM_PER_TEST, total))}টি প্রশ্ন · ${bn(SM_TEST_MIN)} মিনিট</small></div><button type="button" class="qm-btn main" onclick="smStartTest(null)">পরীক্ষা শুরু করুন</button></div>`;
       h += `<div class="sm-h" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>📚 চ্যাপ্টারসমূহ</span><button type="button" class="qm-btn" onclick="smProgResetAll()">↺ সব অধ্যায় রিসেট</button></div>`;
+      h += `<div class="smg">`;
       chs.forEach((c, i) => {
         const n = Math.min(SM_PER_TEST, c.items.length), sv = smSolvedCount(c), pc = Math.round(sv * 100 / c.items.length);
-        h += `<div class="sm-card"><div class="sm-ch"><div class="sm-ch-name">${bn(i + 1)}. ${esc(c.name)}<span class="sm-ch-cnt">${bn(c.items.length)}টি প্রশ্ন · সল্ভ ${bn(sv)} · বাকি ${bn(c.items.length - sv)}</span></div><div class="sm-acts"><button type="button" class="qm-btn" onclick="smOpenChapter(${i})">📖 প্রশ্ন-উত্তর</button><button type="button" class="qm-btn sm-go" onclick="smStartTest(${i})">📝 মডেল টেস্ট (${bn(n)}টি)</button></div></div><div class="sm-mini"><div class="sm-track"><div class="sm-fill" style="width:${pc}%"></div></div></div></div>`;
+        h += `<div class="smg-card"><div class="smg-head"><span class="smg-no">${bn(i + 1)}</span><div class="smg-name">${esc(c.name)}<small>${bn(c.items.length)}টি প্রশ্ন · সল্ভ ${bn(sv)} · বাকি ${bn(c.items.length - sv)}</small></div><span class="smg-pc">${bn(pc)}%</span></div><div class="sm-track"><div class="sm-fill" style="width:${pc}%"></div></div><div class="smg-acts"><button type="button" class="qm-btn" onclick="smOpenChapter(${i})">📖 প্রশ্ন-উত্তর</button><button type="button" class="qm-btn sm-go" onclick="smStartTest(${i})">📝 মডেল টেস্ট দাও</button></div></div>`;
       });
+      h += `</div>`;
       const hist = smHistLoad().slice(0, 8);
       if (hist.length) {
         h += `<div class="sm-h">🕘 সাম্প্রতিক টেস্ট</div><div class="sm-card">` + hist.map(e => {
@@ -11167,7 +11169,7 @@
       if (!c) { SM.view = 'home'; return smRender(); }
       title.textContent = '🧮 ' + c.name;
       const n = Math.min(SM_PER_TEST, c.items.length), P = smProgLoad();
-      let h = `<div class="sm-bar"><div class="sm-bar-row"><span><b>${esc(c.name)}</b> · ${bn(c.items.length)}টি প্রশ্ন</span><button type="button" class="qm-btn sm-go" onclick="smStartTest(${SM.ch})">📝 এই চ্যাপ্টারের মডেল টেস্ট (${bn(n)}টি)</button></div>`
+      let h = `<div class="sm-bar"><div class="sm-bar-row"><span><b>${esc(c.name)}</b> · ${bn(c.items.length)}টি প্রশ্ন</span><button type="button" class="qm-btn sm-go" onclick="smStartTest(${SM.ch})">📝 মডেল টেস্ট দাও</button></div>`
         + `<div class="sm-prog"><div class="sm-track"><div class="sm-fill" id="smProgFill"></div></div><div class="sm-prog-row"><span id="smProgTxt"></span><span class="sm-acts"><button type="button" class="qm-btn" onclick="smResume()">▶ যেখানে ছিলাম</button><button type="button" class="qm-btn" onclick="smProgReset()">↺ রিসেট</button></span></div></div>`
         + `<input type="search" class="sm-search" id="smChSearch" placeholder="🔍 এই চ্যাপ্টারে খুঁজুন..." value="${esc(SM.chq).replace(/"/g, '&quot;')}" oninput="smChapterSearch(this.value)" autocomplete="off"></div><div class="sm-found" id="smFound"></div>`;
       c.items.forEach((it, j) => {
@@ -11310,43 +11312,99 @@
         if (blank && !confirm(bn(blank) + 'টি প্রশ্নে উত্তর লেখা হয়নি। তবুও জমা দেবেন?')) return;
       }
       smStopTimer();
+      t.marks = t.qs.map((it, j) => smAutoCheck(it, t.ans[j]));
       t.used = Math.min(t.total, (Date.now() - t.t0) / 1000);
       t.histId = 'sm' + Date.now();
       smHistSave([{ id: t.histId, ts: Date.now(), ch: t.label, n: t.qs.length, right: null, secs: Math.round(t.used) }].concat(smHistLoad()));
       SM.view = 'review'; smRender();
     }
+    /* ফলাফল পাতা: 'আমার সমাধান' ও জেমিনি বাটন এক লাইনে */
+    function smReviewBtns(it, j) {
+      const g = smGemHtml(it).replace('class="qm-gs"', 'class="qm-gs sm-btns"'), ex = String(it.ex || '').trim();
+      if (!ex) return g;
+      return g.replace('<button', () => `<button type="button" class="sm-show sm-my" id="smEB${j}" onclick="smToggleReveal(${j},'e')">📝 আমার সমাধান</button><div class="sm-reveal sm-ex" id="smEX${j}" style="order:1;flex:0 0 100%;margin:0;box-sizing:border-box">${smMathHtml(ex)}</div><button`);
+    }
     function smRenderReview(body, title) {
       const t = SM.test; if (!t) { SM.view = 'home'; return smRender(); }
       title.textContent = '📋 পরীক্ষার ফলাফল';
       let h = `<div class="sm-score" id="smScore"></div>`;
-      h += `<div class="sm-note">প্রতিটি প্রশ্নে নিজের উত্তর সঠিক-ভুল বেছে নিন — স্কোর নিজে থেকেই হিসাব হবে। বুঝতে না পারলে জেমিনি সমাধান দেখুন।</div>`;
+      h += `<div class="sm-note">উত্তর স্বয়ংক্রিয়ভাবে যাচাই করা হয়েছে। লিখিত বা ভিন্নভাবে লেখা উত্তরে ভুল ধরলে নিচের লিংকে চেপে ফল বদলে নিন।</div>`;
       t.qs.forEach((it, j) => {
         const mine = String(t.ans[j] || '').trim();
         h += `<div class="sm-q" id="smRq${j}">${smQuestionHtml(it, j + 1)}`
           + `<div class="sm-yours">🧑 আপনার উত্তর: ${mine ? esc(mine) : '<i>লেখেননি</i>'}</div>`
           + smAnsHtml(it)
-          + `<div class="sm-mark"><button type="button" class="ok" onclick="smMark(${j},true)">✅ আমারটা সঠিক</button><button type="button" class="no" onclick="smMark(${j},false)">❌ ভুল হয়েছে</button></div>`
-          + smGemHtml(it) + `</div>`;
+          + `<div class="sm-mark">${smVerdictHtml(j)}</div>`
+          + smReviewBtns(it, j) + `</div>`;
       });
       h += `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0 30px"><button type="button" class="qm-btn main" onclick="smStartTest(SM.test.ci)">🔁 নতুন র‍্যান্ডম ${bn(SM_PER_TEST)}টি দিয়ে আবার</button><button type="button" class="qm-btn" onclick="smBack()">⬅️ ফিরে যান</button></div>`;
       body.innerHTML = h;
       smUpdateScore();
     }
-    function smMark(j, ok) {
-      const t = SM.test; if (!t) return;
-      t.marks[j] = (t.marks[j] === ok) ? null : ok;
-      const box = document.getElementById('smRq' + j);
-      if (box) {
-        box.querySelector('.sm-mark .ok').classList.toggle('on', t.marks[j] === true);
-        box.querySelector('.sm-mark .no').classList.toggle('on', t.marks[j] === false);
+    /* ── অটো যাচাই: সংখ্যা মিলিয়ে, সংখ্যা না থাকলে লেখা মিলিয়ে ── */
+    function smAnsNorm(v) {
+      return String(v == null ? '' : v).normalize('NFC').toLowerCase()
+        .replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d))
+        .replace(/\{\{|\}\}/g, ' ').replace(/(\d),(?=\d)/g, '$1')
+        .replace(/(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)/g, (m, w, n, d) => ' ' + (+(w || 0) + n / d) + ' ');
+    }
+    /* একক: [মাত্রা, গুণক, বিভিন্ন বানান]। নতুন বানান লাগলে তালিকায় যোগ করুন */
+    const SM_UNITS = [
+      ['L', 1000, 'কিলোমিটার|কি\\.? ?মি\\.?|km'], ['L', .01, 'সেন্টিমিটার|সে\\.? ?মি\\.?|cm'], ['L', .001, 'মিলিমিটার|মি\\.? ?মি\\.?|mm'], ['T', 60, 'মিনিট|min'], ['L', 1, 'মিটার|মি\\.?|m'],
+      ['W', 1, 'কিলোগ্রাম|কেজি|কি\\.? ?গ্রা\\.?|kg'], ['W', 100, 'কুইন্টাল'], ['W', .001, 'গ্রাম|গ্রা\\.?|gm?'],
+      ['T', 3600, 'ঘণ্টা|ঘন্টা|hours?|hr'], ['T', 1, 'সেকেন্ড|সে\\.?|sec'], ['D', 1, 'দিন|days?'], ['Y', 12, 'বছর|বৎসর|years?'], ['Y', 1, 'মাস|months?'],
+      ['M', 1, 'টাকা|৳|taka|tk\\.?'], ['M', .01, 'পয়সা'], ['V', 1, 'লিটার|লি\\.?|l'], ['V', .001, 'মিলিলিটার|মি\\.? ?লি\\.?|ml'], ['P', 1, '%|শতাংশ|পারসেন্ট|percent']
+    ].map(u => [u[0], u[1], new RegExp('^\\s*(?:' + u[2].normalize('NFC') + ')(?:ে|ের|এ|র|য়|তে)?(?![a-z\\u0981-\\u09e3])'.normalize('NFC'))]);
+    function smQty(x) {
+      const out = [], re = /-?\d+(?:\.\d+)?/g;
+      let m, prevEnd = -1;
+      while ((m = re.exec(x))) {
+        let v = +m[0], rest = x.slice(re.lastIndex), used = 0, k;
+        if ((k = rest.match(/^\s*(হাজার|লক্ষ|লাখ|কোটি)/))) { v *= { 'হাজার': 1e3, 'লক্ষ': 1e5, 'লাখ': 1e5, 'কোটি': 1e7 }[k[1]]; used = k[0].length; }
+        const p = rest.slice(used).match(/^\s*(বর্গ|ঘন(?!্))\s*/);
+        if (p) used += p[0].length;
+        let q = { v, d: '', b: v }, len = 0;
+        for (const [d, f, r] of SM_UNITS) {
+          const h = rest.slice(used).match(r);
+          if (h) { const pw = p ? (p[1] === 'বর্গ' ? 2 : 3) : 1; q = { v, d: d + pw, b: v * Math.pow(f, pw) }; len = h[0].length; break; }
+        }
+        const last = out[out.length - 1];
+        /* ১ ঘণ্টা ৩০ মিনিট → একটি মান */
+        if (last && q.d && last.d === q.d && /^\s*(এবং|ও)?\s*$/.test(x.slice(prevEnd, m.index))) { last.b += q.b; last.v = NaN; }
+        else out.push(q);
+        prevEnd = re.lastIndex + used + len;
       }
+      return out;
+    }
+    function smAutoCheck(it, mine) {
+      const e = smAnsNorm(it.a), u = smAnsNorm(mine).trim();
+      if (!u) return false;
+      const flat = x => x.replace(/[\s।,;:.'"()=-]+/g, '');
+      if (flat(u) === flat(e)) return true;
+      const en = smQty(e);
+      if (en.length && !/[√²³^]|[a-z]\s*[+*=-]|\d[a-z]\b(?<!\d[ml])/.test(e)) {
+        const un = smQty(u.split('\n').pop().split('=').pop()); /* শেষ লাইনের ফলাফল */
+        const near = (a, b) => Math.abs(a - b) <= Math.max(.006, Math.abs(a) * 1e-6);
+        return un.length <= en.length && en.every(a => un.some(b => (a.d && b.d) ? a.d === b.d && near(a.b, b.b) : near(a.v, b.v)));
+      }
+      return flat(e).length > 1 && flat(u).includes(flat(e));
+    }
+    function smVerdictHtml(j) {
+      const ok = SM.test.marks[j] === true;
+      return `<b style="color:${ok ? '#0a6b3d' : '#c62828'}">${ok ? '✅ সঠিক হয়েছে' : '❌ ভুল হয়েছে'}</b><button type="button" style="border:0;background:none;color:#555;text-decoration:underline;font:inherit;font-size:.82rem;cursor:pointer" onclick="smMark(${j})">যাচাই ভুল হলে বদলান</button>`;
+    }
+    function smMark(j) {
+      const t = SM.test; if (!t) return;
+      t.marks[j] = !t.marks[j];
+      const box = document.querySelector('#smRq' + j + ' .sm-mark');
+      if (box) box.innerHTML = smVerdictHtml(j);
       smUpdateScore();
     }
     function smUpdateScore() {
       const t = SM.test, el = document.getElementById('smScore'); if (!t || !el) return;
       const right = t.marks.filter(m => m === true).length, done = t.marks.filter(m => m !== null).length;
       const pct = t.qs.length ? Math.round(right * 100 / t.qs.length) : 0;
-      el.innerHTML = `<b>স্কোর: ${bn(right)} / ${bn(t.qs.length)}</b> (${bn(pct)}%)<br>⏱ সময় লেগেছে ${smMMSS(t.used)} · মূল্যায়ন করা হয়েছে ${bn(done)}/${bn(t.qs.length)}টি`;
+      el.innerHTML = `<b>স্কোর: ${bn(right)} / ${bn(t.qs.length)}</b> (${bn(pct)}%)<br>⏱ সময় লেগেছে ${smMMSS(t.used)}`;
       if (t.histId) {
         const l = smHistLoad(), e = l.find(x => x.id === t.histId);
         if (e) { e.right = done === t.qs.length ? right : (done ? right : null); smHistSave(l); }
@@ -13710,6 +13768,39 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .sm-btns .qm-gs-btn{border:1px solid #d5dbe5;background:#f8fafc;color:#1e293b;padding:7px 12px;font-size:.9rem}
 .sm-btns .qm-gs-btn:hover{border-color:#94a3b8}
 </style>
+<style id="sm-hero-style">
+/* সলিড ম্যাথ: হোমপেইজের ব্যানারের ধাঁচে */
+#smOv .sm-hero{color:var(--text-main);margin-bottom:16px}
+#smOv .sm-hero .smh-title{color:var(--primary);font-weight:700;margin-bottom:6px}
+#smOv .sm-hero .hero-quote{color:var(--text-main)}
+#smOv .sm-hero .smh-sub{color:var(--text-muted);margin:0 0 14px;line-height:1.6}
+#smOv .sm-hero .sm-search{background:var(--bg-surface);color:var(--text-main);border-color:var(--border);margin-bottom:14px}
+#smOv .sm-hero .smh-test{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:14px}
+#smOv .sm-hero .smh-test b{display:block}
+#smOv .sm-hero .smh-test small{color:var(--text-muted)}
+@media (max-width:600px){#smOv .sm-hero .smh-test .qm-btn{width:100%}}
+</style>
+<style id="sm-grid-style">
+/* সলিড ম্যাথ: অধ্যায়ের কার্ড, ডেস্কটপে দুই কলাম */
+#smOv .qm-body:has(.smg){--qm-w:1000px}
+.smg{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}
+@media (min-width:720px){.smg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#smOv .smg-card{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--hero-gradient);color:var(--text-main);box-shadow:var(--card-shadow)}
+.smg-head{display:flex;align-items:flex-start;gap:10px;flex:1}
+#smOv .smg-no{flex:none;min-width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--bg-surface);color:var(--primary);font-weight:800}
+.smg-name{flex:1;min-width:0;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+#smOv .smg-name small{display:block;font-weight:400;font-size:.86rem;color:var(--text-muted)}
+#smOv .smg-pc{color:var(--primary);font-weight:700;font-size:.9rem}
+.smg-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#smOv .smg-acts .qm-btn{padding:7px 6px;font-size:.9rem}
+#smOv .smg-acts .qm-btn.sm-go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+</style>
+<style id="sm-test-sticky">
+/* মডেল টেস্ট: নাম ও টাইমারের বার একদম উপরে আটকে থাকবে */
+#smOv #smBody.sm-test-view{padding-top:0}
+#smOv #smBody.sm-test-view .sm-bar{top:0;margin:0 -16px 12px;padding:12px 16px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+</style>
+<style>.sm-mark{align-items:center;gap:12px!important}</style>
 </body>
 
 </html>
