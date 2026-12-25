@@ -873,6 +873,26 @@
       font-weight: 700;
     }
 
+    .home-timer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 7px 18px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--bg-surface);
+      font: inherit;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+    }
+
+    .home-timer-btn:hover { filter: brightness(1.08); }
+    .home-timer-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
     .shortcut-header {
       display: flex;
       align-items: center;
@@ -4329,8 +4349,10 @@
     #smOv .qm-gs { margin: 8px 0 0 28px }
 
     /* ════════ ম্যাথ সূত্র: ভাইভা পেজের মতো ডিজাইন, সব স্ক্রিনে ১ কলাম ════════ */
+    #fwBody .cards-flow-grid,
     #fmBody .cards-flow-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px }
     #fmBody .card-answer-content { font-size: 1.08rem }
+    #fwBody .card-answer-content { font-size: 1.08rem; line-height: 1.8 }
     .sm-bar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid #ddd; padding: 8px 0; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap }
     #smBody.sm-ch-view { padding-top: 0 }
     #smBody.sm-ch-view .sm-bar { margin: 0 -16px 12px; padding: 10px 16px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.08); display: block }
@@ -5257,6 +5279,7 @@
           </div>
           <div class="hero-dua-dots" id="heroDuaDots"></div>
         </div>
+        <button type="button" class="home-timer-btn" onclick="openStudyTimer()">⏱️ স্টাডি টাইমার</button>
       </div>
 
       <!-- Section 1: Overview -->
@@ -5354,19 +5377,9 @@
         <div class="dash-section-label">
           <span class="dash-section-icon">🛠️</span>
           <span>অনুশীলন ও সরঞ্জাম</span>
-          <span class="dash-section-hint">— স্টাডি টাইমার, সলিড ম্যাথ ও প্রশ্নপত্র তৈরি</span>
+          <span class="dash-section-hint">— সলিড ম্যাথ, সূত্র ও ফোকাস রাইটিং</span>
         </div>
         <div class="study-shortcuts-grid">
-          <div class="shortcut-card shortcut-hl" onclick="openStudyTimer()">
-            <div class="shortcut-header">
-              <div class="shortcut-card-icon" style="background:var(--primary-soft);color:var(--primary);">⏱️</div>
-              <span style="font-size:1rem;color:var(--text-muted)">ফোকাস ও সময় ট্র্যাকার</span>
-            </div>
-            <div class="shortcut-title">স্টাডি টাইমার</div>
-            <div class="shortcut-desc">স্টপওয়াচ ও ফোকাস টাইমার, বিষয়ভিত্তিক পড়ার হিসাব, সাপ্তাহিক-মাসিক পরিসংখ্যান, Habit Tracker এবং পড়ার রুটিন।</div>
-            <div class="shortcut-footer"><span>পড়া শুরু করুন</span> →</div>
-          </div>
-
           <div class="shortcut-card shortcut-hl" onclick="smOpen()">
             <div class="shortcut-header">
               <div class="shortcut-card-icon stat-teal">🧮</div>
@@ -5377,6 +5390,37 @@
             <div class="shortcut-footer"><span>ম্যাথ প্র্যাকটিস করুন</span> →</div>
           </div>
 
+          <div class="shortcut-card shortcut-fm" onclick="fmOpen()">
+            <div class="shortcut-header">
+              <div class="shortcut-card-icon" style="background:#f59e0b;color:#fff;">📐</div>
+              <span style="font-size:1rem;color:var(--text-muted)">গণিতের সূত্র</span>
+            </div>
+            <div class="shortcut-title">ম্যাথ সূত্র</div>
+            <div class="shortcut-desc">অধ্যায় অনুযায়ী গণিতের গুরুত্বপূর্ণ সূত্র এক জায়গায় পড়ুন। সূত্রগুলো শুধু এখানেই দেখা যায়।</div>
+            <div class="shortcut-footer"><span>সূত্র পড়ুন</span> →</div>
+          </div>
+
+          <div class="shortcut-card shortcut-fm" onclick="fwOpen()">
+            <div class="shortcut-header">
+              <div class="shortcut-card-icon" style="background:#f59e0b;color:#fff;">✍️</div>
+              <span style="font-size:1rem;color:var(--text-muted)">লিখিত প্রস্তুতি</span>
+            </div>
+            <div class="shortcut-title">ফোকাস রাইটিং ও টীকা</div>
+            <div class="shortcut-desc">গুরুত্বপূর্ণ ফোকাস রাইটিং ও টীকা এক জায়গায় পড়ুন।</div>
+            <div class="shortcut-footer"><span>লেখাগুলো পড়ুন</span> →</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Section 4: মক টেস্ট, ম্যাথ সূত্র ও ভাইভা (ডেস্কটপে ৩ কলাম) -->
+      <div class="dash-block dash-sec-exam">
+        <div class="dash-section-label">
+          <span class="dash-section-icon">🎯</span>
+          <span>পরীক্ষা ও ভাইভা</span>
+          <span class="dash-section-hint">— প্রশ্নপত্র তৈরি, মক টেস্ট ও ভাইভা প্রস্তুতি</span>
+        </div>
+        <div class="study-shortcuts-grid">
           <div class="shortcut-card shortcut-hl" onclick="openQM()">
             <div class="shortcut-header">
               <div class="shortcut-card-icon" style="background:#fff;border:1px solid #ddd;color:#111;">🧾</div>
@@ -5387,17 +5431,7 @@
             </div>
             <div class="shortcut-footer"><span>প্রশ্নপত্র বানান</span> →</div>
           </div>
-        </div>
-      </div>
 
-      <!-- Section 4: মক টেস্ট, ম্যাথ সূত্র ও ভাইভা (ডেস্কটপে ৩ কলাম) -->
-      <div class="dash-block dash-sec-exam">
-        <div class="dash-section-label">
-          <span class="dash-section-icon">🎯</span>
-          <span>পরীক্ষা ও ভাইভা</span>
-          <span class="dash-section-hint">— মক টেস্ট, ম্যাথ সূত্র ও ভাইভা প্রস্তুতি</span>
-        </div>
-        <div class="study-shortcuts-grid">
           <div class="shortcut-card" onclick="openExamView()">
             <div class="shortcut-header">
               <div class="shortcut-card-icon stat-green">📝</div>
@@ -5406,16 +5440,6 @@
             <div class="shortcut-title">মক টেস্ট ও পরীক্ষা</div>
             <div class="shortcut-desc">উত্তর লিখলে বানানসহ নির্ভুলতা যাচাই হবে অথবা সরাসরি উত্তর দেখা যাবে।</div>
             <div class="shortcut-footer"><span>টেস্ট শুরু করুন</span> →</div>
-          </div>
-
-          <div class="shortcut-card shortcut-fm" onclick="fmOpen()">
-            <div class="shortcut-header">
-              <div class="shortcut-card-icon" style="background:#f59e0b;color:#fff;">📐</div>
-              <span style="font-size:1rem;color:var(--text-muted)">গণিতের সূত্র</span>
-            </div>
-            <div class="shortcut-title">ম্যাথ সূত্র</div>
-            <div class="shortcut-desc">অধ্যায় অনুযায়ী গণিতের গুরুত্বপূর্ণ সূত্র এক জায়গায় পড়ুন। সূত্রগুলো শুধু এখানেই দেখা যায়।</div>
-            <div class="shortcut-footer"><span>সূত্র পড়ুন</span> →</div>
           </div>
 
           <div class="shortcut-card" onclick="vivaOpen()">
@@ -5603,6 +5627,31 @@
           </div>
         </div>
         <div id="fmBody" class="compact-table-mode"></div>
+      </div>
+    </section>
+
+    <section class="view-panel" id="view-focus">
+      <div class="study-hub-container">
+        <div class="study-control-bar">
+          <div class="study-filters-row">
+            <div class="topic-info-wrap">
+              <div class="topic-icon-bubble">✍️</div>
+              <div>
+                <h3 class="topic-name">ফোকাস রাইটিং ও টীকা</h3>
+                <span class="topic-item-count" id="fwCount"></span>
+              </div>
+            </div>
+            <div class="viva-btns">
+              <button type="button" class="btn-secondary" onclick="switchTab('dashboard')">← ড্যাশবোর্ড</button>
+              <button type="button" class="btn-secondary" id="fwRefreshBtn" onclick="fwRefresh(true)">🔄 আপডেট</button>
+            </div>
+          </div>
+          <div class="viva-tools">
+            <input type="search" class="viva-search" id="fwSearch" placeholder="🔍 লেখা খুঁজুন..." oninput="fwSearch(this.value)" autocomplete="off">
+            <button type="button" class="btn-secondary" id="fwAllBtn" onclick="fwToggleAll()">🙈 সব লেখা লুকান</button>
+          </div>
+        </div>
+        <div id="fwBody" class="compact-table-mode"></div>
       </div>
     </section>
 
@@ -6209,6 +6258,11 @@
       if (tabId === 'formula') {
         document.querySelectorAll('#tabBtn-dashboard, #mNav-dashboard').forEach(b => b.classList.add('active'));
         try { fmEnter(); } catch (e) { console.error('fmEnter err', e); }
+      }
+
+      if (tabId === 'focus') {
+        document.querySelectorAll('#tabBtn-dashboard, #mNav-dashboard').forEach(b => b.classList.add('active'));
+        try { fwEnter(); } catch (e) { console.error('fwEnter err', e); }
       }
 
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -8145,7 +8199,7 @@
     function driveDayFiles(list) {
       if (!Array.isArray(list)) return list;
       /* নামে routine বা viva থাকলেই বাদ (viva (1).json, Routine_Short, এক্সটেনশন ছাড়া নামও ধরা পড়বে) */
-      const isOther = f => /routine|viva/i.test((f && f.name) || '') || /^\s*day0*10[01](\s*\(\d+\))?(\.json)?\s*$/i.test((f && f.name) || '');
+      const isOther = f => /routine|viva|^\s*focus(\s*\(\d+\))?(\.json)?\s*$/i.test((f && f.name) || '') || /^\s*day0*10[01](\s*\(\d+\))?(\.json)?\s*$/i.test((f && f.name) || '');
       const out = list.filter(f => !isOther(f));
       try { console.info('ড্রাইভ সিংক — দিনের ফাইল:', out.map(f => f && f.name), '| বাদ:', list.filter(isOther).map(f => f && f.name)); } catch (e) { }
       return out;
@@ -8737,6 +8791,125 @@
       const u = window.__fmUi; u.allHidden = !u.allHidden; u.hidden = {};
       if (u.allHidden) fmState().topics.forEach((t, ti) => t.items.forEach((x, ii) => { u.hidden[ti + '_' + ii] = true; }));
       fmRender();
+    }
+
+    /* ════════════════════════════════════════════════
+       ফোকাস রাইটিং ও টীকা — Drive-এর focus.json থেকে
+       আলাদা সংরক্ষণ (ds_focus): দিন/টপিক/সার্চ/পরীক্ষা/রিভিশনে আসে না
+    ════════════════════════════════════════════════ */
+    window.__fw = window.__fw || { topics: [], q: '', hidden: {}, allHidden: false };
+    function fwNormalize(data) {
+      const pick = (o, keys) => { for (const k of keys) { const v = o[k]; if (v != null && v !== '') return (Array.isArray(v) ? v.join('\n') : String(v)).trim(); } return ''; };
+      const items = arr => (Array.isArray(arr) ? arr : []).map(it => {
+        if (!it || typeof it !== 'object') return null;
+        const q = pick(it, ['q', 'title', 'topic', 'question']);
+        const a = pick(it, ['a', 'content', 'text', 'body', 'note', 'answer']);
+        return (q || a) ? { q, a } : null;
+      }).filter(Boolean);
+      const group = (t, i) => ({ title: String((t && t.title) || '').trim() || ('অংশ ' + toBengaliNumber(i + 1)), icon: (t && t.icon) || '', items: items(t && t.items) });
+      let list = [];
+      if (data && Array.isArray(data.topics)) list = data.topics.map(group);
+      else if (Array.isArray(data) && data[0] && Array.isArray(data[0].items)) list = data.map(group);
+      else list = [{ title: 'ফোকাস রাইটিং ও টীকা', icon: '', items: items(Array.isArray(data) ? data : (data && data.items)) }];
+      return list.filter(t => t.items.length);
+    }
+    async function fwRefresh(manual) {
+      const btn = document.getElementById('fwRefreshBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ আনা হচ্ছে...'; }
+      try {
+        const inp = document.getElementById('driveFolderUrl');
+        const folderId = extractFolderId((inp ? inp.value.trim() : '') || localStorage.getItem('ds_folder') || '');
+        if (!folderId) throw new Error('nofolder');
+        const lr = await fetch(`${APPS_SCRIPT_URL}?folderId=${folderId}`);
+        if (!lr.ok) throw new Error('list');
+        const files = await lr.json();
+        const f = Array.isArray(files) ? files.find(x => /^focus(\.json)?$/i.test(String((x && x.name) || '').trim())) : null;
+        if (!f) throw new Error('nofile');
+        const r = await fetch(`${APPS_SCRIPT_URL}?fileId=${f.id}`);
+        if (!r.ok) throw new Error('file');
+        const topics = fwNormalize(await r.json());
+        if (!topics.length) throw new Error('badformat');
+        window.__fw.topics = topics;
+        try { localStorage.setItem('ds_focus', JSON.stringify(topics)); } catch (e) { }
+        if (manual) toast('✅ ' + toBengaliNumber(topics.reduce((n, t) => n + t.items.length, 0)) + 'টি লেখা আপডেট হয়েছে');
+      } catch (e) {
+        toast({
+          nofolder: 'গুগল ড্রাইভ ফোল্ডারের সঠিক লিংক দিন (সিংক সেটিংসে)',
+          nofile: 'ড্রাইভ ফোল্ডারে focus.json ফাইল পাওয়া যায়নি',
+          badformat: 'focus.json-এর ফরম্যাট ঠিক নেই — topics → items → {q, a} থাকতে হবে'
+        }[e && e.message] || 'লেখা আনতে সমস্যা হয়েছে! ইন্টারনেট চেক করুন।', true);
+      } finally {
+        fwRender();
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 আপডেট'; }
+      }
+    }
+    function fwOpen() { switchTab('focus'); }
+    function fwEnter() {
+      const u = window.__fw; u.q = ''; u.hidden = {}; u.allHidden = false;
+      try { const v = JSON.parse(localStorage.getItem('ds_focus') || '[]'); if (Array.isArray(v) && v.length) u.topics = v; } catch (e) { }
+      const si = document.getElementById('fwSearch'); if (si) si.value = '';
+      fwRender();
+      if (!u.topics.length) fwRefresh(false);
+    }
+    function fwSearch(v) { window.__fw.q = v || ''; fwRender(); }
+    function fwRender() {
+      const body = document.getElementById('fwBody'); if (!body) return;
+      const cnt = document.getElementById('fwCount'), u = window.__fw;
+      const ab = document.getElementById('fwAllBtn'); if (ab) ab.textContent = u.allHidden ? '👁 সব লেখা দেখান' : '🙈 সব লেখা লুকান';
+      if (!u.topics.length) {
+        if (cnt) cnt.textContent = '';
+        body.innerHTML = '<div class="viva-empty">এখনো কোনো লেখা নেই।<br>গুগল ড্রাইভ ফোল্ডারে <code>focus.json</code> ফাইল রাখুন, তারপর উপরের <b>🔄 আপডেট</b> চাপুন।</div>';
+        return;
+      }
+      const q = u.q.trim().toLowerCase();
+      let total = 0, shown = 0;
+      const html = u.topics.map((t, ti) => {
+        let h = '', n = 0;
+        t.items.forEach((it, ii) => {
+          total++;
+          if (q && (it.q + ' ' + it.a).toLowerCase().indexOf(q) < 0) return;
+          shown++; n++;
+          const key = ti + '_' + ii, on = !u.hidden[key];
+          h += `
+            <div class="study-item-card ${on ? 'is-revealed' : ''}" id="wcard-${key}">
+              <div class="card-top-row">
+                <div class="question-wrap"><div class="card-question-text">${formatText(it.q || it.a, '')}</div></div>
+              </div>
+              ${it.q && it.a ? `<div class="card-answer-box">
+                <button class="card-answer-toggle-btn ${on ? 'on' : ''}" onclick="fwToggle('${key}')" aria-label="লেখা দেখুন/লুকান">${on ? EYE_OFF_SVG : EYE_SVG}</button>
+                <div class="card-answer-content ${on ? 'revealed' : ''}" id="wans-${key}"><div>${formatText(it.a, '')}</div></div>
+              </div>` : ''}
+            </div>`;
+        });
+        if (!n) return '';
+        return `
+        <section class="topic-section">
+          <div class="topic-header-bar">
+            <div class="topic-info-wrap">
+              <div class="topic-icon-bubble">${esc(t.icon || '✍️')}</div>
+              <div><h3 class="topic-name">${esc(t.title)}</h3><span class="topic-item-count">${toBengaliNumber(n)}টি লেখা</span></div>
+            </div>
+          </div>
+          <div class="cards-flow-grid">${h}</div>
+        </section>`;
+      }).join('');
+      if (cnt) cnt.textContent = q ? ('মিলেছে ' + toBengaliNumber(shown) + 'টি / মোট ' + toBengaliNumber(total) + 'টি লেখা') : (toBengaliNumber(total) + 'টি লেখা');
+      body.innerHTML = html || '<div class="viva-empty">কোনো লেখা মেলেনি।</div>';
+    }
+    function fwToggle(key) {
+      const u = window.__fw;
+      if (u.hidden[key]) delete u.hidden[key]; else u.hidden[key] = true;
+      const on = !u.hidden[key];
+      const card = document.getElementById('wcard-' + key), ans = document.getElementById('wans-' + key);
+      const btn = card ? card.querySelector('.card-answer-toggle-btn') : null;
+      if (card) card.classList.toggle('is-revealed', on);
+      if (ans) ans.classList.toggle('revealed', on);
+      if (btn) { btn.innerHTML = on ? EYE_OFF_SVG : EYE_SVG; btn.classList.toggle('on', on); }
+    }
+    function fwToggleAll() {
+      const u = window.__fw; u.allHidden = !u.allHidden; u.hidden = {};
+      if (u.allHidden) u.topics.forEach((t, ti) => t.items.forEach((x, ii) => { u.hidden[ti + '_' + ii] = true; }));
+      fwRender();
     }
 
     /* ════════════════════════════════════════════════
@@ -13857,7 +14030,7 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 (function () {
   /* অ্যাপের সব ডেটা সিঙ্ক হবে; বাদ: ডিভাইস-নির্ভর সেটিংস, ড্রাইভ থেকে আসা ক্যাশ ও গোপন API key */
   const OWN = /^(ds_|qm_|sm_|stm|hs_|study|dainik_)/;
-  const SKIP = /^(ds_(d|filemap|modtime|formula|viva|folder|auto_last|refresh_pos|wake|audio_cfg|audio_vol)|qm_gem_key|hs_(fired|ring|seen)|dainik_(pwa_snooze|layout_mode))$/;
+  const SKIP = /^(ds_(d|filemap|modtime|formula|focus|viva|folder|auto_last|refresh_pos|wake|audio_cfg|audio_vol)|qm_gem_key|hs_(fired|ring|seen)|dainik_(pwa_snooze|layout_mode))$/;
   const synced = k => OWN.test(k) && !SKIP.test(k);
   const ls = localStorage, set = Storage.prototype.setItem, del = Storage.prototype.removeItem;
   const meta = () => { try { return JSON.parse(ls.getItem('hsync_meta')) || {}; } catch (e) { return {}; } };
