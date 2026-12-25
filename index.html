@@ -9802,6 +9802,12 @@
       const box = btn.closest('.qm-gs'), k = btn.dataset.q;
       const chat = qmGem.chats[k] || (qmGem.chats[k] = { q: decodeURIComponent(k), a: decodeURIComponent(btn.dataset.a || ''), hist: [], busy: false, err: '' });
       box._chat = chat;
+      /* দ্বিতীয় ক্লিকে সমাধান লুকাও, আবার ক্লিকে দেখাও */
+      if (!btn.dataset.lbl) btn.dataset.lbl = btn.textContent;
+      const o = box.querySelector('.qm-gs-out');
+      if (o && o.style.display !== 'none') { o.style.display = 'none'; btn.textContent = btn.dataset.lbl; return; }
+      if (o) o.style.display = '';
+      btn.textContent = '🙈 জেমিনি সমাধান লুকান';
       if (!qmGemGet('qm_gem_key', '').trim()) { qmGemSettings(box); return; }
       if (!chat.hist.length && !chat.busy) qmGemAsk(box, qmGemFirstPrompt(chat)); else qmGemRender(box);
     }
@@ -9817,7 +9823,7 @@
         <div class="row"><button type="button" class="pri" onclick="qmGemSave(this)">💾 সেভ করুন</button><button type="button" onclick="qmGemResetInst(this)">↩️ ইনস্ট্রাকশন ডিফল্ট</button><button type="button" onclick="qmGemClose(this)">বন্ধ</button></div></div>`;
     }
     function qmGemResetInst(btn) { btn.closest('.qm-gs').querySelector('.gi').value = QM_GEM_DEF_INST; }
-    function qmGemClose(btn) { const o = btn.closest('.qm-gs-out'); if (o) o.remove(); }
+    function qmGemClose(btn) { const o = btn.closest('.qm-gs-out'); if (!o) return; const g = o.closest('.qm-gs').querySelector('.qm-gs-gem'); if (g && g.dataset.lbl) g.textContent = g.dataset.lbl; o.remove(); }
     function qmGemSave(btn) {
       const box = btn.closest('.qm-gs'), g = s => box.querySelector(s);
       const key = g('.gk').value.trim();
@@ -11083,7 +11089,7 @@
       h += `<input type="search" class="sm-search" placeholder="🔍 সব চ্যাপ্টারে প্রশ্ন বা উত্তর খুঁজুন..." value="${esc(SM.q).replace(/"/g, '&quot;')}" oninput="smHomeSearch(this.value)" autocomplete="off">`;
       h += `<div class="sm-found" id="smFound"></div><div id="smHits"></div><div id="smHomeList">`;
       h += `<div class="sm-rand"><div><b>🎲 র‍্যান্ডম মডেল টেস্ট</b><small>যেকোনো চ্যাপ্টার থেকে ${bn(Math.min(SM_PER_TEST, total))}টি প্রশ্ন · ${bn(SM_TEST_MIN)} মিনিট</small></div><button type="button" class="qm-btn main" onclick="smStartTest(null)">পরীক্ষা শুরু করুন</button></div>`;
-      h += `<div class="sm-h">📚 চ্যাপ্টারসমূহ</div>`;
+      h += `<div class="sm-h" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>📚 চ্যাপ্টারসমূহ</span><button type="button" class="qm-btn" onclick="smProgResetAll()">↺ সব অধ্যায় রিসেট</button></div>`;
       chs.forEach((c, i) => {
         const n = Math.min(SM_PER_TEST, c.items.length), sv = smSolvedCount(c), pc = Math.round(sv * 100 / c.items.length);
         h += `<div class="sm-card"><div class="sm-ch"><div class="sm-ch-name">${bn(i + 1)}. ${esc(c.name)}<span class="sm-ch-cnt">${bn(c.items.length)}টি প্রশ্ন · সল্ভ ${bn(sv)} · বাকি ${bn(c.items.length - sv)}</span></div><div class="sm-acts"><button type="button" class="qm-btn" onclick="smOpenChapter(${i})">📖 প্রশ্ন-উত্তর</button><button type="button" class="qm-btn sm-go" onclick="smStartTest(${i})">📝 মডেল টেস্ট (${bn(n)}টি)</button></div></div><div class="sm-mini"><div class="sm-track"><div class="sm-fill" style="width:${pc}%"></div></div></div></div>`;
@@ -11251,6 +11257,13 @@
       const body = document.getElementById('smBody'), el = document.getElementById('smQ' + j), bar = body.querySelector('.sm-bar');
       if (!el) return;
       body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - (bar ? bar.offsetHeight : 0) - 8;
+    }
+    async function smProgResetAll() {
+      if (!await showAppConfirm('সব অধ্যায়ের সল্ভ-প্রগ্রেস একসাথে মুছে নতুন করে শুরু করবেন?\nএটি আর ফেরানো যাবে না।')) return;
+      const top = document.getElementById('smBody').scrollTop;
+      smProgSave({}); smRender();
+      document.getElementById('smBody').scrollTop = top;
+      toast('↺ সব অধ্যায়ের অগ্রগতি রিসেট হয়েছে');
     }
     function smProgReset() {
       const c = smChapters()[SM.ch]; if (!c) return;
@@ -13676,6 +13689,27 @@ input[type=text]{padding:12px 14px}
   fr.srcdoc=document.getElementById('hsAlarmSrc').textContent.split('<\\/script').join('<\/script');
 })();
 </script>
+<style id="btn-unify">
+/* সব বাটনের একরকম আকার; মুছে দিলে আগের ডিজাইন ফিরে আসবে */
+.qm-btn,.btn-primary,.btn-secondary,.action-btn-sm,.chip-btn,.card-answer-toggle-btn,.tracker-reset-btn,.study-reset-btn,.app-confirm-btn{
+  border-radius:10px!important;box-shadow:none;font-weight:600;line-height:1.35;min-height:38px;
+  transition:background-color .15s,border-color .15s}
+button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+/* সাদা পপআপের বাটন: শান্ত ধূসর বর্ডার, প্রধান কাজে একটাই নীল */
+.qm-btn{border-color:#d5dbe5;background:#fff;color:#1e293b;padding:7px 14px;font-size:.95rem}
+.qm-btn:hover:not(:disabled){background:#f1f5f9;border-color:#94a3b8}
+.qm-btn.main,.qm-btn.sm-go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.qm-btn.main:hover:not(:disabled),.qm-btn.sm-go:hover:not(:disabled){background:#1e40af;border-color:#1e40af}
+.sm-prog-row .sm-acts .qm-btn{min-height:34px}
+@media (max-width:600px){
+  .sm-card .sm-acts{width:100%}
+  .sm-card .sm-acts .qm-btn{flex:1}
+}
+/* জেমিনি বাটন: নতুন ডিজাইন */
+.qm-gs-btn{border-radius:10px!important;font-weight:600;line-height:1.35;min-height:38px;transition:background-color .15s,border-color .15s}
+.sm-btns .qm-gs-btn{border:1px solid #d5dbe5;background:#f8fafc;color:#1e293b;padding:7px 12px;font-size:.9rem}
+.sm-btns .qm-gs-btn:hover{border-color:#94a3b8}
+</style>
 </body>
 
 </html>
