@@ -13801,6 +13801,81 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 #smOv #smBody.sm-test-view .sm-bar{top:0;margin:0 -16px 12px;padding:12px 16px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 </style>
 <style>.sm-mark{align-items:center;gap:12px!important}</style>
+<button type="button" id="hsyncBtn" title="ল্যাপটপ ও মোবাইলের হিস্টোরি সিঙ্ক" style="position:fixed;left:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:300;border:1px solid var(--border);border-radius:999px;background:var(--bg-surface);color:var(--text-main);padding:8px 12px;font:inherit;font-size:.85rem;cursor:pointer">☁️ সিঙ্ক</button>
+<script>
+/* ── হিস্টোরি সিঙ্ক: Drive-এর study-history.txt ── */
+(function () {
+  const KEYS = ['sm_prog_v1', 'sm_hist_v1', 'ds_progress', 'ds_fav', 'qm_history_v1', 'ds_tracker', 'ds_tracker_short'];
+  const ls = localStorage, set = Storage.prototype.setItem, del = Storage.prototype.removeItem;
+  const meta = () => { try { return JSON.parse(ls.getItem('hsync_meta')) || {}; } catch (e) { return {}; } };
+  const saveMeta = m => set.call(ls, 'hsync_meta', JSON.stringify(m));
+  let timer, busy = false;
+  function touched(k) {
+    const m = meta(); m[k] = Date.now(); saveMeta(m);
+    clearTimeout(timer); timer = setTimeout(() => sync(false), 4000);
+  }
+  Storage.prototype.setItem = function (k, v) {
+    const diff = this === ls && KEYS.includes(k) && this.getItem(k) !== String(v);
+    set.call(this, k, v); if (diff) touched(k);
+  };
+  Storage.prototype.removeItem = function (k) {
+    const had = this === ls && KEYS.includes(k) && this.getItem(k) !== null;
+    del.call(this, k); if (had) touched(k);
+  };
+  /* প্রথমবার: দুই ডিভাইসের পুরোনো হিস্টোরি জোড়া লাগানো */
+  function union(a, b) {
+    if (Array.isArray(a) && Array.isArray(b)) {
+      const seen = new Map(); a.concat(b).forEach(x => seen.set((x && x.id) || JSON.stringify(x), x));
+      return [...seen.values()].sort((x, y) => ((y && y.ts) || 0) - ((x && x.ts) || 0));
+    }
+    if (a && b && typeof a === 'object' && typeof b === 'object') {
+      const o = Object.assign({}, b); for (const k in a) o[k] = k in b ? union(a[k], b[k]) : a[k]; return o;
+    }
+    return a;
+  }
+  async function call(data) {
+    const r = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ password: ls.getItem('hsync_pass'), folderId: extractFolderId(ls.getItem('ds_folder') || ''), data }) });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    return j.data;
+  }
+  async function sync(manual) {
+    if (busy || !ls.getItem('hsync_pass') || (typeof SM !== 'undefined' && SM.view === 'test')) return;
+    busy = true;
+    try {
+      const remote = await call({}), m = meta(), first = !ls.getItem('hsync_done'), send = {};
+      let changed = false;
+      for (const k of KEYS) {
+        const L = ls.getItem(k), R = remote[k];
+        if (first && R && R.v !== null && L !== null && L !== R.v) {
+          let v = union(JSON.parse(L), JSON.parse(R.v));
+          if (k === 'sm_hist_v1') v = v.slice(0, 20);
+          v = JSON.stringify(v); set.call(ls, k, v); m[k] = Date.now(); send[k] = { v, t: m[k] }; changed = true;
+        } else if (R && (first || R.t > (m[k] || 0))) {
+          if (R.v !== L) { R.v === null ? del.call(ls, k) : set.call(ls, k, R.v); changed = true; }
+          m[k] = R.t;
+        } else if ((L !== null || m[k]) && (!R || m[k] > R.t)) {
+          m[k] = m[k] || Date.now(); send[k] = { v: L, t: m[k] };
+        }
+      }
+      saveMeta(m);
+      if (Object.keys(send).length) await call(send);
+      set.call(ls, 'hsync_done', '1');
+      if (manual) toast('☁️ সিঙ্ক হয়েছে');
+      if (changed) setTimeout(() => location.reload(), 600);
+    } catch (e) {
+      if (e.message === 'password') { del.call(ls, 'hsync_pass'); toast('সিঙ্ক পাসওয়ার্ড ভুল', true); }
+      else if (manual) toast('সিঙ্ক হয়নি — ইন্টারনেট, ফোল্ডার লিংক ও Apps Script দেখুন', true);
+    } finally { busy = false; }
+  }
+  document.getElementById('hsyncBtn').onclick = () => {
+    if (!ls.getItem('hsync_pass')) { const p = prompt('সিঙ্ক পাসওয়ার্ড দিন'); if (!p) return; set.call(ls, 'hsync_pass', p.trim()); }
+    sync(true);
+  };
+  window.addEventListener('load', () => sync(false));
+  document.addEventListener('visibilitychange', () => sync(false));
+})();
+</script>
 </body>
 
 </html>
