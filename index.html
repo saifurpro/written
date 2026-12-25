@@ -5960,7 +5960,11 @@
   </div>
 
   <!-- প্রশ্নপত্র: আলাদা নতুন উইন্ডো, ব্যাকগ্রাউন্ড সবসময় সাদা -->
-  <div class="qm-overlay qm-paper-ov" id="qmPaperOv">
+  <style>
+  input.qm-inst-edit { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 2px 4px; background: transparent; color: inherit; font-family: inherit; text-align: center; border: 0; border-bottom: 1px dashed #999; border-radius: 0; outline: none; }
+  input.qm-inst-edit:focus { border-bottom: 2px solid #1a73e8; }
+</style>
+<div class="qm-overlay qm-paper-ov" id="qmPaperOv">
     <div class="qm-top">
       <div class="brand-section qm-brand">
         <div class="brand-logo">📄</div>
@@ -9181,6 +9185,9 @@
     /* হেডিং: বামে টাইটেল, ডানে (১x৫ = ৫) */
     function qmSplitTitle(t) { const m = String(t).match(/^(.*?)\s*(\([০-৯0-9]+x[^()]*\))\s*$/); return m ? [m[1], m[2]] : [String(t), '']; }
     const QM_INSTITUTE = 'সলিড প্রিপারেশন';
+    let qmInstName = '', qmInstPaper = null; // এডিট করা নাম শুধু বর্তমান প্রশ্নপত্রের জন্য
+    const qmInst = () => (qmInstPaper === qmPaper && qmInstName.trim()) || QM_INSTITUTE;
+    function qmSetInst(v) { qmInstName = v; qmInstPaper = qmPaper; }
     function qmMarksText() {
       const n = qmPaper.reduce((s, p) => s + p.items.length * (p.marks || 1), 0);
       return 'পূর্ণমান: ' + bn(n);
@@ -9250,7 +9257,7 @@
         qmSyncAnsBtn();
         const pb = document.getElementById('qmPaperBody'); pb.scrollTop = 0;
         if (!qmPaper.length) { pb.innerHTML = '<div class="qm-empty">কোনো প্রশ্ন তৈরি করা যায়নি।</div>'; return; }
-        pb.innerHTML = `<div class="qm-head"><div class="qm-inst">${esc(QM_INSTITUTE)}</div><div class="qm-time">${esc(qmTimeText())}</div></div><div class="qm-cols${qmOneCol() ? ' qm-one' : ''}">` + qmPaper.map((sec, i) => {
+        pb.innerHTML = `<div class="qm-head"><input type="text" class="qm-inst qm-inst-edit" value="${esc(qmInst()).replace(/"/g, '&quot;')}" maxlength="60" aria-label="প্রতিষ্ঠানের নাম (চাপ দিয়ে পরিবর্তন করুন)" title="নাম পরিবর্তন করতে এখানে লিখুন" oninput="qmSetInst(this.value)" onblur="this.value = qmInst()" onkeydown="if (event.key === 'Enter') this.blur()"><div class="qm-time">${esc(qmTimeText())}</div></div><div class="qm-cols${qmOneCol() ? ' qm-one' : ''}">` + qmPaper.map((sec, i) => {
           const [tl, tr] = qmSplitTitle(sec.title);
           return `<div class="qm-t qm-th"><span>${bn(i + 1)}) ${esc(tl)}</span>${tr ? `<span class="qm-mk">${esc(tr)}</span>` : ''}</div>` + (qmOneCol() ? '<div class="qm-row-items">' : '') + sec.items.map((it, j) => `<div class="qm-item"><div class="qm-q"><span class="qm-ql">${QM_LETTERS[j] || bn(j + 1)})</span><span class="qm-qt">${qmFmt(it.q, kbOnIt(it, sec.title))}</span></div>` + (qmShowAns ? (qmHasMyEx(it) ? qmAnsParts(it).slice(0, 1) : qmAnsParts(it)).map(p => `<div class="qm-a">${qmFmt(p, kbOnIt(it, sec.title))}</div>`).join('') : '') + (qmShowAns && it.tid === 'math' ? `<div class="qm-gs" data-noshare="1">${qmHasMyEx(it) ? '<button type="button" class="sm-show sm-my qm-mybtn" onclick="qmToggleMyEx(this)">📝 আমার সমাধান</button>' : ''}<button type="button" class="qm-gs-btn qm-gs-gem" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" data-a="${encodeURIComponent(qmAnsParts(it).join('\n').replace(/\{\{|\}\}/g, ''))}" onclick="qmGemOpen(this)">✨ জেমিনি দিয়ে সমাধান</button><button type="button" class="qm-gs-btn" data-q="${encodeURIComponent(String(it.q).replace(/\{\{|\}\}/g, ''))}" onclick="qmGoogle(this)">🔍 গুগলে সমাধান দেখুন</button></div>` : '') + (qmShowAns && qmHasMyEx(it) ? `<div class="sm-reveal sm-ex qm-myex"><div class="sm-rv-l">${esc((it.h || [])[2] || 'সমাধান')}:</div>${smMathHtml(it.ex)}</div>` : '') + `</div>`).join('') + (qmOneCol() ? '</div>' : '');
         }).join('') + `</div>`;
@@ -9305,7 +9312,7 @@
     ══════════════════════════════════════ */
     let qmPdfCache = { key: '', blob: null }, qmSharing = false;
 
-    async function qmRenderPages() {
+    async function qmRenderPages(S = 1) {
       const W = 1588, H = 2246, M = 100, GAP = 70, LH = 1.6;
       const one = qmOneCol(), IGAP = 64; // IGAP: এক লাইনের দুই প্রশ্নের মাঝের ফাঁক
       const CW = one ? W - 2 * M : (W - 2 * M - GAP) / 2; // কলামের প্রস্থ
@@ -9314,8 +9321,8 @@
       const pages = []; let cv, ctx, y, col, top;
       const step = s => Math.round(s * LH);
       const newPage = () => {
-        cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-        ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+        cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+        ctx = cv.getContext('2d'); ctx.scale(S, S); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
         ctx.textBaseline = 'alphabetic'; pages.push({ cv, two: false });
         y = M; top = M; col = 0;
       };
@@ -9418,7 +9425,7 @@
       newPage();
       { // একদম উপরে: প্রতিষ্ঠানের নাম ও সময় (পুরো প্রস্থ জুড়ে)
         ctx.textAlign = 'center';
-        ctx.font = 'bold 60px ' + family; ctx.fillStyle = '#111'; ctx.fillText(QM_INSTITUTE, W / 2, y + 60); y += Math.round(60 * 1.45);
+        ctx.font = 'bold 60px ' + family; ctx.fillStyle = '#111'; ctx.fillText(qmInst(), W / 2, y + 60, W - 2 * M); y += Math.round(60 * 1.45);
         ctx.font = '40px ' + family; ctx.fillText(qmTimeText(), W / 2, y + 40); y += Math.round(40 * 1.5) + 14;
         ctx.fillStyle = '#ccc'; ctx.fillRect(M, y, W - 2 * M, 2); y += 36;
         ctx.textAlign = 'left'; top = y; pages[0].colTop = y;
@@ -9508,7 +9515,7 @@
     }
 
     async function qmBuildPdf() {
-      const key = JSON.stringify(qmPaper.map(s => [s.title, s.items.map(i => i.q)])) + '|' + qmShowAns + '|' + qmOneCol();
+      const key = JSON.stringify(qmPaper.map(s => [s.title, s.items.map(i => i.q)])) + '|' + qmShowAns + '|' + qmOneCol() + '|' + qmInst();
       if (qmPdfCache.key === key && qmPdfCache.blob) return qmPdfCache.blob;
       const cvs = await qmRenderPages();
       const jpegs = cvs.map(cv => {
@@ -9557,7 +9564,7 @@
     /* ── ছবি (PNG) আকারে শেয়ার: প্রতি পাতা একটা ছবি, একসাথে সব ছবি শেয়ার হয় ── */
     let qmImgCache = { key: '', files: null };
     async function qmBuildImages() {
-      const key = JSON.stringify(qmPaper.map(s => [s.title, s.items.map(i => i.q)])) + '|' + qmShowAns + '|' + qmOneCol();
+      const key = JSON.stringify(qmPaper.map(s => [s.title, s.items.map(i => i.q)])) + '|' + qmShowAns + '|' + qmOneCol() + '|' + qmInst();
       if (qmImgCache.key === key && qmImgCache.files) return qmImgCache.files;
       const cvs = await qmRenderPages();
       const files = [];
@@ -9602,27 +9609,33 @@
 
 
     /* ── যেকোনো জায়গায় শেয়ার: কপি (Ctrl+V), ড্র্যাগ-ড্রপ, ডাউনলোড — অ্যাপ/শেয়ার-সাপোর্ট ছাড়া ব্রাউজারেও চলে ── */
-    async function qmBuildOneImage() { // ক্লিপবোর্ডে একটাই ছবি রাখা যায়, তাই সব পাতা উপর-নিচে জোড়া হয়
-      const cvs = await qmRenderPages();
-      const w = Math.max(...cvs.map(c => c.width)), h = cvs.reduce((n, c) => n + c.height, 0);
-      const k = Math.min(1, 30000 / h, Math.sqrt(60e6 / (w * h))); // অনেক পাতা হলে ব্রাউজারের সীমার মধ্যে ছোট করা
-      const out = document.createElement('canvas');
-      out.width = Math.round(w * k); out.height = Math.round(h * k);
-      const c = out.getContext('2d'); c.scale(k, k);
-      let y = 0; cvs.forEach(cv => { c.drawImage(cv, 0, y); y += cv.height; });
-      const blob = await new Promise(res => out.toBlob(res, 'image/png'));
-      if (!blob) throw new Error('png');
-      return blob;
+    async function qmBuildCopyImages() { // কপির জন্য দ্বিগুণ রেজোলিউশন, প্রতি পাতা আলাদা ছবি (জোড়া লাগালে পেস্টের পর ঘোলা হয়)
+      const cvs = await qmRenderPages(2);
+      const files = [];
+      for (let i = 0; i < cvs.length; i++) {
+        const blob = await new Promise(res => cvs[i].toBlob(res, 'image/png'));
+        if (!blob) throw new Error('png');
+        files.push(new File([blob], cvs.length > 1 ? `Question-Paper-${i + 1}.png` : 'Question-Paper.png', { type: 'image/png' }));
+      }
+      return files;
     }
-    async function qmShareAnywhere() {
+    let qmCopyState = { key: '', files: null, next: 0 };
+    async function qmShareAnywhere() { // পপ-আপ ছাড়া সরাসরি কপি; একাধিক পাতা হলে প্রতি চাপে পরের পাতা
       if (qmSharing || !qmPaper.length) return;
       qmSharing = true; toast('⏳ কপি হচ্ছে…');
       try {
+        const key = JSON.stringify(qmPaper) + '|' + qmShowAns + '|' + qmOneCol() + '|' + qmInst() + '|' + qmTimeText();
+        if (qmCopyState.key !== key) qmCopyState = { key, files: null, next: 0 };
+        const st = qmCopyState;
         // ছবি তৈরি শেষ হওয়ার আগেই write() ডাকতে হয়, নইলে কিছু ব্রাউজার ক্লিকের অনুমতি হারিয়ে ফেলে
-        const png = qmBuildOneImage();
+        const png = (st.files ? Promise.resolve(st.files) : qmBuildCopyImages())
+          .then(f => (st.files = f)[st.next]);
         png.catch(() => { });
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
-        toast('✅ কপি হয়েছে — এবার পেস্ট করুন');
+        const n = st.files.length, cur = st.next + 1;
+        st.next = cur % n;
+        toast(n === 1 ? '✅ কপি হয়েছে — এবার পেস্ট করুন'
+          : `✅ পাতা ${bn(cur)}/${bn(n)} কপি হয়েছে — পেস্ট করুন` + (cur < n ? ', পরের পাতার জন্য আবার চাপুন' : ''));
       } catch (e) {
         toast('কপি হয়নি — আবার চেষ্টা করুন, অথবা "ছবি শেয়ার" ব্যবহার করুন', true);
       } finally { qmSharing = false; }
