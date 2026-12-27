@@ -14338,6 +14338,49 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
     };
   }
 
+  /* কলামের চওড়া: প্রতিটা ঘরের লেখা মেপে এমন ভাগ, যাতে টেবিলে মোট লাইন সবচেয়ে কম হয় */
+  function fitCols(s) {
+    var box = document.createElement('div');
+    box.innerHTML = '<table>' + s.head + '<tbody>' + s.rows.join('') + '</tbody></table>';
+    var ctx = document.createElement('canvas').getContext('2d'), font = size * 0.78 + 'px ' + getComputedStyle(ov).fontFamily;
+    var W = PW - 40, n = box.querySelector('tr').cells.length, min = [], max = [];
+    var rows = Array.prototype.map.call(box.querySelectorAll('tr'), function (tr) {
+      return Array.prototype.map.call(tr.cells, function (td, c) {
+        ctx.font = (td.tagName === 'TH' ? '700 ' : '') + font;
+        return td.innerHTML.split(/<br[^>]*>|<\/div>|<\/p>|<\/li>/i).map(function (h) {
+          var t = plain(h), w = ctx.measureText(t).width * 1.03 + 13;
+          max[c] = Math.max(max[c] || 0, w);
+          t.split(/\s+/).forEach(function (word) { min[c] = Math.max(min[c] || 0, ctx.measureText(word).width + 13); });
+          return w - 13;
+        });
+      });
+    });
+    var units = n <= 3 ? 50 : Math.max(25, n * 3), unit = W / units, best = null, pick = [];
+    function score() {
+      var lines = 0, short = 0, slack = Infinity;
+      for (var c = 0; c < n; c++) {
+        if (pick[c] * unit < min[c]) short += min[c] - pick[c] * unit;
+        slack = Math.min(slack, pick[c] * unit - (max[c] || 0));
+      }
+      for (var r = 0; r < rows.length; r++) {
+        var high = 1;
+        for (var k = 0; k < n; k++) {
+          var cell = rows[r][k] || [], avail = Math.max(1, pick[k] * unit - 13), count = 0;
+          for (var i = 0; i < cell.length; i++) count += Math.max(1, Math.ceil(cell[i] / avail));
+          if (count > high) high = count;
+        }
+        lines += high;
+      }
+      var v = [short, lines, -slack];
+      if (!best || v[0] < best.v[0] || (v[0] === best.v[0] && (v[1] < best.v[1] || (v[1] === best.v[1] && v[2] < best.v[2])))) best = { v: v, p: pick.slice() };
+    }
+    (function walk(c, left) {
+      if (c === n - 1) { pick[c] = left; score(); return; }
+      for (var u = 2; u <= left - 2 * (n - 1 - c); u++) { pick[c] = u; walk(c + 1, left - u); }
+    })(0, units);
+    return '<colgroup>' + best.p.map(function (u) { return '<col style="width:' + (100 * u / units).toFixed(1) + '%">'; }).join('') + '</colgroup>';
+  }
+
   /* সব সারি একবারেই মেপে পাতায় সাজানো (তাই দ্রুত) */
   function paginate(w, h) {
     var probe = el('bk-page', '<div class="bk-body"></div><div class="bk-foot">০</div>');
@@ -14356,6 +14399,7 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
       body.innerHTML = ''; body.style.fontSize = size + 'px';
     }
     source.forEach(function (s) {
+      s.cols = fitCols(s);
       var tbody = null, cont = false;
       function start() {
         var sec = document.createElement('section');
