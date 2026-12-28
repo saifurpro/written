@@ -11239,7 +11239,6 @@
     /* ── হিস্টোরি (শুধু এই ডিভাইসে, সর্বশেষ ২০টি) ── */
     function smHistLoad() { try { const v = JSON.parse(localStorage.getItem(SM_HIST_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
     function smHistSave(l) { try { localStorage.setItem(SM_HIST_KEY, JSON.stringify(l.slice(0, 20))); } catch (e) { } }
-    async function smHistClear() { if (!await showAppConfirm('সব ম্যাথ টেস্টের ফলাফল মুছে ফেলবেন?')) return; smHistSave([]); smRender(); }
 
     /* হেডারের আপডেট বাটন: ড্রাইভ থেকে শুধু day100.json এনে গণিত হালনাগাদ করে */
     async function smRefresh() {
@@ -11320,15 +11319,6 @@
         h += `<div class="smg-card"><div class="smg-head"><span class="smg-no">${bn(i + 1)}</span><div class="smg-name">${esc(c.name)}<small>${bn(c.items.length)}টি প্রশ্ন · সল্ভ ${bn(sv)} · বাকি ${bn(c.items.length - sv)}</small></div><span class="smg-pc">${bn(pc)}%</span></div><div class="sm-track"><div class="sm-fill" style="width:${pc}%"></div></div><div class="smg-acts"><button type="button" class="qm-btn" onclick="smOpenChapter(${i})">📖 প্রশ্ন-উত্তর</button><button type="button" class="qm-btn sm-go" onclick="smStartTest(${i})">📝 মডেল টেস্ট দাও</button></div></div>`;
       });
       h += `</div>`;
-      const hist = smHistLoad().slice(0, 8);
-      if (hist.length) {
-        h += `<div class="sm-h">🕘 সাম্প্রতিক টেস্ট</div><div class="sm-card">` + hist.map(e => {
-          const d = new Date(e.ts);
-          const when = bn(d.getDate()) + '/' + bn(d.getMonth() + 1) + ' ' + bn(String(d.getHours()).padStart(2, '0')) + ':' + bn(String(d.getMinutes()).padStart(2, '0'));
-          const sc = (e.right == null) ? 'মূল্যায়ন বাকি' : (bn(e.right) + '/' + bn(e.n));
-          return `<div class="sm-hrow"><span>${esc(e.ch)}</span><span>${when} · <b>${sc}</b> · ${smMMSS(e.secs || 0)}</span></div>`;
-        }).join('') + `<div style="margin-top:8px"><button type="button" class="qm-btn" onclick="smHistClear()">🗑 ফলাফল মুছুন</button></div></div>`;
-      }
       body.innerHTML = h + '</div>';
       if (SM.q) smShowHits();
     }
@@ -14038,7 +14028,16 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
   const meta = () => { try { return JSON.parse(ls.getItem('hsync_meta')) || {}; } catch (e) { return {}; } };
   const saveMeta = m => set.call(ls, 'hsync_meta', JSON.stringify(m));
   let timer, busy = false;
+  /* স্টাডি টাইমার দিনে একবার, রাত ১০টায়; মোবাইল ২ মিনিট পরে, যাতে দুই ডিভাইস একসাথে আপলোড না করে */
+  const TAT = 'hsync_timer_at', TMIN = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 2 : 0;
+  function timerDue() {
+    const now = new Date(), slot = new Date(now);
+    slot.setHours(22, TMIN, 0, 0);
+    if (now < slot) slot.setDate(slot.getDate() - 1);
+    return (Number(ls.getItem(TAT)) || 0) < slot.getTime();
+  }
   function touched(k) {
+    if (k === 'studyTimerDash_v1') return;
     const m = meta(); m[k] = Date.now(); saveMeta(m);
     if (!timer) timer = setTimeout(() => { timer = 0; sync(false); }, 8000);
   }
@@ -14133,7 +14132,10 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
       }
       saveMeta(m);
       if (Object.keys(send).length) await call(send);
-      await syncTimer(remote);
+      if (manual || timerDue()) {
+        await syncTimer(remote);
+        set.call(ls, TAT, String(Date.now()));
+      }
       set.call(ls, 'hsync_all', '1');
       if (manual) toast('☁️ সিঙ্ক হয়েছে');
       if (changed && !parse(ls.getItem(TKEY)).run) setTimeout(() => location.reload(), 600);
@@ -14148,6 +14150,7 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
   };
   window.addEventListener('load', () => sync(false));
   document.addEventListener('visibilitychange', () => sync(false));
+  setInterval(() => { if (timerDue()) sync(false); }, 60000);
 })();
 </script>
 <style id="app-dialog-style">
