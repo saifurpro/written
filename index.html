@@ -4359,7 +4359,7 @@
     .sm-bar-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap }
     .sm-prog { margin-top: 8px }
     .sm-track { height: 10px; border-radius: 999px; background: #e3e7ec; overflow: hidden }
-    .sm-fill { height: 100%; width: 0; background: linear-gradient(90deg, #0a6b3d, #2e9e63); border-radius: 999px; transition: width .35s ease }
+    .sm-fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .35s ease }
     .sm-prog-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: .9rem }
     .sm-prog-row .sm-acts .qm-btn { padding: 4px 10px; font-size: .88rem }
     .sm-mini { margin-top: 8px }
@@ -5455,12 +5455,16 @@
       </div>
 
       <!-- Section 5: অ্যালার্ম ও টাইপিং (সবার নিচে, ২ কলাম) (২ কলাম) -->
-      <div class="dash-block dash-sec-alarm">
-        <div class="dash-section-label">
+      <div class="dash-block dash-sec-alarm dash-collapsible" id="alarmBlock">
+        <div class="dash-section-label dash-toggle-head" id="alarmToggle" role="button" tabindex="0"
+          aria-expanded="false" aria-controls="alarmBody" onclick="toggleDashBlock('alarmBlock','alarmToggle')"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDashBlock('alarmBlock','alarmToggle');}">
           <span class="dash-section-icon">⏰</span>
           <span>অ্যালার্ম ও টাইপিং</span>
           <span class="dash-section-hint">— ঘুম ভাঙানো ও টাইপিং অনুশীলন</span>
+          <span class="dash-toggle-chevron" aria-hidden="true">▼</span>
         </div>
+        <div class="dash-collapse-body" id="alarmBody"><div class="dash-collapse-inner">
         <div class="study-shortcuts-grid cols-2">
           <div class="shortcut-card" onclick="hsAlarmOpen()">
             <div class="shortcut-header">
@@ -5482,6 +5486,7 @@
             <div class="shortcut-footer"><span>টাইপিং শুরু করুন</span> →</div>
           </div>
         </div>
+      </div></div>
       </div>
 
       <!-- হোমপেইজ ফুটার নোট -->
@@ -6192,12 +6197,16 @@
     /* ════════════════════════════════════════════════
        TAB & VIEW SWITCHING (ZERO MODALS)
     ════════════════════════════════════════════════ */
-    function toggleOverview() {
-      const blk = document.getElementById('overviewBlock');
-      const head = document.getElementById('overviewToggle');
+    function toggleDashBlock(blockId, headId) {
+      const blk = document.getElementById(blockId);
+      const head = document.getElementById(headId);
       if (!blk) return;
       const open = blk.classList.toggle('open');
       if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function toggleOverview() {
+      toggleDashBlock('overviewBlock', 'overviewToggle');
     }
 
     function openRoutinePanel() {
