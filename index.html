@@ -890,6 +890,12 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
     }
 
+    .home-btn-row { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+
+    /* পাশের স্লাইডের আরবি হরফের অংশ যেন ডট হিসেবে দেখা না যায় */
+    .hero-dua-slider { margin-left: -8px; }
+    .hero-dua-track .hero-dua { padding-left: 8px; }
+
     .home-timer-btn:hover { filter: brightness(1.08); }
     .home-timer-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 
@@ -5274,12 +5280,15 @@
           পরিশ্রম থেকে।"</h1>
         <div class="hero-dua-slider" id="heroDuaSlider" aria-live="polite">
           <div class="hero-dua-track" id="heroDuaTrack">
-            <p class="hero-dua">رَّبِّ زِدْنِي عِلْمًا — হে আল্লাহ! আমার জ্ঞান বৃদ্ধি করে দাও।</p>
-            <p class="hero-dua">رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ — হে আল্লাহ! আপনি আপনার পক্ষ হতে আমাকে যে নিয়ামত গুলো দিবেন আমি তাঁর জন্য ফকির হয়ে বসে আছি।</p>
+            <p class="hero-dua">رَّبِّ زِدْنِي عِلْمًا</p>
+            <p class="hero-dua">رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ</p>
           </div>
           <div class="hero-dua-dots" id="heroDuaDots"></div>
         </div>
-        <button type="button" class="home-timer-btn" onclick="openStudyTimer()">⏱️ স্টাডি টাইমার</button>
+        <div class="home-btn-row">
+          <button type="button" class="home-timer-btn" onclick="openStudyTimer()">⏱️ স্টাডি টাইমার</button>
+          <button type="button" class="home-timer-btn" onclick="hsAlarmOpen()">⏰ এলার্ম</button>
+        </div>
       </div>
 
       <!-- Section 1: Overview -->
@@ -5452,41 +5461,6 @@
             <div class="shortcut-footer"><span>ভাইভা প্রশ্ন দেখুন</span> →</div>
           </div>
         </div>
-      </div>
-
-      <!-- Section 5: অ্যালার্ম ও টাইপিং (সবার নিচে, ২ কলাম) (২ কলাম) -->
-      <div class="dash-block dash-sec-alarm dash-collapsible" id="alarmBlock">
-        <div class="dash-section-label dash-toggle-head" id="alarmToggle" role="button" tabindex="0"
-          aria-expanded="false" aria-controls="alarmBody" onclick="toggleDashBlock('alarmBlock','alarmToggle')"
-          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDashBlock('alarmBlock','alarmToggle');}">
-          <span class="dash-section-icon">⏰</span>
-          <span>অ্যালার্ম ও টাইপিং</span>
-          <span class="dash-section-hint">— ঘুম ভাঙানো ও টাইপিং অনুশীলন</span>
-          <span class="dash-toggle-chevron" aria-hidden="true">▼</span>
-        </div>
-        <div class="dash-collapse-body" id="alarmBody"><div class="dash-collapse-inner">
-        <div class="study-shortcuts-grid cols-2">
-          <div class="shortcut-card" onclick="hsAlarmOpen()">
-            <div class="shortcut-header">
-              <div class="shortcut-card-icon" style="background:var(--primary-soft);color:var(--primary);">⏰</div>
-              <span style="font-size:1rem;color:var(--text-muted)">অ্যালার্ম</span>
-            </div>
-            <div class="shortcut-title"> ঘুম ভাঙানোর অ্যালার্ম</div>
-            <div class="shortcut-desc">এলার্ম সেট করে কম্পিউটার অন রাখো। এই Digital Alarm Web App টি Heavy Sleeprs দের ঘুম ভাঙাতে জাদুর মতো কাজ করে ।</div>
-            <div class="shortcut-footer"><span>অ্যালার্ম সেট করো</span> →</div>
-          </div>
-
-          <div class="shortcut-card" onclick="window.open('https://saifurpro.github.io/typing-pro/','_blank','noopener')">
-            <div class="shortcut-header">
-              <div class="shortcut-card-icon" style="background:var(--primary-soft);color:var(--primary);">⌨️</div>
-              <span style="font-size:1rem;color:var(--text-muted)">টাইপিং প্র্যাকটিস</span>
-            </div>
-            <div class="shortcut-title">টাইপিং প্রো</div>
-            <div class="shortcut-desc">টাইপিং স্পিড ও নির্ভুলতা বাড়াতে নিয়মিত অনুশীলন করো</div>
-            <div class="shortcut-footer"><span>টাইপিং শুরু করুন</span> →</div>
-          </div>
-        </div>
-      </div></div>
       </div>
 
       <!-- হোমপেইজ ফুটার নোট -->
