@@ -11197,7 +11197,7 @@
       const art = smArtKeys(chs.map(c => c.name));
       chs.forEach((c, i) => {
         const n = Math.min(SM_PER_TEST, c.items.length), sv = smSolvedCount(c), pc = Math.round(sv * 100 / c.items.length);
-        h += `<div class="smg-card smg-c${i % 8}"><div class="smg-head"><div class="smg-name">${esc(c.name)}<small>অধ্যায় ${bn(i + 1)}, ${bn(c.items.length)}টি প্রশ্ন</small><small>সল্ভ ${bn(sv)}, বাকি ${bn(c.items.length - sv)}</small><span class="smg-pc">${bn(pc)}% সম্পন্ন</span></div>${smArt(art[i])}</div><div class="sm-track"><div class="sm-fill" style="width:${pc}%"></div></div><div class="smg-acts"><button type="button" class="qm-btn" onclick="smOpenChapter(${i})">📖 প্রশ্ন-উত্তর</button><button type="button" class="qm-btn sm-go" onclick="smStartTest(${i})">📝 মডেল টেস্ট দাও</button></div></div>`;
+        h += `<div class="smg-card smg-c${i % 8}"><div class="smg-head"><div class="smg-name">${esc(c.name)}<small>অধ্যায়: ${bn(i + 1)}, প্রশ্ন: ${bn(c.items.length)} টি</small><small>সল্ভ: ${bn(sv)} টি, বাকি ${bn(c.items.length - sv)} টি</small><span class="smg-pc">${bn(pc)}% সম্পন্ন</span></div>${smArt(art[i])}</div><div class="sm-track"><div class="sm-fill" style="width:${pc}%"></div></div><div class="smg-acts"><button type="button" class="qm-btn" onclick="smOpenChapter(${i})">📖 প্রশ্ন-উত্তর</button><button type="button" class="qm-btn sm-go" onclick="smStartTest(${i})">📝 মডেল টেস্ট দাও</button></div></div>`;
       });
       h += `</div>`;
       body.innerHTML = h + '</div>';
@@ -13885,7 +13885,8 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 /* অধ্যায় কার্ড: পালা করে ৮টি হালকা রং ও আইকন */
 #smOv .smg-card{border:1px solid #fff;background:linear-gradient(120deg,var(--c1) 35%,var(--c2));color:#111827}
 #smOv .smg-name{font-size:1.08rem}
-#smOv .smg-name small{color:#4b5563}
+#smOv .smg-name small{display:table;margin-top:5px;padding:1px 9px;border-radius:8px;font-size:.82rem;font-weight:500;color:#1d4ed8;background:#e0ecff}
+#smOv .smg-name small+small{color:#047857;background:#dcf5e9}
 #smOv .smg-pc{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;background:#fff;color:var(--ca);font-size:.82rem}
 #smOv .smg-art{flex:none;align-self:flex-end;width:76px;height:76px;color:var(--ca);opacity:.82}
 #smOv .smg-card .sm-track{background:rgba(255,255,255,.85)}
