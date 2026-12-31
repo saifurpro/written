@@ -14168,6 +14168,12 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 #bookOv .bk-q{font-weight:700}
 #bookOv .bk-note{font-style:italic}
 #bookOv .bk-page .bk-q{margin:10px 0 4px}
+#bookOv .bk-list{position:absolute;z-index:20;top:60px;right:8px;width:min(420px,calc(100% - 16px));max-height:calc(100% - 130px);overflow:auto;padding:6px 14px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+#bookOv .bk-list[hidden]{display:none}
+@media (max-width:480px){#bookOv .bk-bar{gap:6px}#bookOv .bk-bar button{padding:7px 8px;font-size:.9rem;white-space:nowrap}}
+#bookOv .bk-list .bk-q{margin:10px 0 2px;color:var(--primary)}
+#bookOv .bk-toc{display:flex;justify-content:space-between;gap:12px;width:100%;padding:8px 2px;font:inherit;font-size:1.05em;text-align:left;color:inherit;background:none;border:0;border-bottom:1px dotted #999;cursor:pointer}
+#bookOv .bk-toc:hover{color:var(--primary)}
 #bookOv .bk-para{margin-bottom:8px;text-align:justify}
 #bookOv .bk-scroll{max-height:100%;overflow:auto}
 #bookOv table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.78em;line-height:1.4;margin-bottom:12px}
@@ -14222,9 +14228,9 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
   var ov = document.createElement('div');
   ov.id = 'bookOv'; ov.hidden = true;
   ov.innerHTML = '<div class="bk-bar"><button type="button" data-a="close">✕ বন্ধ</button><span class="bk-sp"></span>' +
-    '<button type="button" data-a="fwup" hidden>🔄 আপডেট</button>' +
+    '<button type="button" data-a="toc" hidden>☰ সূচি</button><button type="button" data-a="fwup" hidden>🔄 আপডেট</button>' +
     '<button type="button" data-a="zout" aria-label="জুম আউট">🔍−</button><button type="button" data-a="zin" aria-label="জুম ইন">🔍+</button></div>' +
-    '<div class="bk-stage"></div>' +
+    '<div class="bk-list" hidden></div><div class="bk-stage"></div>' +
     '<div class="bk-slide" hidden><input type="range" min="1" max="1" value="1" aria-label="পেইজ বদলান"></div>' +
     '<div class="bk-bar"><span class="bk-total"></span><button type="button" data-a="prev">‹ আগের</button><button type="button" class="bk-num" data-a="goto" title="পেইজ স্ক্রলবার"></button><button type="button" data-a="next">পরের ›</button></div>';
   document.body.appendChild(ov);
@@ -14239,7 +14245,7 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
   }
   range.addEventListener('input', function () { go(Number(range.value)); });
 
-  var fits = [], flip = null, idx = 0, total = 0, source = [], key = '', size = 17 /* A4 পাতার স্থির লেখার আকার */, timer = null, last = '';
+  var contents = [], fits = [], flip = null, idx = 0, total = 0, source = [], key = '', size = 17 /* A4 পাতার স্থির লেখার আকার */, timer = null, last = '';
   function bn(n) { return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
   function el(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; }
 
@@ -14393,6 +14399,7 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
     var body = probe.firstChild, pages = [];
     function over() { return body.scrollHeight > body.clientHeight; }
     fits = [];
+    var toc = [];
     function close() {
       if (!body.firstChild) return;
       var fs = size;
@@ -14436,6 +14443,7 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
         add('bk-head', s.title);
         s.items.forEach(function (it, i) {
           if (i) close();
+          toc.push({ t: it.q || String(it.a).slice(0, 60), g: s.title, p: pages.length });
           if (it.q) add('bk-q', it.q);
           String(it.a || '').split(/\r?\n/).forEach(function (line) { if (line.trim()) add('bk-para', line.trim()); });
         });
@@ -14468,6 +14476,7 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
       }
     });
     close();
+    contents = toc;
     probe.remove();
     return pages;
   }
@@ -14548,24 +14557,39 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
       (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { if (!ov.hidden && !flip) build(ratio); });
     }, 30);
   }
-  function hide() { ov.hidden = true; destroy(); clearTimeout(timer); document.body.style.overflow = ''; upBtn.hidden = true; }
+  function hide() { ov.hidden = true; destroy(); clearTimeout(timer); document.body.style.overflow = ''; upBtn.hidden = tocBtn.hidden = list.hidden = true; }
+  var tocBtn = ov.querySelector('[data-a=toc]'), list = ov.querySelector('.bk-list');
+  function toggleList() {
+    if (!list.hidden) { list.hidden = true; return; }
+    var many = contents.some(function (x) { return x.g !== contents[0].g; }), group = null;
+    list.innerHTML = contents.map(function (x, i) {
+      var head = many && x.g !== group ? '<div class="bk-q">' + esc(x.g) + '</div>' : '';
+      group = x.g;
+      return head + '<button type="button" class="bk-toc" data-page="' + (x.p + 1) + '"><span>' + bn(i + 1) + '. ' + esc(x.t) + '</span><b>' + bn(x.p + 1) + '</b></button>';
+    }).join('');
+    list.hidden = false; list.scrollTop = 0;
+  }
   var upBtn = ov.querySelector('[data-a=fwup]');
   function close() { var fw = !upBtn.hidden; hide(); if (fw) switchTab('dashboard'); }
   window.closeFocusBook = function () { if (!upBtn.hidden) hide(); };
   window.openFocusBook = function (topics) {
     source = topics.map(function (t) { return { prose: true, title: t.title, items: t.items }; });
-    key = 'bk_pos_focus'; upBtn.hidden = false;
+    key = 'bk_pos_focus'; upBtn.hidden = tocBtn.hidden = false;
+    try { localStorage.removeItem(key); } catch (e) { } /* সবসময় প্রথম পাতা থেকে শুরু */
     show();
   };
 
   btn.addEventListener('click', open);
   ov.addEventListener('click', function (e) {
+    var link = e.target.closest('.bk-toc');
+    if (link) { list.hidden = true; zoom = 1; fit(); return go(Number(link.getAttribute('data-page'))); }
     var b = e.target.closest('[data-a]'); if (!b) return;
     var a = b.getAttribute('data-a');
     if (a === 'close') return close();
     if (a === 'fwup') { b.disabled = true; return fwRefresh(true).finally(function () { b.disabled = false; }); }
     if (!flip) return;
-    if (a === 'goto') slide.hidden = !slide.hidden;
+    if (a === 'toc') toggleList();
+    else if (a === 'goto') slide.hidden = !slide.hidden;
     else if (a === 'zin') setZoom(zoom * 1.25);
     else if (a === 'zout') setZoom(zoom / 1.25);
     else if (a === 'next') flip.flipNext();
