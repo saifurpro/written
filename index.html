@@ -5678,7 +5678,92 @@
     <section class="view-panel" id="view-timer">
       <div id="stmHost">
       <!-- পড়ার রুটিন ও ক্যালেন্ডার — স্টাডি টাইমারের ভেতরে "🗓️ পড়ার রুটিন" ট্যাবে দেখা যায় -->
-    <section id="view-routine" slot="routine">
+    <style id="routine-modern">
+#view-routine .routine-container{display:flex;flex-direction:column;gap:14px;background:none;border:0;box-shadow:none;padding:0;margin:0}
+#view-routine .routine-header-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border:0;margin:0;padding:0}
+#view-routine .routine-header-row h2{font-size:1.15rem!important;margin:0}
+#view-routine .routine-header-row p{display:none}
+#view-routine .rt-sync{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--bg-surface);cursor:pointer;font-size:1rem}
+#view-routine .routine-tab-buttons{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;width:100%;border:1px solid var(--border);border-radius:14px;background:var(--bg-surface)}
+#view-routine .routine-tab-btn{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px;min-height:40px;padding:8px;border:0;border-radius:10px;box-shadow:none;font-size:.98rem}
+#view-routine #routineContentArea{display:flex;flex-direction:column;gap:12px}
+#view-routine #routineContentArea>*{margin:0!important}
+#view-routine .tracker-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#view-routine .tstat{background:var(--bg-surface);border:1px solid var(--border);border-radius:14px;padding:10px 6px;text-align:center}
+#view-routine .tstat-num{color:var(--text-main);font-size:1.35rem}
+#view-routine .tstat-lbl{font-size:.82rem;color:var(--text-muted)}
+#view-routine .tracker-streak-box{background:var(--primary-soft)!important;border:0!important;border-radius:12px;padding:8px 12px;text-align:center}
+#view-routine .today-task-box{background:var(--bg-surface)!important;border:1px solid var(--border)!important;border-radius:16px;padding:14px}
+#view-routine .today-task-title{margin-bottom:6px;font-weight:700}
+#view-routine .today-task-item{display:flex;gap:10px;align-items:baseline;padding:10px 0;border:0;border-top:1px solid var(--border);background:none;border-radius:0;margin:0}
+#view-routine .tracker-done-btn{width:100%;border:0;border-radius:14px;padding:13px;box-shadow:none;background:var(--primary);color:#fff}
+#view-routine .tracker-done-btn.undone{background:none;color:var(--text-muted);border:1px solid var(--border)}
+#view-routine .tracker-cal-header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+#view-routine .tracker-cal-btns{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto;order:2;width:100%;flex-direction:row!important;justify-content:center}
+#view-routine .tracker-cal-btns button{width:auto!important;flex:none;margin:0}
+#view-routine .tracker-reset-btn,#view-routine .study-reset-btn{background:none;border:0;box-shadow:none;color:var(--text-muted);font-size:.85rem;padding:6px 8px;text-decoration:underline;cursor:pointer}
+#view-routine #hrSetting{order:3;margin:0;border-radius:14px}
+</style>
+<style id="routine-timeline">
+/* প্রগ্রেস রিং */
+#view-routine .tracker-stats{grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;gap:8px 18px;align-items:center;padding:16px;border-radius:22px;border:1px solid var(--border);background:linear-gradient(135deg,var(--primary-soft),var(--bg-surface) 70%)}
+#view-routine .tstat{display:flex;gap:10px;align-items:baseline;background:none;border:0;padding:0;text-align:left}
+#view-routine .tstat.yellow{grid-column:1;grid-row:1/3;width:116px;height:116px;border-radius:50%;flex-direction:column;justify-content:center;align-items:center;gap:0;background:radial-gradient(closest-side,var(--bg-surface) 80%,transparent 81%),conic-gradient(var(--primary) calc(var(--p)*1%),var(--border) 0)}
+/* টাইমলাইন */
+#view-routine .today-task-box{background:none!important;border:0!important;padding:0;counter-reset:t}
+#view-routine .today-task-item{position:relative;counter-increment:t;align-items:center;gap:12px;border:0;padding:0 0 10px;text-align:left}
+#view-routine .today-task-item .today-task-dot{display:none}
+#view-routine .today-task-item::before{content:counter(t);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:#fff;font-weight:700;z-index:1}
+#view-routine .today-task-item:not(:last-child)::after{content:"";position:absolute;left:15px;top:50%;height:100%;width:2px;background:var(--border)}
+/* দিনের গ্রিড */
+#view-routine .tracker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#view-routine .tracker-day-cell{margin:0;border-radius:14px;padding:10px}
+#view-routine .tc-task span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.85rem}
+</style>
+<style id="routine-home-card">
+#view-routine .rt-home{margin:0 0 16px}
+#view-routine .rt-home[hidden]{display:none}
+#view-routine .rt-home .hr-card{position:relative;overflow:hidden;border-radius:20px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 14%,var(--bg-surface)),var(--bg-surface) 55%);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+#view-routine .rt-home .hr-head{display:flex;align-items:center;gap:12px;padding:14px 14px 10px}
+#view-routine .rt-home .hr-date{flex:none;width:58px;border-radius:14px;overflow:hidden;text-align:center;background:var(--bg-base);border:1px solid var(--accent)}
+#view-routine .rt-home .hr-date small{display:block;background:var(--accent);color:var(--bg-base);font-weight:700;font-size:.78rem}
+#view-routine .rt-home .hr-date b{display:block;font-size:1.5rem;line-height:1.5;color:var(--text-main)}
+#view-routine .rt-home .hr-title{flex:1;min-width:0;display:flex;flex-direction:column}
+#view-routine .rt-home .hr-title strong{font-size:1.15rem;color:var(--text-main)}
+#view-routine .rt-home .hr-title span{font-size:.9rem;color:var(--text-muted)}
+#view-routine .rt-home .hr-head button{flex:none;width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;font-size:1.1rem;background:var(--accent);color:var(--bg-base)}
+#view-routine .rt-home .hr-tear{position:relative;margin:0 18px;border-top:2px dashed color-mix(in srgb,var(--accent) 45%,transparent)}
+#view-routine .rt-home .hr-tear::before,#view-routine .rt-home .hr-tear::after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg-base);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+#view-routine .rt-home .hr-tear::before{left:-28px}
+#view-routine .rt-home .hr-tear::after{right:-28px}
+#view-routine .rt-home .hr-list{list-style:none;margin:0;padding:12px 14px 14px;display:grid;gap:8px}
+#view-routine .rt-home .hr-list li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;background:color-mix(in srgb,var(--text-main) 5%,transparent)}
+#view-routine .rt-home .hr-list i{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.85rem;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
+#view-routine .rt-home .hr-list.done span{text-decoration:line-through;opacity:.6}
+#view-routine .rt-home .hr-empty{padding:12px 16px 16px}
+</style>
+<style id="routine-ring-only">
+#view-routine .tracker-stats{grid-template-columns:1fr;grid-template-rows:auto;justify-items:center}
+#view-routine .tracker-stats .tstat:not(.yellow){display:none}
+#view-routine .tracker-stats .tstat.yellow{grid-column:1;grid-row:1}
+</style>
+<style id="routine-tick">
+#view-routine .rt-foot{display:flex;justify-content:flex-end;padding:0 14px 12px}
+#view-routine .rt-tick{display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px 0;font:inherit;font-size:.88rem;color:var(--text-muted);cursor:pointer}
+#view-routine .rt-tick i{width:20px;height:20px;border:2px solid var(--accent);border-radius:6px;display:grid;place-items:center;font-style:normal;color:transparent;line-height:1}
+#view-routine .rt-tick.on i{background:var(--primary);border-color:var(--primary);color:#fff}
+</style>
+<style id="routine-two-col">
+#view-routine .rt-foot{justify-content:flex-start}
+@media(min-width:700px){
+#view-routine #routineContentArea{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2fr);align-items:stretch}
+#view-routine #routineContentArea>*{grid-column:1/-1;min-width:0}
+#view-routine #routineContentArea>.tracker-stats{grid-column:1;align-content:center}
+#view-routine #routineContentArea>.rt-home{grid-column:2}
+#view-routine .rt-home .hr-card{height:100%}
+}
+</style>
+<section id="view-routine" slot="routine">
       <div class="routine-container">
         <div class="routine-header-row">
           <div>
@@ -5686,10 +5771,10 @@
             <p style="font-size:1rem;color:var(--text-muted);">প্রতিদিনের নির্ধারিত পড়া, রিভিশন চক্র ও অগ্রগতি এক
               নজরে।</p>
           </div>
-          <div class="routine-tab-buttons">
+          <button type="button" class="rt-sync" id="routineRefreshBtn" onclick="routineRefresh()" title="রুটিন আপডেট" aria-label="রুটিন আপডেট"><span class="rt-ic">🔄</span></button>
+<div class="routine-tab-buttons">
             <button class="routine-tab-btn active" id="btnRoutineLong" onclick="switchRoutineTypeCustom('long')"><span class="rt-ic">📘</span><span class="rt-tx">দীর্ঘ রুটিন</span></button>
             <button class="routine-tab-btn" id="btnRoutineShort" onclick="switchRoutineTypeCustom('short')"><span class="rt-ic">⚡</span><span class="rt-tx">দ্রুত রিভিশন</span></button>
-            <button class="routine-tab-btn" id="routineRefreshBtn" onclick="routineRefresh()"><span class="rt-ic">🔄</span><span class="rt-tx">রুটিন আপডেট</span></button>
           </div>
         </div>
 
@@ -10673,7 +10758,7 @@
       const statsRow = `<div class="tracker-stats">
     <div class="tstat green"><div class="tstat-num">${bn(totalDone)}</div><div class="tstat-lbl">✅ সম্পন্ন</div></div>
     <div class="tstat"><div class="tstat-num">${bn(TOTAL_ROUTINE_DAYS - totalDone)}</div><div class="tstat-lbl">📖 বাকি</div></div>
-    <div class="tstat yellow"><div class="tstat-num">${bn(Math.round(totalDone / TOTAL_ROUTINE_DAYS * 100))}%</div><div class="tstat-lbl">অগ্রগতি</div></div>
+    <div class="tstat yellow" style="--p:${Math.round(totalDone / TOTAL_ROUTINE_DAYS * 100)}"><div class="tstat-num">${bn(Math.round(totalDone / TOTAL_ROUTINE_DAYS * 100))}%</div><div class="tstat-lbl">অগ্রগতি</div></div>
   </div>`;
 
       // আজকের পড়া সম্পন্ন হয়েছে এবং রাত ১২টা হয়নি — completion state দেখাও
@@ -10682,12 +10767,8 @@
           const dotClass = routineDotClass(t.type);
           return `<div class="today-task-item"><div class="today-task-dot ${dotClass}"></div><span style="text-decoration:line-through;opacity:.6">${br(t.label)}</span></div>`;
         }).join('') : '';
-        const completedBox = `<div class="today-task-box" style="border-color:var(--green);background:rgba(62,207,142,.06)">
-      <div class="today-task-title" style="color:var(--green)">✅ রুটিন দিন ${bn(todayRDay)} — সম্পন্ন হয়েছে!</div>
-      ${doneTaskItems}
-      <div style="margin-top:10px;font-size:1rem;color:var(--text-muted);line-height:1.55;">🌙 পরের দিনের রুটিন রাত ১২টার পর দেখা যাবে<br>সম্ভব হলে আবার রিভিশন দাও বা পরীক্ষা দাও 📝${routineLoops() && todayRDay >= TOTAL_ROUTINE_DAYS ? '<br>🔁 এরপর চক্রটি আবার ১ থেকে শুরু হবে' : ''}</div>
-    </div>`;
-        const undoBtn = `<button class="tracker-done-btn undone" onclick="toggleTodayDone()" style="margin-bottom:7px;">↩ সম্পন্ন চিহ্ন তুলে দাও</button>`;
+        const completedBox = `<div class="rt-home"><div class="hr-card"><div class="hr-head"><div class="hr-date"><small>দিন</small><b>${bn(todayRDay)}</b></div><div class="hr-title"><strong>আজকের পড়া</strong><span>${routineType === 'short' ? '⚡ দ্রুত রিভিশন' : '📘 দীর্ঘ রুটিন'} · ✅ সম্পন্ন</span></div></div><div class="hr-tear"></div><ol class="hr-list done">${(todayRoutine ? todayRoutine.tasks : []).map((t, i) => `<li><i>${bn(i + 1)}</i><span>${br(t.label)}</span></li>`).join('')}</ol><div class="hr-empty">🌙 পরের দিনের রুটিন রাত ১২টার পর দেখা যাবে<br>সম্ভব হলে আবার রিভিশন দাও বা পরীক্ষা দাও 📝${routineLoops() && todayRDay >= TOTAL_ROUTINE_DAYS ? '<br>🔁 এরপর চক্রটি আবার ১ থেকে শুরু হবে' : ''}</div><div class="rt-foot"><button type="button" class="rt-tick on" role="checkbox" aria-checked="true" onclick="toggleTodayDone()"><i>✓</i>আজকের পড়া সম্পন্ন করেছি</button></div></div></div>`;
+        const undoBtn = '';
         const calHtml = renderCalendarGrid(todayRDay);
         return `${streakBox}${cycleBox}${statsRow}${completedBox}${undoBtn}
     <div class="tracker-cal-header" style="margin-top:14px">
@@ -10706,14 +10787,9 @@
         return `<div class="today-task-item"><div class="today-task-dot ${dotClass}"></div>${br(t.label)}</div>`;
       }).join('') : '';
 
-      const todayBox = `<div class="today-task-box">
-    <div class="today-task-title">📌 রুটিন দিন ${bn(todayRDay)} — আজকের পড়া</div>
-    ${taskItems}
-  </div>`;
+      const todayBox = `<div class="rt-home"><div class="hr-card"><div class="hr-head"><div class="hr-date"><small>দিন</small><b>${bn(todayRDay)}</b></div><div class="hr-title"><strong>আজকের পড়া</strong><span>${routineType === 'short' ? '⚡ দ্রুত রিভিশন' : '📘 দীর্ঘ রুটিন'} · ${bn(todayRoutine ? todayRoutine.tasks.length : 0)}টি কাজ</span></div></div><div class="hr-tear"></div><ol class="hr-list">${(todayRoutine ? todayRoutine.tasks : []).map((t, i) => `<li><i>${bn(i + 1)}</i><span>${br(t.label)}</span></li>`).join('')}</ol><div class="rt-foot"><button type="button" class="rt-tick" role="checkbox" aria-checked="false" onclick="toggleTodayDone()"><i>✓</i>আজকের পড়া সম্পন্ন করেছি</button></div></div></div>`;
 
-      const doneBtn = `<button class="tracker-done-btn" onclick="toggleTodayDone()">
-    ✔ আজকের পড়া সম্পন্ন করেছি
-  </button>`;
+      const doneBtn = '';
 
       // Calendar
       const calHtml = renderCalendarGrid(todayRDay);
@@ -12669,8 +12745,7 @@ const hbAdd=(k,i)=>{const a=k.split('-');return dk(new Date(+a[0],a[1]-1,+a[2]+i
 const hbDiff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 /* আজকের পড়া — রুটিন পেজের সাথে সিংক */
 function hbKind(){
-  const home=localStorage.getItem('ds_home_routine_on')==='1';
-  return (localStorage.getItem(home?'ds_home_routine_type':'ds_routine_type'))==='short'?'short':'long';
+  return localStorage.getItem('ds_home_routine_type')==='long'?'long':'short';
 }
 /* বাছাই করা রুটিন লোড করে কাজ চালায়, তারপর রুটিন পেজের আগের বাছাই ফিরিয়ে দেয় */
 function hbWith(fn){
@@ -14629,7 +14704,6 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 </script>
 <style id="home-routine-style">
 #homeRoutineBox{margin:0 0 16px}
-#homeRoutineBox[hidden],#hrType[hidden]{display:none}
 #homeRoutineBox .hr-card{position:relative;overflow:hidden;border-radius:20px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 14%,var(--bg-surface)),var(--bg-surface) 55%);box-shadow:0 10px 24px rgba(0,0,0,.18)}
 #homeRoutineBox .hr-head{display:flex;align-items:center;gap:12px;padding:14px 14px 10px}
 #homeRoutineBox .hr-date{flex:none;width:58px;border-radius:14px;overflow:hidden;text-align:center;background:var(--bg-base);border:1px solid var(--accent)}
@@ -14653,38 +14727,37 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 #hrSetting button{font:inherit;cursor:pointer;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-main)}
 #hrSetting button.on{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
 #hrType{display:flex;gap:6px;flex-wrap:wrap}
+/* হোম রুটিন সেকশনের আলাদা রঙ (বেগুনি) */
+#hrSetting{border-color:#8b5cf6;background:color-mix(in srgb,#8b5cf6 16%,var(--bg-surface))}
+#hrSetting button{border-color:color-mix(in srgb,#8b5cf6 55%,transparent)}
+#hrSetting button.on{background:#7c3aed;border-color:#7c3aed;color:#fff}
 </style>
 <script id="home-routine">
-/* হোম পেইজে আজকের রুটিন (ডিফল্ট অফ) */
+/* হোম পেইজে আজকের রুটিন (সবসময় চালু, শুধু মোড বদলানো যায়) */
 (function () {
   var hero = document.querySelector('#view-dashboard .dashboard-hero'), area = document.getElementById('routineContentArea');
   if (!hero || !area) return;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
-  function on() { return get('ds_home_routine_on') === '1'; }
-  function kind() { return get('ds_home_routine_type') === 'short' ? 'short' : 'long'; }
+  function kind() { return get('ds_home_routine_type') === 'long' ? 'long' : 'short'; }
 
   var box = document.createElement('div');
-  box.id = 'homeRoutineBox'; box.hidden = true;
+  box.id = 'homeRoutineBox';
   hero.insertAdjacentElement('afterend', box);
 
   var panel = document.createElement('div');
   panel.id = 'hrSetting';
-  panel.innerHTML = '<strong>🏠 হোম পেইজে আজকের রুটিন</strong><button type="button" id="hrToggle"></button>' +
+  panel.innerHTML = '<strong>🏠 হোম পেইজে আজকের রুটিন</strong>' +
     '<div id="hrType"><button type="button" data-t="long">📘 দীর্ঘ রুটিন</button><button type="button" data-t="short">⚡ দ্রুত রিভিশন</button></div>';
   area.parentNode.insertBefore(panel, area);
 
   var shown = null;
   function render() {
-    var active = on(), type = kind();
-    var t = panel.querySelector('#hrToggle');
-    t.textContent = active ? '✅ চালু' : '⭕ বন্ধ';
-    t.className = active ? 'on' : '';
-    t.setAttribute('aria-pressed', String(active));
-    panel.querySelector('#hrType').hidden = !active;
-    panel.querySelectorAll('[data-t]').forEach(function (b) { b.className = b.dataset.t === type ? 'on' : ''; });
-    box.hidden = !active;
-    if (!active) return;
+    var type = kind();
+    panel.querySelectorAll('[data-t]').forEach(function (b) {
+      b.className = b.dataset.t === type ? 'on' : '';
+      b.setAttribute('aria-pressed', String(b.dataset.t === type));
+    });
 
     /* শুধু পড়া হয়, রুটিন পেইজের অগ্রগতিতে কিছু বদলায় না */
     var list = [], data = {};
@@ -14711,8 +14784,7 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 
   panel.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'hrToggle') set('ds_home_routine_on', on() ? '0' : '1');
-    else set('ds_home_routine_type', b.dataset.t);
+    set('ds_home_routine_type', b.dataset.t);
     render();
   });
   box.addEventListener('click', function (e) {
