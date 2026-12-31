@@ -11167,6 +11167,50 @@
     const SM = { view: 'home', ch: null, test: null, timer: null, from: 'home', q: '', chq: '' };
     const SM_KEY_BASE = 100000, SM_MAX_HITS = 100; /* সার্চ ফলাফলের কী = চ্যাপ্টার × BASE + প্রশ্ন */
 
+    /* অধ্যায় কার্ডের আইকন: নামের শব্দ দেখে বাছাই, না মিললে ক্রম অনুযায়ী */
+    const SM_ART = {
+      percent: '<circle cx="32" cy="32" r="28" opacity=".22"/><circle cx="23" cy="23" r="7"/><circle cx="41" cy="41" r="7"/><path d="M43 15l6 6-28 28-6-6z"/>',
+      money: '<g opacity=".4"><rect x="8" y="42" width="28" height="7" rx="3.5"/><rect x="8" y="51" width="28" height="7" rx="3.5"/></g><circle cx="38" cy="27" r="19"/><text x="38" y="36" font-size="25" font-weight="800" text-anchor="middle" fill="#fff">৳</text>',
+      bank: '<path d="M32 6L6 21v5h52v-5z"/><g opacity=".55"><path d="M12 30h7v20h-7zM28 30h8v20h-8zM45 30h7v20h-7z"/></g><rect x="6" y="52" width="52" height="7" rx="2"/>',
+      scale: '<path d="M29 10h6v44h-6zM18 53h28v6H18zM9 15h46v5H9z"/><path d="M13 19L3 38h20zM51 19L41 38h20z" opacity=".4"/><path d="M2 38h22c-2 10-20 10-22 0zM40 38h22c-2 10-20 10-22 0z"/>',
+      clock: '<circle cx="32" cy="32" r="27" opacity=".28"/><circle cx="32" cy="32" r="20"/><path d="M29 18h6v13l10 7-4 5-12-9z" fill="#fff"/>',
+      train: '<rect x="13" y="6" width="38" height="44" rx="10"/><rect x="19" y="14" width="26" height="15" rx="3" fill="#fff"/><circle cx="23" cy="39" r="4" fill="#fff"/><circle cx="41" cy="39" r="4" fill="#fff"/><path d="M20 50l-8 10h8l6-10zm24 0l8 10h-8l-6-10z" opacity=".55"/>',
+      boat: '<path d="M30 5v35H10zM35 14l18 26H35z"/><path d="M6 44h52l-9 13H15z" opacity=".55"/>',
+      people: '<g opacity=".45"><circle cx="45" cy="22" r="8"/><path d="M32 55c0-30 27-30 27 0z"/></g><circle cx="23" cy="19" r="11"/><path d="M4 57c0-33 38-33 38 0z"/>',
+      chart: '<rect x="7" y="35" width="13" height="21" rx="2" opacity=".45"/><rect x="25" y="23" width="13" height="33" rx="2" opacity=".7"/><rect x="43" y="9" width="13" height="47" rx="2"/><rect x="4" y="56" width="56" height="4" rx="2"/>',
+      number: '<rect x="6" y="6" width="52" height="52" rx="14" opacity=".25"/><text x="32" y="42" font-size="27" font-weight="800" text-anchor="middle">১২৩</text>',
+      algebra: '<rect x="6" y="6" width="52" height="52" rx="14" opacity=".25"/><text x="31" y="45" font-size="38" font-weight="800" font-style="italic" text-anchor="middle">x²</text>',
+      shape: '<circle cx="42" cy="22" r="17" opacity=".35"/><path d="M6 56V16l40 40zM14 36v12h12z" fill-rule="evenodd"/>',
+      sets: '<circle cx="24" cy="32" r="20" opacity=".5"/><circle cx="40" cy="32" r="20" opacity=".5"/>',
+      dice: '<rect x="9" y="9" width="46" height="46" rx="11"/><g fill="#fff"><circle cx="21" cy="21" r="5"/><circle cx="32" cy="32" r="5"/><circle cx="43" cy="43" r="5"/></g>',
+      calc: '<rect x="13" y="5" width="38" height="54" rx="8"/><rect x="19" y="11" width="26" height="12" rx="3" fill="#fff"/><g fill="#fff"><circle cx="23" cy="34" r="3.5"/><circle cx="32" cy="34" r="3.5"/><circle cx="41" cy="34" r="3.5"/><circle cx="23" cy="47" r="3.5"/><circle cx="32" cy="47" r="3.5"/><circle cx="41" cy="47" r="3.5"/></g>'
+    };
+    const SM_ART_KEYS = [
+      ['bank', 'সুদ|মুনাফা|interest'], ['money', 'লাভ|ক্ষতি|ক্রয়|বিক্রয়|মুদ্রা|profit|loss'], ['percent', 'শতকরা|শতাংশ|percent'],
+      ['scale', 'অনুপাত|মিশ্রণ|অংশীদার|ratio'], ['boat', 'নল|চৌবাচ্চা|নৌকা|স্রোত|pipe|boat'], ['train', 'ট্রেন|রেল|গতি|দূরত্ব|train|speed'],
+      ['clock', 'সময়|কাজ|ঘড়ি|ঐকিক|work|time'], ['people', 'বয়স|age'], ['chart', 'গড়|পরিসংখ্যান|average'],
+      ['dice', 'সম্ভাব্য|বিন্যাস|সমাবেশ|probab'], ['sets', 'সেট|venn'], ['shape', 'জ্যামিতি|ত্রিভুজ|চতুর্ভুজ|বৃত্ত|কোণ|ক্ষেত্রফল|পরিমিতি|ত্রিকোণ|geometr'],
+      ['algebra', 'বীজ|সমীকরণ|উৎপাদক|সূচক|লগ|অসমতা|মান নির্ণয়|algebra'], ['number', 'সংখ্যা|ল\\.?সা|গ\\.?সা|ভগ্নাংশ|দশমিক|বর্গমূল|ধারা|number']
+    ];
+    /* বাড়তি চিহ্ন-আইকন, যাতে এক আইকন দুই অধ্যায়ে না আসে */
+    ['√', 'π', '÷', '×', '+', '=', 'Σ', '∞', '∠', '△', '½', '≤', '±', 'f(x)', 'n!', '−', '≠', '∴', 'θ', 'Δ', '∥', '⊥', '≈', '∛', '∫', 'λ', 'μ', '‰'].forEach((g, n) => {
+      SM_ART['sym' + n] = `<rect x="6" y="6" width="52" height="52" rx="${n % 2 ? 26 : 14}" opacity=".25"/><text x="32" y="44" font-size="${g.length > 1 ? 24 : 36}" font-weight="800" text-anchor="middle">${g}</text>`;
+    });
+    function smArtKeys(names) {
+      const used = new Set();
+      const picked = names.map(name => {
+        const t = String(name).normalize('NFC').toLowerCase();
+        const hit = SM_ART_KEYS.find(k => !used.has(k[0]) && new RegExp(k[1].normalize('NFC'), 'i').test(t));
+        if (hit) used.add(hit[0]);
+        return hit ? hit[0] : null;
+      });
+      const all = Object.keys(SM_ART), free = all.filter(k => !used.has(k) && k.startsWith('sym'));
+      return picked.map((k, i) => k || free.shift() || 'sym' + (i % 28));
+    }
+    function smArt(key) {
+      return `<svg class="smg-art" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">${SM_ART[key]}</svg>`;
+    }
+
     function smChapters() {
       const out = [], seen = {};
       const day = (typeof allDays !== 'undefined') ? allDays[QM_MATH.day] : null;
@@ -11297,9 +11341,10 @@
       h += `<div class="sm-found" id="smFound"></div><div id="smHits"></div><div id="smHomeList">`;
       h += `<div class="sm-h" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>📚 চ্যাপ্টারসমূহ</span><button type="button" class="qm-btn" onclick="smProgResetAll()">↺ সব অধ্যায় রিসেট</button></div>`;
       h += `<div class="smg">`;
+      const art = smArtKeys(chs.map(c => c.name));
       chs.forEach((c, i) => {
         const n = Math.min(SM_PER_TEST, c.items.length), sv = smSolvedCount(c), pc = Math.round(sv * 100 / c.items.length);
-        h += `<div class="smg-card"><div class="smg-head"><span class="smg-no">${bn(i + 1)}</span><div class="smg-name">${esc(c.name)}<small>${bn(c.items.length)}টি প্রশ্ন · সল্ভ ${bn(sv)} · বাকি ${bn(c.items.length - sv)}</small></div><span class="smg-pc">${bn(pc)}%</span></div><div class="sm-track"><div class="sm-fill" style="width:${pc}%"></div></div><div class="smg-acts"><button type="button" class="qm-btn" onclick="smOpenChapter(${i})">📖 প্রশ্ন-উত্তর</button><button type="button" class="qm-btn sm-go" onclick="smStartTest(${i})">📝 মডেল টেস্ট দাও</button></div></div>`;
+        h += `<div class="smg-card smg-c${i % 8}"><div class="smg-head"><div class="smg-name">${esc(c.name)}<small>অধ্যায় ${bn(i + 1)}, ${bn(c.items.length)}টি প্রশ্ন</small><small>সল্ভ ${bn(sv)}, বাকি ${bn(c.items.length - sv)}</small><span class="smg-pc">${bn(pc)}% সম্পন্ন</span></div>${smArt(art[i])}</div><div class="sm-track"><div class="sm-fill" style="width:${pc}%"></div></div><div class="smg-acts"><button type="button" class="qm-btn" onclick="smOpenChapter(${i})">📖 প্রশ্ন-উত্তর</button><button type="button" class="qm-btn sm-go" onclick="smStartTest(${i})">📝 মডেল টেস্ট দাও</button></div></div>`;
       });
       h += `</div>`;
       body.innerHTML = h + '</div>';
@@ -13982,6 +14027,27 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .smg-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #smOv .smg-acts .qm-btn{padding:7px 6px;font-size:.9rem}
 #smOv .smg-acts .qm-btn.sm-go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+</style>
+<style id="sm-color-cards">
+/* অধ্যায় কার্ড: পালা করে ৮টি হালকা রং ও আইকন */
+#smOv .smg-card{border:1px solid #fff;background:linear-gradient(120deg,var(--c1) 35%,var(--c2));color:#111827}
+#smOv .smg-name{font-size:1.08rem}
+#smOv .smg-name small{color:#4b5563}
+#smOv .smg-pc{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;background:#fff;color:var(--ca);font-size:.82rem}
+#smOv .smg-art{flex:none;align-self:flex-end;width:76px;height:76px;color:var(--ca);opacity:.82}
+#smOv .smg-card .sm-track{background:rgba(255,255,255,.85)}
+#smOv .smg-card .sm-fill{background:var(--ca)}
+#smOv .smg-acts .qm-btn{background:#fff;border-color:transparent;color:var(--ca);font-weight:700}
+#smOv .smg-acts .qm-btn.sm-go{background:var(--ca);border-color:var(--ca);color:#fff}
+@media (max-width:380px){#smOv .smg-art{width:56px;height:56px}}
+#smOv .smg-c0{--c1:#eaf6ef;--c2:#c9e6d6;--ca:#1f6b4a}
+#smOv .smg-c1{--c1:#fdeeee;--c2:#f5d5d3;--ca:#a33d3d}
+#smOv .smg-c2{--c1:#f3ecf8;--c2:#ded0ec;--ca:#664291}
+#smOv .smg-c3{--c1:#eaf2fc;--c2:#cbdcf4;--ca:#2c589c}
+#smOv .smg-c4{--c1:#fff5e3;--c2:#fbe2b4;--ca:#8a5608}
+#smOv .smg-c5{--c1:#e6f7f7;--c2:#c2e8e8;--ca:#0f6a70}
+#smOv .smg-c6{--c1:#fdedf5;--c2:#f6d0e3;--ca:#9c3468}
+#smOv .smg-c7{--c1:#eef0fd;--c2:#d4d8f6;--ca:#454aa3}
 </style>
 <style id="sm-test-sticky">
 /* মডেল টেস্ট: নাম ও টাইমারের বার একদম উপরে আটকে থাকবে */
