@@ -5617,17 +5617,12 @@
               <div class="topic-icon-bubble">✍️</div>
               <div>
                 <h3 class="topic-name">ফোকাস রাইটিং ও টীকা</h3>
-                <span class="topic-item-count" id="fwCount"></span>
               </div>
             </div>
             <div class="viva-btns">
               <button type="button" class="btn-secondary" onclick="switchTab('dashboard')">← ড্যাশবোর্ড</button>
               <button type="button" class="btn-secondary" id="fwRefreshBtn" onclick="fwRefresh(true)">🔄 আপডেট</button>
             </div>
-          </div>
-          <div class="viva-tools">
-            <input type="search" class="viva-search" id="fwSearch" placeholder="🔍 লেখা খুঁজুন..." oninput="fwSearch(this.value)" autocomplete="off">
-            <button type="button" class="btn-secondary" id="fwAllBtn" onclick="fwToggleAll()">🙈 সব লেখা লুকান</button>
           </div>
         </div>
         <div id="fwBody" class="compact-table-mode"></div>
@@ -6200,6 +6195,7 @@
       if (tabId !== 'exam' && typeof autoStop === 'function') autoStop(true);
       document.querySelectorAll('.qm-overlay.show, .tracker-overlay.show, .app-overlay.show').forEach(o => o.classList.remove('show'));
       clearGlobalSearch();
+      if (tabId !== 'focus' && window.closeFocusBook) window.closeFocusBook();
       document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active'));
       document.querySelectorAll('.nav-tab-btn').forEach(btn => btn.classList.remove('active'));
       document.querySelectorAll('.m-nav-item').forEach(btn => btn.classList.remove('active'));
@@ -8781,7 +8777,7 @@
        ফোকাস রাইটিং ও টীকা — Drive-এর focus.json থেকে
        আলাদা সংরক্ষণ (ds_focus): দিন/টপিক/সার্চ/পরীক্ষা/রিভিশনে আসে না
     ════════════════════════════════════════════════ */
-    window.__fw = window.__fw || { topics: [], q: '', hidden: {}, allHidden: false };
+    window.__fw = window.__fw || { topics: [] };
     function fwNormalize(data) {
       const pick = (o, keys) => { for (const k of keys) { const v = o[k]; if (v != null && v !== '') return (Array.isArray(v) ? v.join('\n') : String(v)).trim(); } return ''; };
       const items = arr => (Array.isArray(arr) ? arr : []).map(it => {
@@ -8829,71 +8825,22 @@
     }
     function fwOpen() { switchTab('focus'); }
     function fwEnter() {
-      const u = window.__fw; u.q = ''; u.hidden = {}; u.allHidden = false;
+      const u = window.__fw;
       try { const v = JSON.parse(localStorage.getItem('ds_focus') || '[]'); if (Array.isArray(v) && v.length) u.topics = v; } catch (e) { }
-      const si = document.getElementById('fwSearch'); if (si) si.value = '';
       fwRender();
       if (!u.topics.length) fwRefresh(false);
     }
-    function fwSearch(v) { window.__fw.q = v || ''; fwRender(); }
+    /* শুধু বই মোড: লেখা থাকলে সরাসরি বই খোলে */
     function fwRender() {
-      const body = document.getElementById('fwBody'); if (!body) return;
-      const cnt = document.getElementById('fwCount'), u = window.__fw;
-      const ab = document.getElementById('fwAllBtn'); if (ab) ab.textContent = u.allHidden ? '👁 সব লেখা দেখান' : '🙈 সব লেখা লুকান';
+      const body = document.getElementById('fwBody'), panel = document.getElementById('view-focus');
+      if (!body || !panel || !panel.classList.contains('active')) return;
+      const u = window.__fw;
       if (!u.topics.length) {
-        if (cnt) cnt.textContent = '';
         body.innerHTML = '<div class="viva-empty">এখনো কোনো লেখা নেই।<br>গুগল ড্রাইভ ফোল্ডারে <code>focus.json</code> ফাইল রাখুন, তারপর উপরের <b>🔄 আপডেট</b> চাপুন।</div>';
         return;
       }
-      const q = u.q.trim().toLowerCase();
-      let total = 0, shown = 0;
-      const html = u.topics.map((t, ti) => {
-        let h = '', n = 0;
-        t.items.forEach((it, ii) => {
-          total++;
-          if (q && (it.q + ' ' + it.a).toLowerCase().indexOf(q) < 0) return;
-          shown++; n++;
-          const key = ti + '_' + ii, on = !u.hidden[key];
-          h += `
-            <div class="study-item-card ${on ? 'is-revealed' : ''}" id="wcard-${key}">
-              <div class="card-top-row">
-                <div class="question-wrap"><div class="card-question-text">${formatText(it.q || it.a, '')}</div></div>
-              </div>
-              ${it.q && it.a ? `<div class="card-answer-box">
-                <button class="card-answer-toggle-btn ${on ? 'on' : ''}" onclick="fwToggle('${key}')" aria-label="লেখা দেখুন/লুকান">${on ? EYE_OFF_SVG : EYE_SVG}</button>
-                <div class="card-answer-content ${on ? 'revealed' : ''}" id="wans-${key}"><div>${formatText(it.a, '')}</div></div>
-              </div>` : ''}
-            </div>`;
-        });
-        if (!n) return '';
-        return `
-        <section class="topic-section">
-          <div class="topic-header-bar">
-            <div class="topic-info-wrap">
-              <div class="topic-icon-bubble">${esc(t.icon || '✍️')}</div>
-              <div><h3 class="topic-name">${esc(t.title)}</h3><span class="topic-item-count">${toBengaliNumber(n)}টি লেখা</span></div>
-            </div>
-          </div>
-          <div class="cards-flow-grid">${h}</div>
-        </section>`;
-      }).join('');
-      if (cnt) cnt.textContent = q ? ('মিলেছে ' + toBengaliNumber(shown) + 'টি / মোট ' + toBengaliNumber(total) + 'টি লেখা') : (toBengaliNumber(total) + 'টি লেখা');
-      body.innerHTML = html || '<div class="viva-empty">কোনো লেখা মেলেনি।</div>';
-    }
-    function fwToggle(key) {
-      const u = window.__fw;
-      if (u.hidden[key]) delete u.hidden[key]; else u.hidden[key] = true;
-      const on = !u.hidden[key];
-      const card = document.getElementById('wcard-' + key), ans = document.getElementById('wans-' + key);
-      const btn = card ? card.querySelector('.card-answer-toggle-btn') : null;
-      if (card) card.classList.toggle('is-revealed', on);
-      if (ans) ans.classList.toggle('revealed', on);
-      if (btn) { btn.innerHTML = on ? EYE_OFF_SVG : EYE_SVG; btn.classList.toggle('on', on); }
-    }
-    function fwToggleAll() {
-      const u = window.__fw; u.allHidden = !u.allHidden; u.hidden = {};
-      if (u.allHidden) u.topics.forEach((t, ti) => t.items.forEach((x, ii) => { u.hidden[ti + '_' + ii] = true; }));
-      fwRender();
+      body.innerHTML = '';
+      if (window.openFocusBook) window.openFocusBook(u.topics);
     }
 
     /* ════════════════════════════════════════════════
@@ -14220,6 +14167,8 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 #bookOv .bk-head{font-size:1.2em;font-weight:700;text-align:center;color:var(--primary);border-bottom:1px solid var(--border);margin-bottom:12px}
 #bookOv .bk-q{font-weight:700}
 #bookOv .bk-note{font-style:italic}
+#bookOv .bk-page .bk-q{margin:10px 0 4px}
+#bookOv .bk-para{margin-bottom:8px;text-align:justify}
 #bookOv .bk-scroll{max-height:100%;overflow:auto}
 #bookOv table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.78em;line-height:1.4;margin-bottom:12px}
 #bookOv th,#bookOv td{border:1px solid #555;padding:3px 5px;text-align:left;vertical-align:top}
@@ -14273,6 +14222,7 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
   var ov = document.createElement('div');
   ov.id = 'bookOv'; ov.hidden = true;
   ov.innerHTML = '<div class="bk-bar"><button type="button" data-a="close">✕ বন্ধ</button><span class="bk-sp"></span>' +
+    '<button type="button" data-a="fwup" hidden>🔄 আপডেট</button>' +
     '<button type="button" data-a="zout" aria-label="জুম আউট">🔍−</button><button type="button" data-a="zin" aria-label="জুম ইন">🔍+</button></div>' +
     '<div class="bk-stage"></div>' +
     '<div class="bk-slide" hidden><input type="range" min="1" max="1" value="1" aria-label="পেইজ বদলান"></div>' +
@@ -14450,7 +14400,47 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
       pages.push(body.innerHTML); fits.push(fs);
       body.innerHTML = ''; body.style.fontSize = size + 'px';
     }
+    /* টানা লেখা (ফোকাস রাইটিং ও টীকা): অনুচ্ছেদ না ধরলে শব্দ ধরে পরের পাতায় */
+    function add(cls, text) {
+      var words = text.split(' ');
+      while (words.length) {
+        var node = el(cls, formatText(words.join(' '), ''));
+        body.appendChild(node);
+        if (!over()) return;
+        var lo = 0, hi = cls === 'bk-para' ? words.length - 1 : 0;
+        while (lo < hi) {
+          var mid = Math.ceil((lo + hi) / 2);
+          node.innerHTML = formatText(words.slice(0, mid).join(' '), '');
+          if (over()) hi = mid - 1; else lo = mid;
+        }
+        var alone = body.children.length === 1;
+        if (lo >= 8 || (alone && lo > 0)) {
+          node.innerHTML = formatText(words.slice(0, lo).join(' '), '');
+          words = words.slice(lo);
+          close();
+        } else if (alone) {
+          return;
+        } else {
+          body.removeChild(node);
+          /* শিরোনাম পাতার একদম নিচে একা পড়ে থাকবে না */
+          var head = body.lastElementChild, keep = head && /bk-head|bk-q/.test(head.className) && body.children.length > 1;
+          if (keep) body.removeChild(head);
+          close();
+          if (keep) body.appendChild(head);
+        }
+      }
+    }
     source.forEach(function (s) {
+      if (s.prose) {
+        close(); /* প্রতিটা টপিক নতুন পাতায় */
+        add('bk-head', s.title);
+        s.items.forEach(function (it, i) {
+          if (i) close();
+          if (it.q) add('bk-q', it.q);
+          String(it.a || '').split(/\r?\n/).forEach(function (line) { if (line.trim()) add('bk-para', line.trim()); });
+        });
+        return;
+      }
       s.cols = fitCols(s);
       var tbody = null, cont = false;
       function start() {
@@ -14545,6 +14535,9 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
     if (!source.length) { alert('বই বানানোর মতো কোনো পড়া এখন খোলা নেই।'); return; }
     var trig = studyMode === 'day' ? 'dayTriggerText' : studyMode === 'topic' ? 'topicTriggerText' : 'favTriggerText';
     key = 'bk_pos_' + studyMode + '_' + document.getElementById(trig).textContent.trim();
+    show();
+  }
+  function show() {
     var ratio = 0;
     try { ratio = Number(localStorage.getItem(key)) || 0; } catch (e) { }
     ov.hidden = false; slide.hidden = true; zoom = 1; document.body.style.overflow = 'hidden';
@@ -14555,13 +14548,22 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
       (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { if (!ov.hidden && !flip) build(ratio); });
     }, 30);
   }
-  function close() { ov.hidden = true; destroy(); document.body.style.overflow = ''; }
+  function hide() { ov.hidden = true; destroy(); clearTimeout(timer); document.body.style.overflow = ''; upBtn.hidden = true; }
+  var upBtn = ov.querySelector('[data-a=fwup]');
+  function close() { var fw = !upBtn.hidden; hide(); if (fw) switchTab('dashboard'); }
+  window.closeFocusBook = function () { if (!upBtn.hidden) hide(); };
+  window.openFocusBook = function (topics) {
+    source = topics.map(function (t) { return { prose: true, title: t.title, items: t.items }; });
+    key = 'bk_pos_focus'; upBtn.hidden = false;
+    show();
+  };
 
   btn.addEventListener('click', open);
   ov.addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b) return;
     var a = b.getAttribute('data-a');
     if (a === 'close') return close();
+    if (a === 'fwup') { b.disabled = true; return fwRefresh(true).finally(function () { b.disabled = false; }); }
     if (!flip) return;
     if (a === 'goto') slide.hidden = !slide.hidden;
     else if (a === 'zin') setZoom(zoom * 1.25);
