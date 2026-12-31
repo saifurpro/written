@@ -5837,7 +5837,11 @@
     ════════════════════════════════════════════════ -->
     <section class="view-panel" id="view-settings">
       <div class="settings-container">
-        <button type="button" id="hsyncBtn" class="btn-primary" style="width:100%;margin-bottom:14px">☁️ ল্যাপটপ ও মোবাইলে হিস্টোরি সিঙ্ক</button>
+        <div class="set-tabs" role="tablist">
+          <button type="button" role="tab" data-set="general" aria-selected="true">⚙️ সাধারণ</button>
+          <button type="button" role="tab" data-set="admin" aria-selected="false">🔐 এডমিন</button>
+        </div>
+        <div class="set-pane" data-pane="general">
         <!-- Mobile Layout Switch -->
         <button type="button" class="layout-switch-card" id="layoutSwitchCard" data-mode="portrait"
           onclick="toggleLayoutMode()" aria-label="লেআউট চেঞ্জ করুন">
@@ -5912,7 +5916,9 @@
             </div>
           </div>
         </div>
-
+        </div>
+        <div class="set-pane" data-pane="admin" hidden>
+        <button type="button" id="hsyncBtn" class="btn-primary" style="width:100%;margin-bottom:14px">☁️ ল্যাপটপ ও মোবাইলে হিস্টোরি সিঙ্ক</button>
         <!-- Database Update Section -->
         <div style="border-top:1px solid var(--border);padding-top:20px;">
           <h2 class="settings-section-title">🗄️ ডাটাবেজ আপডেট <span style="font-size:.65em;font-weight:500;color:var(--text-muted)">( এডমিন অনলি )</span></h2>
@@ -5922,6 +5928,7 @@
           <a class="btn-primary" id="dbUpdateBtn" href="https://saifurpro.github.io/written/md-to-json.html"
             target="_blank" rel="noopener noreferrer"
             style="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-sizing:border-box;width:fit-content;max-width:100%;">🗄️ ডাটাবেজ আপডেট করুন</a>
+        </div>
         </div>
       </div>
     </section>
@@ -14810,6 +14817,23 @@ button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
  -webkit-mask-image:linear-gradient(225deg,#000,transparent 85%);mask-image:linear-gradient(225deg,#000,transparent 85%)}
 #view-dashboard .dashboard-hero::after{content:""!important;display:block!important;position:absolute!important;z-index:-1;pointer-events:none;width:190px!important;height:190px!important;inset:auto -60px -80px auto!important;border-radius:50%;border:28px solid rgba(16,185,129,.14);background:none!important;opacity:1!important}
 </style>
+<style id="settings-tabs-style">
+.set-tabs{display:flex;gap:6px;padding:5px;border:1px solid var(--border);border-radius:14px;background:var(--bg-surface)}
+.set-tabs button{flex:1;font:inherit;font-weight:700;cursor:pointer;padding:10px;border:0;border-radius:10px;background:transparent;color:var(--text-muted)}
+.set-tabs button[aria-selected="true"]{background:var(--primary);color:#fff}
+.set-pane{display:flex;flex-direction:column;gap:20px}
+.set-pane[hidden]{display:none}
+</style>
+<script id="settings-tabs">
+(function () {
+  var view = document.getElementById('view-settings');
+  view.querySelector('.set-tabs').addEventListener('click', function (e) {
+    var tab = e.target.closest('[data-set]'); if (!tab) return;
+    view.querySelectorAll('[data-set]').forEach(function (b) { b.setAttribute('aria-selected', String(b === tab)); });
+    view.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== tab.dataset.set; });
+  });
+})();
+</script>
 </body>
 
 </html>
