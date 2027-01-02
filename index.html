@@ -890,7 +890,14 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
     }
 
-    .home-btn-row { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+    /* হিরো কার্ডের ব্যাকগ্রাউন্ডে হালকা তথ্য — লেআউটে কোনো জায়গা নেয় না */
+    .hero-stats { position: absolute; right: 14px; bottom: 10px; z-index: 0; pointer-events: none; font-size: .74rem; line-height: 1.5; text-align: right; opacity: .42; white-space: nowrap; }
+    .dashboard-hero .hero-top, .dashboard-hero .hero-quote, .dashboard-hero .hero-dua-slider, .dashboard-hero .home-timer-btn { position: relative; z-index: 1; }
+    @media (min-width: 720px) {
+      .hero-stats { right: 20px; bottom: 16px; font-size: .98rem; line-height: 1.75; }
+    }
+
+    .home-btn-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-start; gap: 8px; }
 
     /* পাশের স্লাইডের আরবি হরফের অংশ যেন ডট হিসেবে দেখা না যায় */
     .hero-dua-slider { margin-left: -8px; }
@@ -5287,6 +5294,12 @@
         </div>
         <div class="home-btn-row">
           <button type="button" class="home-timer-btn" onclick="openStudyTimer()">⏱️ স্টাডি টাইমার</button>
+          <div class="hero-stats">
+            <div>মোট প্রশ্ন সংখ্যা: <b id="statTotalQuestions">০টি</b></div>
+            <div>মোট দিন: <b id="statTotalDays">০ দিন</b></div>
+            <div>পড়া হয়েছে: <b id="statCompletedItems">০টি প্রশ্ন</b></div>
+            <div>রিভিশনের জন্য: <b id="statFavItems">০টি প্রশ্ন</b></div>
+          </div>
         </div>
       </div>
 
